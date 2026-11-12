@@ -61,6 +61,7 @@ const NAV = [
   { href: "/knowledge", label: "Knowledge" },
   { href: "/policies", label: "Policies" },
   { href: "/contracts", label: "Contracts" },
+  { href: "/signatures", label: "Signatures" },
   { href: "/projects", label: "Projects" },
   { href: "/templates", label: "Templates" },
   { href: "/archives", label: "Archives" },

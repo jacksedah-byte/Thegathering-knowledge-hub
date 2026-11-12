@@ -1,6 +1,6 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
-import { getViewer, isPrivileged, logAudit } from "./access";
+import { canDeleteDocument, getViewer, isPrivileged, logAudit } from "./access";
 
 async function requireAdmin(ctx: Parameters<typeof getViewer>[0]) {
   const viewer = await getViewer(ctx);
@@ -159,12 +159,16 @@ export const exportRegister = query({
 export const deleteDocument = mutation({
   args: { documentId: v.id("documents"), confirmation: v.string() },
   handler: async (ctx, args) => {
-    const admin = await requireAdmin(ctx);
+    const admin = await getViewer(ctx);
+    if (!admin) throw new Error("Not signed in.");
     if (args.confirmation !== "DELETE") {
       throw new Error("Type DELETE to confirm.");
     }
     const doc = await ctx.db.get(args.documentId);
     if (!doc) throw new Error("Document not found.");
+    if (!canDeleteDocument(admin.role, doc, admin.policy)) {
+      throw new Error("Your role cannot delete documents at this access level.");
+    }
     if (doc.legalHold) {
       throw new Error("This record is under legal hold and cannot be deleted.");
     }

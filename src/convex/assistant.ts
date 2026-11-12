@@ -90,7 +90,7 @@ export const ask = query({
     const candidates: Candidate[] = [];
 
     for (const doc of docs) {
-      if (!canReadDocument(viewer.role, doc)) continue;
+      if (!canReadDocument(viewer.role, doc, viewer.policy)) continue;
       if (doc.status === "archived") continue;
       const title = doc.title.toLowerCase();
       const description = doc.description.toLowerCase();

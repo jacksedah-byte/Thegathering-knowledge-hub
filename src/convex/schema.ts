@@ -73,6 +73,66 @@ const schema = defineSchema(
       notificationMutes: v.optional(v.array(v.string())),
     }).index("email", ["email"]), // index for the email. do not remove or modify
 
+    /** A document sent to one or more people to sign. The content is frozen when sent. */
+    signatureRequests: defineTable({
+      documentId: v.id("documents"),
+      documentRef: v.string(),
+      documentTitle: v.string(),
+      version: v.string(),
+      contentSnapshot: v.string(),
+      contentHash: v.string(), // SHA-256 of the snapshot, hex
+      message: v.optional(v.string()),
+      createdBy: v.string(),
+      createdById: v.id("users"),
+      createdByEmail: v.optional(v.string()),
+      createdAt: v.number(),
+      status: v.union(
+        v.literal("pending"),
+        v.literal("completed"),
+        v.literal("declined"),
+        v.literal("cancelled"),
+      ),
+      completedAt: v.optional(v.number()),
+      closedReason: v.optional(v.string()),
+    })
+      .index("by_status", ["status"])
+      .index("by_document", ["documentId"]),
+
+    /** One person asked to sign. They sign through a private link; no account is needed. */
+    signatureSigners: defineTable({
+      requestId: v.id("signatureRequests"),
+      name: v.string(),
+      email: v.string(),
+      capacity: v.optional(v.string()), // e.g. "For the Company", "Collaborator"
+      order: v.number(),
+      token: v.string(),
+      status: v.union(v.literal("pending"), v.literal("signed"), v.literal("declined")),
+      emailedAt: v.optional(v.number()),
+      emailError: v.optional(v.string()),
+      viewedAt: v.optional(v.number()),
+      signedAt: v.optional(v.number()),
+      signedName: v.optional(v.string()),
+      signatureType: v.optional(v.union(v.literal("drawn"), v.literal("typed"))),
+      signatureData: v.optional(v.string()), // PNG data URL when drawn
+      userAgent: v.optional(v.string()),
+      declinedAt: v.optional(v.number()),
+      declineReason: v.optional(v.string()),
+    })
+      .index("by_request", ["requestId"])
+      .index("by_token", ["token"])
+      .index("by_email", ["email"]),
+
+    /** Access levels: what each role may read, edit and delete at each classification. */
+    accessPolicy: defineTable({
+      role: v.string(),
+      classification: v.string(),
+      read: v.boolean(),
+      edit: v.boolean(),
+      delete: v.boolean(),
+      updatedBy: v.string(),
+      updatedAt: v.number(),
+    }).index("by_role_classification", ["role", "classification"]),
+
     /** People invited by an administrator, with the role they get when they first sign in. */
     invitations: defineTable({
       email: v.string(), // lower case

@@ -16,7 +16,7 @@ export const list = query({
     if (!viewer || viewer.role === "partner") return [];
     const projects = await ctx.db.query("projects").collect();
     const allDocs = await ctx.db.query("documents").take(600);
-    const docs = allDocs.filter((d) => canReadDocument(viewer.role, d));
+    const docs = allDocs.filter((d) => canReadDocument(viewer.role, d, viewer.policy));
     return projects
       .sort((a, b) => a.name.localeCompare(b.name))
       .map((p) => {
@@ -56,7 +56,7 @@ export const get = query({
       .filter(
         (d) =>
           d.projectId === args.projectId &&
-          canReadDocument(viewer.role, d),
+          canReadDocument(viewer.role, d, viewer.policy),
       )
       .sort((a, b) => b.lastModifiedAt - a.lastModifiedAt)
       .map((d) => ({
