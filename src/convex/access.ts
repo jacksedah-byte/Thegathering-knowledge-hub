@@ -1,6 +1,7 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
+import { cellFor, loadPolicy, type Policy } from "./policy";
 
 export type Viewer = {
   userId: Id<"users">;
@@ -10,6 +11,8 @@ export type Viewer = {
   title: string;
   department: string;
   notificationMutes: string[];
+  /** The access policy in force, loaded once per request. */
+  policy: Policy;
 };
 
 /** Resolve the signed-in institutional member, or null. */
@@ -31,6 +34,7 @@ export async function getViewer(
     title: user.title ?? "",
     department: user.department ?? "",
     notificationMutes: user.notificationMutes ?? [],
+    policy: await loadPolicy(ctx),
   };
 }
 
@@ -53,8 +57,10 @@ export function isPrivileged(role: string) {
 }
 
 /**
- * Document-level access rule. Enforced on the server for every read, download,
- * search result and AI retrieval — never only in the interface.
+ * Document-level access rules. Enforced on the server for every read, edit,
+ * delete, download, search result and AI retrieval — never only in the
+ * interface. The Super Administrator always has full access; everyone else
+ * follows the access policy set in Administration > Access levels.
  */
 export function canReadDocument(
   role: string,
@@ -64,25 +70,53 @@ export function canReadDocument(
     accessRoles?: string[];
     owner?: string;
   },
+  policy?: Policy,
 ): boolean {
-  if (isPrivileged(role)) return true;
+  if (role === "admin") return true;
 
+  // A document shared with named roles is visible to those roles only.
   const grants = doc.accessRoles ?? [];
-  if (grants.length > 0) return grants.includes(role);
+  if (grants.length > 0) return grants.includes(role) || role === "ceo";
 
-  // Functional leads see their own area's restricted records.
+  // Functional leads always see their own area's records.
   const area = FUNCTION_AREAS[role];
   if (area && area.includes(doc.category)) return true;
 
-  if (doc.classification === "restricted") return false;
-  if (doc.classification === "confidential") {
-    return ["ops", "lead", "manager", ...FUNCTIONAL_ROLES].includes(role);
+  // Volunteers only ever see volunteer-facing material.
+  if (role === "volunteer" && !["knowledge", "templates", "policies", "onboarding"].includes(doc.category)) {
+    return false;
   }
-  if (role === "partner") return false;
-  if (role === "volunteer") {
-    return ["knowledge", "templates", "policies", "onboarding"].includes(doc.category);
-  }
-  return true;
+  return cellFor(policy, role, doc.classification).read;
+}
+
+/** May this role change the document (new versions, files, submitting it)? */
+export function canEditDocument(
+  role: string,
+  doc: { classification: string; category: string; accessRoles?: string[] },
+  policy?: Policy,
+): boolean {
+  if (role === "admin") return true;
+  if (!canReadDocument(role, doc, policy)) return false;
+  const area = FUNCTION_AREAS[role];
+  if (area && area.includes(doc.category)) return true;
+  return cellFor(policy, role, doc.classification).edit;
+}
+
+/** May this role create a document at this classification level? */
+export function canCreateAt(role: string, classification: string, policy?: Policy): boolean {
+  if (role === "admin") return true;
+  return cellFor(policy, role, classification).edit;
+}
+
+/** May this role permanently delete the document? */
+export function canDeleteDocument(
+  role: string,
+  doc: { classification: string; category: string; accessRoles?: string[] },
+  policy?: Policy,
+): boolean {
+  if (role === "admin") return true;
+  if (!canReadDocument(role, doc, policy)) return false;
+  return cellFor(policy, role, doc.classification).delete;
 }
 
 export function canContribute(role: string) {
