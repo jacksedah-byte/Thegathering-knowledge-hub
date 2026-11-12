@@ -32,6 +32,13 @@ function convex(args, { quiet = true } = {}) {
     stdio: quiet ? ["ignore", "pipe", "pipe"] : "inherit",
     env: process.env,
   });
+  if (res.status !== 0 && /permission/i.test(res.stderr || "")) {
+    throw new Error(
+      "The CONVEX_DEPLOY_KEY in Vercel cannot change environment variables. " +
+        "In the Convex dashboard, generate a production deploy key with permission " +
+        "to read and write environment variables (or full access), and replace the value in Vercel.",
+    );
+  }
   if (res.status !== 0) {
     // stderr from the CLI does not contain values we passed; stdout might.
     throw new Error(`convex ${args[0]} ${args[1] ?? ""} failed: ${(res.stderr || "").slice(-500)}`);
