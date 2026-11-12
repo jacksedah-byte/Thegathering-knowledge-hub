@@ -34,19 +34,28 @@ function convex(args, { quiet = true } = {}) {
   });
   if (res.status !== 0) {
     // stderr from the CLI does not contain values we passed; stdout might.
-    throw new Error(`convex ${args[0]} ${args[1] ?? ""} failed: ${(res.stderr || "").slice(0, 400)}`);
+    throw new Error(`convex ${args[0]} ${args[1] ?? ""} failed: ${(res.stderr || "").slice(-500)}`);
   }
   return res.stdout || "";
 }
 
-function existingNames() {
-  const out = convex(["env", "list"]);
-  return new Set(
-    out
-      .split("\n")
-      .map((line) => line.split("=")[0].trim())
-      .filter(Boolean),
-  );
+/**
+ * The deploy key may not be allowed to list environment variables, so check
+ * whether signing keys exist by asking the deployment's public JWKS endpoint
+ * (served by Convex Auth from the JWKS variable).
+ */
+async function hasSigningKeys() {
+  const key = process.env.CONVEX_DEPLOY_KEY || "";
+  const name = key.split("|")[0].split(":").pop();
+  if (!name) return false;
+  try {
+    const res = await fetch(`https://${name}.convex.site/.well-known/jwks.json`);
+    if (!res.ok) return false;
+    const body = await res.json();
+    return Array.isArray(body?.keys) && body.keys.length > 0;
+  } catch {
+    return false;
+  }
 }
 
 function setVar(name, value) {
@@ -55,9 +64,7 @@ function setVar(name, value) {
   log(`set ${name}`);
 }
 
-const names = existingNames();
-
-if (!names.has("JWT_PRIVATE_KEY") || !names.has("JWKS")) {
+if (!(await hasSigningKeys())) {
   const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
   const pem = privateKey.export({ type: "pkcs8", format: "pem" }).toString();
   const jwk = publicKey.export({ format: "jwk" });
