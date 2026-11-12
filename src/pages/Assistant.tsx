@@ -3,12 +3,11 @@ import { Link, useSearchParams } from "react-router";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { AppShell } from "@/components/app-shell";
-import { PageHeader, StatusBadge } from "@/components/institutional";
+import { PageHeader, StatusBadge, OpenChip } from "@/components/institutional";
 import { DocMarkdown } from "@/lib/doc-markdown";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  ArrowRight,
   BookOpen,
   FileText,
   Info,
@@ -77,7 +76,7 @@ export default function AssistantPage() {
                     className="group flex items-start justify-between gap-3 border border-border bg-paper px-4 py-3 text-left transition-colors hover:border-navy/25 hover:bg-card"
                   >
                     <span className="text-[0.72rem] leading-5 text-navy">{s}</span>
-                    <ArrowRight className="mt-0.5 size-3.5 shrink-0 text-border group-hover:text-navy" />
+                    <OpenChip label="Ask" />
                   </button>
                 ))}
               </div>
@@ -142,7 +141,7 @@ export default function AssistantPage() {
                                 {source.reference} · {source.classification}
                               </span>
                             </span>
-                            <ArrowRight className="mt-1 size-3.5 text-border group-hover:text-navy" />
+                            <OpenChip label="Ask" />
                           </Link>
                         </li>
                       ))}

@@ -4,7 +4,7 @@ import { canPublish, getViewer, logAudit } from "./access";
 import { classificationValidator } from "./schema";
 import { defined } from "./utils";
 
-const FULL_ACCESS_ROLES = ["admin", "ceo", "ops", "lead", "manager"];
+const FULL_ACCESS_ROLES = ["admin", "ceo", "ops", "lead", "manager", "partnerships"];
 
 export const list = query({
   args: {},

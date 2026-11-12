@@ -1,0 +1,262 @@
+import { v } from "convex/values";
+import { internal } from "./_generated/api";
+import type { Id } from "./_generated/dataModel";
+import { internalAction, internalMutation, internalQuery, mutation, query } from "./_generated/server";
+import { getViewer, logAudit } from "./access";
+import { roleValidator } from "./schema";
+import { defined } from "./utils";
+
+const ROLE_LABELS: Record<string, string> = {
+  admin: "Super Administrator",
+  ceo: "Founder & CEO",
+  ops: "Director of Operations",
+  lead: "Functional Lead",
+  manager: "Project / Event Manager",
+  finance: "Finance Manager",
+  comms: "Communications & Marketing Lead",
+  partnerships: "Partnerships & Sponsorships Lead",
+  collaborator: "Collaborator",
+  volunteer: "Volunteer",
+  partner: "External Partner",
+};
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+async function requireAdmin(ctx: Parameters<typeof getViewer>[0]) {
+  const viewer = await getViewer(ctx);
+  if (!viewer || viewer.role !== "admin") {
+    throw new Error("Only a Super Administrator can manage invitations.");
+  }
+  return viewer;
+}
+
+/** Open and recent invitations, for the Administration page. */
+export const list = query({
+  args: {},
+  handler: async (ctx) => {
+    const viewer = await getViewer(ctx);
+    if (!viewer || viewer.role !== "admin") return [];
+    const rows = await ctx.db.query("invitations").order("desc").take(100);
+    return rows.map((r) => ({
+      _id: r._id,
+      email: r.email,
+      name: r.name ?? "",
+      role: r.role as string,
+      title: r.title ?? "",
+      department: r.department ?? "",
+      invitedBy: r.invitedBy,
+      invitedAt: r.invitedAt,
+      emailedAt: r.emailedAt,
+      emailError: r.emailError,
+      acceptedAt: r.acceptedAt,
+      cancelledAt: r.cancelledAt,
+      status: r.cancelledAt ? "cancelled" : r.acceptedAt ? "accepted" : "pending",
+    }));
+  },
+});
+
+/**
+ * Invite someone by email with the role they will have. When they first sign
+ * in with that address they get the role, title and department straight away.
+ * If they already have an account, their role is changed instead.
+ */
+export const invite = mutation({
+  args: {
+    email: v.string(),
+    name: v.optional(v.string()),
+    role: roleValidator,
+    title: v.optional(v.string()),
+    department: v.optional(v.string()),
+    engagementEnd: v.optional(v.string()),
+    sendEmail: v.optional(v.boolean()),
+  },
+  handler: async (ctx, args) => {
+    const admin = await requireAdmin(ctx);
+    const email = args.email.trim().toLowerCase();
+    if (!EMAIL_RE.test(email)) throw new Error("Enter a valid email address.");
+    if (args.role === "user" || args.role === "member") {
+      throw new Error("Choose one of the current roles.");
+    }
+
+    const existing = await ctx.db
+      .query("users")
+      .withIndex("email", (q) => q.eq("email", email))
+      .first();
+    if (existing?.role) {
+      throw new Error(
+        "This person already has an account. Change their role in the members list instead.",
+      );
+    }
+
+    // Replace any open invitation for the same address.
+    const open = await ctx.db
+      .query("invitations")
+      .withIndex("by_email", (q) => q.eq("email", email))
+      .collect();
+    for (const row of open) {
+      if (!row.acceptedAt && !row.cancelledAt) {
+        await ctx.db.patch(row._id, { cancelledAt: Date.now() });
+      }
+    }
+
+    const id = await ctx.db.insert(
+      "invitations",
+      defined({
+        email,
+        name: args.name?.trim() || undefined,
+        role: args.role,
+        title: args.title?.trim() || undefined,
+        department: args.department?.trim() || undefined,
+        engagementEnd: args.engagementEnd || undefined,
+        invitedBy: admin.name,
+        invitedAt: Date.now(),
+      }),
+    );
+    await logAudit(ctx, {
+      actor: admin.name,
+      actorId: admin.userId,
+      action: "member.invited",
+      targetType: "invitation",
+      targetId: id,
+      detail: `${email} as ${ROLE_LABELS[args.role] ?? args.role}`,
+    });
+    if (args.sendEmail !== false) {
+      await ctx.scheduler.runAfter(0, internal.invitations.sendEmail, { id });
+    }
+    return { id };
+  },
+});
+
+export const resend = mutation({
+  args: { id: v.id("invitations") },
+  handler: async (ctx, args) => {
+    await requireAdmin(ctx);
+    const row = await ctx.db.get(args.id);
+    if (!row || row.acceptedAt || row.cancelledAt) {
+      throw new Error("This invitation is no longer open.");
+    }
+    await ctx.scheduler.runAfter(0, internal.invitations.sendEmail, { id: args.id });
+    return { ok: true };
+  },
+});
+
+export const cancel = mutation({
+  args: { id: v.id("invitations") },
+  handler: async (ctx, args) => {
+    const admin = await requireAdmin(ctx);
+    const row = await ctx.db.get(args.id);
+    if (!row || row.acceptedAt || row.cancelledAt) return { ok: true };
+    await ctx.db.patch(args.id, { cancelledAt: Date.now() });
+    await logAudit(ctx, {
+      actor: admin.name,
+      actorId: admin.userId,
+      action: "member.invitation_cancelled",
+      targetType: "invitation",
+      targetId: args.id,
+      detail: row.email,
+    });
+    return { ok: true };
+  },
+});
+
+export const getForEmail = internalQuery({
+  args: { id: v.id("invitations") },
+  handler: async (ctx, args) => ctx.db.get(args.id),
+});
+
+export const markEmailed = internalMutation({
+  args: { id: v.id("invitations"), error: v.optional(v.string()) },
+  handler: async (ctx, args) => {
+    await ctx.db.patch(
+      args.id,
+      args.error ? { emailError: args.error } : { emailedAt: Date.now(), emailError: undefined },
+    );
+  },
+});
+
+/** Sends the invitation through Resend, in the same style as the sign-in code email. */
+export const sendEmail = internalAction({
+  args: { id: v.id("invitations") },
+  handler: async (ctx, args) => {
+    const row = await ctx.runQuery(internal.invitations.getForEmail, { id: args.id });
+    if (!row || row.acceptedAt || row.cancelledAt) return;
+    const key = process.env.RESEND_API_KEY;
+    if (!key) {
+      await ctx.runMutation(internal.invitations.markEmailed, {
+        id: args.id as Id<"invitations">,
+        error: "Email is not set up (RESEND_API_KEY missing).",
+      });
+      return;
+    }
+    const from =
+      process.env.AUTH_EMAIL_FROM ||
+      "The Gathering & Co. <noreply@thegatheringandco.online>";
+    const site = (process.env.SITE_URL || "").replace(/\/+$/, "");
+    const roleLabel = ROLE_LABELS[row.role] ?? row.role;
+    const signIn = site ? `${site}/auth` : "";
+
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from,
+        to: [row.email],
+        subject: "You're invited to The Gathering & Co. Knowledge Hub",
+        html: inviteHtml({ name: row.name, roleLabel, invitedBy: row.invitedBy, signIn, site }),
+        text: [
+          row.name ? `Hello ${row.name},` : "Hello,",
+          "",
+          `${row.invitedBy} has invited you to The Gathering & Co. Knowledge Hub as ${roleLabel}.`,
+          "",
+          signIn
+            ? `Sign in at ${signIn} with this email address. We'll email you a six-digit code; no password is needed.`
+            : "Sign in to the Knowledge Hub with this email address. We'll email you a six-digit code; no password is needed.",
+          "",
+          "Start with the Onboarding pack once you're in.",
+          "",
+          "Good things happen when people come together.",
+        ].join("\n"),
+      }),
+    });
+    if (!res.ok) {
+      let detail = `HTTP ${res.status}`;
+      try {
+        const body = (await res.json()) as { message?: unknown };
+        if (typeof body.message === "string") detail += `: ${body.message}`;
+      } catch {
+        // ignore
+      }
+      await ctx.runMutation(internal.invitations.markEmailed, { id: args.id, error: detail });
+      return;
+    }
+    await ctx.runMutation(internal.invitations.markEmailed, { id: args.id });
+  },
+});
+
+function esc(text: string) {
+  return text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+}
+
+function inviteHtml(p: { name?: string; roleLabel: string; invitedBy: string; signIn: string; site: string }) {
+  const logo = p.site ? `${p.site}/brand/logo-horizontal-white-green.png` : "";
+  const button = p.signIn
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 4px"><tr><td style="background:#1F3954"><a href="${esc(p.signIn)}" style="display:inline-block;padding:13px 22px;font:700 13px Montserrat,Arial,sans-serif;color:#FFFFFF;text-decoration:none">Sign in to the Knowledge Hub</a></td></tr></table>`
+    : "";
+  return `<!doctype html>
+<html><body style="margin:0;background:#FAF6F0;font-family:Montserrat,Arial,sans-serif;color:#1B1411">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAF6F0;padding:32px 12px"><tr><td align="center">
+<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#FFFFFF;border:1px solid #EFE7DC">
+<tr><td style="background:#1F3954;border-bottom:3px solid #33CC7A;padding:22px 28px">
+${logo ? `<img src="${logo}" alt="The Gathering &amp; Co." height="40" style="display:block;height:40px;border:0">` : `<span style="font:700 18px Montserrat,Arial,sans-serif;color:#FFFFFF">The Gathering &amp; Co.</span>`}
+</td></tr>
+<tr><td style="padding:32px 28px 28px">
+<p style="margin:0;font:800 11px Montserrat,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#1A8F52">Knowledge Hub</p>
+<h1 style="margin:8px 0 0;font:700 22px Montserrat,Arial,sans-serif;color:#1F3954">${p.name ? `Welcome, ${esc(p.name)}` : "You're invited"}</h1>
+<p style="margin:12px 0 0;font:400 14px/22px Montserrat,Arial,sans-serif">${esc(p.invitedBy)} has invited you to The Gathering &amp; Co. Knowledge Hub as <b style="color:#1F3954">${esc(p.roleLabel)}</b>.</p>
+<p style="margin:12px 0 0;font:400 14px/22px Montserrat,Arial,sans-serif">Sign in with this email address. We'll email you a six-digit code; no password is needed. Start with the Onboarding pack once you're in.</p>
+${button}
+</td></tr>
+<tr><td style="background:#1F3954;border-top:3px solid #33CC7A;padding:14px 28px;font:400 11px Montserrat,Arial,sans-serif;color:#FAF6F0">Good things happen when <span style="color:#33CC7A">people come together.</span></td></tr>
+</table></td></tr></table>
+</body></html>`;
+}

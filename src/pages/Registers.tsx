@@ -73,7 +73,7 @@ const FINANCE_PAYMENT = [
   "Reimbursed",
 ];
 
-const FINANCE_ROLES = ["admin", "ceo", "ops", "lead", "manager"];
+const FINANCE_ROLES = ["admin", "ceo", "ops", "lead", "manager", "finance"];
 const FUNDING_ROLES = ["admin", "ceo", "ops", "lead"];
 const IP_ROLES = ["admin", "ceo", "ops", "lead", "manager"];
 

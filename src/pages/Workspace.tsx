@@ -4,19 +4,11 @@ import { api } from "@/convex/_generated/api";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
 import { CreateDocumentDialog } from "@/components/create-document-dialog";
-import {
-  ClassificationBadge,
-  EmptyState,
-  FileTypeMark,
-  PageHeader,
-  SectionLabel,
-  StatusBadge,
-} from "@/components/institutional";
+import { ClassificationBadge, EmptyState, FileTypeMark, PageHeader, SectionLabel, StatusBadge, OpenChip } from "@/components/institutional";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useAuth } from "@/hooks/use-auth";
 import {
-  ArrowRight,
   BellRing,
   CheckCircle2,
   CheckCheck,
@@ -116,7 +108,7 @@ export default function WorkspacePage() {
                         {task.meta}
                       </span>
                     </span>
-                    <ArrowRight className="mt-1 size-3.5 text-border group-hover:text-navy" />
+                    <OpenChip />
                   </Link>
                 ))
               )}
@@ -204,7 +196,7 @@ export default function WorkspacePage() {
                         </p>
                       </div>
                     </div>
-                    <ArrowRight className="size-3.5 text-border" />
+                    <OpenChip />
                   </Link>
                 ))}
               </div>

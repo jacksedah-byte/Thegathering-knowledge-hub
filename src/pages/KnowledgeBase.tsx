@@ -1,13 +1,13 @@
 import { useMemo, useState } from "react";
+import { cn } from "@/lib/utils";
 import { Link, useSearchParams } from "react-router";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { AppShell } from "@/components/app-shell";
-import { PageHeader } from "@/components/institutional";
+import { PageHeader, OpenChip, linkButtonClass } from "@/components/institutional";
 import { DocMarkdown } from "@/lib/doc-markdown";
 import { Button } from "@/components/ui/button";
 import {
-  ArrowRight,
   BookOpen,
   Building2,
   Search,
@@ -138,9 +138,9 @@ export default function KnowledgeBasePage() {
             <button
               type="button"
               onClick={() => setParams({ article: "systems-and-infrastructure" })}
-              className="mt-2 inline-flex items-center gap-1 font-display text-[0.62rem] font-medium text-navy hover:text-green"
+              className={cn(linkButtonClass, "mt-2")}
             >
-              Read the access guide <ArrowRight className="size-3" />
+              Read the access guide
             </button>
           </div>
         </aside>
@@ -282,13 +282,13 @@ export default function KnowledgeBasePage() {
                     <span className="font-display text-[0.74rem] font-medium text-navy">
                       Browse the policy repository
                     </span>
-                    <ArrowRight className="size-3.5 text-border group-hover:text-navy" />
+                    <OpenChip />
                   </Link>
                   <Link to="/workspace" className="group flex items-center justify-between gap-3 py-1">
                     <span className="font-display text-[0.74rem] font-medium text-navy">
                       Review your acknowledgements
                     </span>
-                    <ArrowRight className="size-3.5 text-border group-hover:text-navy" />
+                    <OpenChip />
                   </Link>
                 </div>
               )}

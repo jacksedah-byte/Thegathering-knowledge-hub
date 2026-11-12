@@ -482,7 +482,7 @@ export const stats = query({
       return t >= now && t <= now + 90 * 86_400_000;
     });
 
-    const canSeeContracts = ["admin", "ceo", "ops", "lead", "manager"].includes(
+    const canSeeContracts = ["admin", "ceo", "ops", "lead", "manager", "partnerships"].includes(
       viewer.role,
     );
 
@@ -576,7 +576,7 @@ export const myTasks = query({
         }),
       );
 
-    if (["admin", "ceo", "ops", "lead", "manager"].includes(viewer.role)) {
+    if (["admin", "ceo", "ops", "lead", "manager", "partnerships"].includes(viewer.role)) {
       contracts
         .filter((c) => {
           if (!c.expiryDate) return false;
@@ -1256,6 +1256,9 @@ export const setAccessRoles = mutation({
       "ops",
       "lead",
       "manager",
+      "finance",
+      "comms",
+      "partnerships",
       "collaborator",
       "volunteer",
       "partner",

@@ -10,7 +10,6 @@ import { useAuth } from "@/hooks/use-auth";
 import { LogoBadge, LogoHorizontal, LogoMark } from "@/components/brand";
 import {
   ArrowLeft,
-  ArrowRight,
   Loader2,
   Lock,
   Mail,
@@ -199,7 +198,7 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                         <Loader2 className="size-4 animate-spin" />
                       ) : (
                         <>
-                          Continue <ArrowRight className="ml-2 size-3.5" />
+                          Continue
                         </>
                       )}
                     </Button>
@@ -290,7 +289,7 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                       </>
                     ) : (
                       <>
-                        Verify and continue <ArrowRight className="ml-2 size-4" />
+                        Verify and continue
                       </>
                     )}
                   </Button>
