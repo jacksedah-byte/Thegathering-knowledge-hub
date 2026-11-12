@@ -1,8 +1,6 @@
 import { Link } from "react-router";
 import { motion } from "framer-motion";
 import {
-  ArrowRight,
-  ArrowUpRight,
   BookOpen,
   Building2,
   FileCheck2,
@@ -153,7 +151,7 @@ export default function Landing() {
               className="rounded-none bg-deep-navy px-4 font-display text-[0.72rem] font-semibold tracking-[0.04em] text-paper hover:bg-navy"
             >
               <Link to={destination}>
-                Enter the hub <ArrowUpRight className="ml-2 size-3.5" />
+                Enter the hub
               </Link>
             </Button>
           </div>
@@ -216,7 +214,7 @@ export default function Landing() {
                   className="rounded-none bg-green px-6 font-display text-[0.74rem] font-semibold tracking-[0.05em] text-deep-navy hover:bg-green/90"
                 >
                   <Link to={destination}>
-                    Enter the Knowledge Hub <ArrowRight className="ml-2 size-4" />
+                    Enter the Knowledge Hub
                   </Link>
                 </Button>
                 <Button
@@ -550,7 +548,7 @@ export default function Landing() {
               className="w-fit rounded-none bg-green px-6 font-display text-[0.74rem] font-semibold tracking-[0.05em] text-deep-navy hover:bg-green/90"
             >
               <Link to={destination}>
-                Enter the Knowledge Hub <ArrowRight className="ml-2 size-4" />
+                Enter the Knowledge Hub
               </Link>
             </Button>
           </div>

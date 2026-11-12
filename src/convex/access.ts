@@ -35,6 +35,16 @@ export async function getViewer(
 }
 
 export const PRIVILEGED_ROLES = ["admin", "ceo"];
+
+/** Functional lead roles: each owns an area of the library. */
+export const FUNCTIONAL_ROLES = ["finance", "comms", "partnerships"];
+
+/** Document categories each functional role owns, including restricted records. */
+export const FUNCTION_AREAS: Record<string, string[]> = {
+  finance: ["finance"],
+  comms: ["communications"],
+  partnerships: ["partnerships", "contracts"],
+};
 export const REVIEW_ROLES = ["admin", "ceo", "ops", "lead"];
 export const PUBLISH_ROLES = ["admin", "ceo", "ops"];
 
@@ -60,9 +70,13 @@ export function canReadDocument(
   const grants = doc.accessRoles ?? [];
   if (grants.length > 0) return grants.includes(role);
 
+  // Functional leads see their own area's restricted records.
+  const area = FUNCTION_AREAS[role];
+  if (area && area.includes(doc.category)) return true;
+
   if (doc.classification === "restricted") return false;
   if (doc.classification === "confidential") {
-    return ["ops", "lead", "manager"].includes(role);
+    return ["ops", "lead", "manager", ...FUNCTIONAL_ROLES].includes(role);
   }
   if (role === "partner") return false;
   if (role === "volunteer") {
@@ -72,7 +86,7 @@ export function canReadDocument(
 }
 
 export function canContribute(role: string) {
-  return ["admin", "ceo", "ops", "lead", "manager", "collaborator"].includes(role);
+  return ["admin", "ceo", "ops", "lead", "manager", "collaborator", ...FUNCTIONAL_ROLES].includes(role);
 }
 
 export function canReview(role: string) {

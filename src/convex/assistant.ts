@@ -150,7 +150,7 @@ export const ask = query({
     );
     if (
       asksExpiry &&
-      ["admin", "ceo", "ops", "lead", "manager"].includes(viewer.role)
+      ["admin", "ceo", "ops", "lead", "manager", "partnerships"].includes(viewer.role)
     ) {
       const now = Date.now();
       for (const c of contracts) {

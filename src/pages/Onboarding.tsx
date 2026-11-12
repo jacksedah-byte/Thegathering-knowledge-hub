@@ -8,7 +8,7 @@ import { PageHeader, StatusBadge } from "@/components/institutional";
 import { LogoMark } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { ArrowRight, BookOpen, CheckCircle2, Circle, Download, FileSignature, LayoutTemplate, Loader2, ScrollText } from "lucide-react";
+import { BookOpen, CheckCircle2, Circle, Download, FileSignature, LayoutTemplate, Loader2, ScrollText } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const FOLDER_META: Record<string, { icon: typeof BookOpen; note: string; dark?: boolean }> = {
@@ -120,7 +120,7 @@ export default function OnboardingPage() {
                           </Button>
                         )}
                         <Button asChild size="sm" variant="ghost" className="h-8 cursor-pointer rounded-none px-2 text-[0.66rem]">
-                          <Link to={`/documents/${item._id}`}>Open <ArrowRight className="ml-1 size-3" /></Link>
+                          <Link to={`/documents/${item._id}`}>Open</Link>
                         </Button>
                       </div>
                     </li>

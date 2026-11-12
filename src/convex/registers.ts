@@ -3,15 +3,18 @@ import { mutation, query } from "./_generated/server";
 import { getViewer, isPrivileged, logAudit } from "./access";
 import { defined } from "./utils";
 
-const FUNDING_ROLES = ["admin", "ceo", "ops", "lead"];
-const IP_ROLES = ["admin", "ceo", "ops", "lead", "manager"];
-const FINANCE_ROLES = ["admin", "ceo", "ops", "lead", "manager"];
+const FUNDING_ROLES = ["admin", "ceo", "ops", "lead", "finance", "partnerships"];
+const IP_ROLES = ["admin", "ceo", "ops", "lead", "manager", "comms", "partnerships"];
+const FINANCE_ROLES = ["admin", "ceo", "ops", "lead", "manager", "finance"];
 const BRAND_ROLES = [
   "admin",
   "ceo",
   "ops",
   "lead",
   "manager",
+  "finance",
+  "comms",
+  "partnerships",
   "collaborator",
   "volunteer",
   "user",

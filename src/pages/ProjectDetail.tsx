@@ -5,18 +5,11 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
-import {
-  DemoBadge,
-  EmptyState,
-  PageHeader,
-  SectionLabel,
-  StatusBadge,
-} from "@/components/institutional";
+import { DemoBadge, EmptyState, PageHeader, SectionLabel, StatusBadge, OpenChip } from "@/components/institutional";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   ArrowLeft,
-  ArrowRight,
   CalendarDays,
   CheckCircle2,
   Circle,
@@ -202,7 +195,7 @@ export default function ProjectDetailPage() {
                             </div>
                             <div className="flex items-center gap-2">
                               <StatusBadge status={doc.status} />
-                              <ArrowRight className="size-3.5 text-border" />
+                              <OpenChip />
                             </div>
                           </Link>
                         </li>

@@ -22,7 +22,6 @@ import {
 import {
   Activity,
   Archive,
-  ArrowRight,
   CheckCircle2,
   Download,
   FileStack,
@@ -31,6 +30,7 @@ import {
   Lock,
   ShieldAlert,
   ShieldCheck,
+  UserPlus,
   Users,
   XCircle,
 } from "lucide-react";
@@ -51,6 +51,9 @@ type AssignableRole =
   | "ops"
   | "lead"
   | "manager"
+  | "finance"
+  | "comms"
+  | "partnerships"
   | "collaborator"
   | "volunteer"
   | "partner"
@@ -68,6 +71,7 @@ export default function AdminPage() {
   const positions = useQuery(api.knowledge.positions);
   const register = useQuery(api.admin.exportRegister);
   const [selectedMember, setSelectedMember] = useState<MemberItem | null>(null);
+  const [inviting, setInviting] = useState(false);
 
   if (user?.role !== "admin") {
     return (
@@ -286,14 +290,23 @@ export default function AdminPage() {
               <h2 className="font-display text-sm font-semibold text-deep-navy">
                 Member directory
               </h2>
-              <p className="mt-0.5 text-[0.68rem] text-muted-foreground">
-                Roles are assigned deliberately. The first account to sign in
-                becomes Super Administrator; later accounts join as collaborators.
+              <p className="mt-0.5 max-w-2xl text-[0.68rem] text-muted-foreground">
+                Change anyone's role from the Role column; it takes effect
+                straight away. Invite new people with their role already set, so
+                they get the right access the first time they sign in.
               </p>
             </div>
-            <span className="font-display text-[0.62rem] uppercase tracking-[0.1em] text-muted-foreground">
-              {members?.length ?? 0} members
-            </span>
+            <div className="flex items-center gap-3">
+              <span className="font-display text-[0.62rem] uppercase tracking-[0.1em] text-muted-foreground">
+                {members?.length ?? 0} members
+              </span>
+              <Button
+                className="h-9 cursor-pointer rounded-none bg-navy px-4 font-display text-[0.7rem] font-semibold text-paper hover:bg-deep-navy"
+                onClick={() => setInviting(true)}
+              >
+                <UserPlus className="mr-2 size-4" /> Invite member
+              </Button>
+            </div>
           </div>
 
           <div className="mt-4 overflow-x-auto border-y border-border">
@@ -323,9 +336,7 @@ export default function AdminPage() {
                       </p>
                     </td>
                     <td className="px-3 py-3">
-                      <span className="font-display text-[0.66rem] font-medium text-navy">
-                        {roleLabel(member.role)}
-                      </span>
+                      <RoleSelect member={member} isSelf={member._id === user?._id} />
                     </td>
                     <td className="px-3 py-3">
                       <p className="text-[0.66rem] text-navy">{member.title || "—"}</p>
@@ -364,6 +375,8 @@ export default function AdminPage() {
               </tbody>
             </table>
           </div>
+
+          <Invitations onInvite={() => setInviting(true)} />
         </TabsContent>
 
         <TabsContent value="requests" className="mt-6">
@@ -620,6 +633,7 @@ export default function AdminPage() {
       {selectedMember && (
         <MemberDialog member={selectedMember} onClose={() => setSelectedMember(null)} />
       )}
+      {inviting && <InviteDialog onClose={() => setInviting(false)} />}
     </AppShell>
   );
 }
@@ -709,7 +723,7 @@ function MemberDialog({
               onChange={(e) => setRole(e.target.value as AssignableRole)}
               className="h-9 w-full rounded-none border border-border bg-card px-2 text-sm"
             >
-              {ROLES.map((r) => (
+              {ROLES.filter((r) => !LEGACY_ROLES.includes(r.value) || r.value === member.role).map((r) => (
                 <option key={r.value} value={r.value}>
                   {r.label}
                 </option>
@@ -988,5 +1002,223 @@ function LibraryUpdate() {
         </Button>
       )}
     </section>
+  );
+}
+
+const LEGACY_ROLES: string[] = ["user", "member"];
+const CURRENT_ROLES = ROLES.filter((r) => !LEGACY_ROLES.includes(r.value));
+
+/** Inline role picker in the members table. Saves as soon as a role is chosen. */
+function RoleSelect({ member, isSelf }: { member: MemberItem; isSelf: boolean }) {
+  const assignRole = useMutation(api.accounts.setRole);
+  const [busy, setBusy] = useState(false);
+  const options = ROLES.filter((r) => !LEGACY_ROLES.includes(r.value) || r.value === member.role);
+  return (
+    <select
+      aria-label={`Role for ${member.name}`}
+      value={member.role}
+      disabled={busy || member.accessRevoked}
+      title={isSelf ? "You can change your own role, but the Hub always keeps at least one Super Administrator." : undefined}
+      onChange={async (e) => {
+        const next = e.target.value as AssignableRole;
+        const label = ROLES.find((r) => r.value === next)?.label ?? next;
+        if (next === "admin" && !window.confirm(`Make ${member.name} a Super Administrator? They will have full control of the Hub, including everyone's roles.`)) {
+          e.target.value = member.role;
+          return;
+        }
+        setBusy(true);
+        try {
+          await assignRole({ userId: member._id, role: next });
+          toast.success(`${member.name} is now ${label}.`);
+        } catch (error) {
+          toast.error(error instanceof Error ? error.message : "Could not change the role.");
+        } finally {
+          setBusy(false);
+        }
+      }}
+      className="h-8 w-full max-w-[15rem] cursor-pointer rounded-none border border-border bg-card px-2 font-display text-[0.68rem] font-medium text-navy disabled:cursor-default disabled:opacity-60"
+    >
+      {options.map((r) => (
+        <option key={r.value} value={r.value}>
+          {r.label}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+/** Open and recent invitations, with resend and cancel. */
+function Invitations({ onInvite }: { onInvite: () => void }) {
+  const rows = useQuery(api.invitations.list);
+  const resend = useMutation(api.invitations.resend);
+  const cancel = useMutation(api.invitations.cancel);
+  const pending = (rows ?? []).filter((r) => r.status === "pending");
+  const recent = (rows ?? []).filter((r) => r.status === "accepted").slice(0, 5);
+
+  return (
+    <section className="mt-8">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h3 className="font-display text-sm font-semibold text-deep-navy">Invitations</h3>
+          <p className="mt-0.5 text-[0.68rem] text-muted-foreground">
+            People you've invited who haven't signed in yet. They get their role as soon as they sign in with the invited email address.
+          </p>
+        </div>
+        <Button variant="outline" className="h-8 cursor-pointer rounded-none border-navy text-[0.66rem] font-semibold text-navy hover:bg-navy hover:text-paper" onClick={onInvite}>
+          <UserPlus className="mr-1.5 size-3.5" /> Invite someone
+        </Button>
+      </div>
+      {rows === undefined ? null : pending.length === 0 && recent.length === 0 ? (
+        <p className="mt-3 border border-dashed border-border px-4 py-5 text-[0.7rem] text-muted-foreground">
+          No invitations yet.
+        </p>
+      ) : (
+        <ul className="mt-3 divide-y divide-border border-y border-border">
+          {[...pending, ...recent].map((row) => (
+            <li key={row._id} className="flex flex-col gap-2 px-3 py-3 sm:flex-row sm:items-center">
+              <div className="min-w-0 flex-1">
+                <p className="font-display text-[0.74rem] font-medium text-deep-navy">
+                  {row.name || row.email}
+                </p>
+                <p className="mt-0.5 text-[0.62rem] text-muted-foreground">
+                  {row.name ? `${row.email} · ` : ""}
+                  {roleLabel(row.role)}
+                  {row.title ? ` · ${row.title}` : ""} · invited by {row.invitedBy}, {formatDateTime(row.invitedAt)}
+                </p>
+                {row.status === "pending" && row.emailError && (
+                  <p className="mt-0.5 text-[0.62rem] text-destructive">Email not sent: {row.emailError}</p>
+                )}
+              </div>
+              {row.status === "accepted" ? (
+                <span className="inline-flex items-center gap-1 font-display text-[0.6rem] uppercase tracking-[0.06em] text-[#1A8F52]">
+                  <CheckCircle2 className="size-3" /> Joined
+                </span>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <span className="font-display text-[0.6rem] uppercase tracking-[0.06em] text-navy/60">
+                    {row.emailedAt ? "Email sent" : row.emailError ? "Not emailed" : "Sending…"}
+                  </span>
+                  <Button size="sm" variant="outline" className="h-8 cursor-pointer rounded-none border-border text-[0.64rem]"
+                    onClick={async () => {
+                      try { await resend({ id: row._id }); toast.success(`Invitation sent again to ${row.email}.`); }
+                      catch (e) { toast.error(e instanceof Error ? e.message : "Could not resend."); }
+                    }}>
+                    Resend email
+                  </Button>
+                  <Button size="sm" variant="outline" className="h-8 cursor-pointer rounded-none border-destructive/40 text-[0.64rem] text-destructive hover:bg-destructive/5"
+                    onClick={async () => {
+                      try { await cancel({ id: row._id }); toast.success("Invitation cancelled."); }
+                      catch (e) { toast.error(e instanceof Error ? e.message : "Could not cancel."); }
+                    }}>
+                    Cancel
+                  </Button>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function InviteDialog({ onClose }: { onClose: () => void }) {
+  const invite = useMutation(api.invitations.invite);
+  const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
+  const [role, setRole] = useState<AssignableRole>("collaborator");
+  const [title, setTitle] = useState("");
+  const [department, setDepartment] = useState("");
+  const [engagementEnd, setEngagementEnd] = useState("");
+  const [sendEmail, setSendEmail] = useState(true);
+  const [busy, setBusy] = useState(false);
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-h-[88vh] max-w-lg gap-0 overflow-y-auto border-border bg-card p-0">
+        <div className="border-b border-border px-6 py-5">
+          <p className="eyebrow text-navy/55">Member administration</p>
+          <DialogTitle className="mt-1 text-lg font-semibold text-deep-navy">Invite a member</DialogTitle>
+          <DialogDescription className="mt-1 text-xs text-muted-foreground">
+            They get this role the first time they sign in with this email address.
+          </DialogDescription>
+        </div>
+        <form
+          className="space-y-4 px-6 py-5"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setBusy(true);
+            try {
+              await invite({
+                email,
+                name: name || undefined,
+                role,
+                title: title || undefined,
+                department: department || undefined,
+                engagementEnd: engagementEnd || undefined,
+                sendEmail,
+              });
+              toast.success(sendEmail ? `Invitation emailed to ${email}.` : `Invitation saved for ${email}.`);
+              onClose();
+            } catch (error) {
+              toast.error(error instanceof Error ? error.message : "Could not send the invitation.");
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="invite-email" className="eyebrow text-navy/60">Email address</Label>
+              <Input id="invite-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="rounded-none" />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="invite-name" className="eyebrow text-navy/60">Full name</Label>
+              <Input id="invite-name" value={name} onChange={(e) => setName(e.target.value)} className="rounded-none" />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="invite-role" className="eyebrow text-navy/60">Role</Label>
+            <select
+              id="invite-role"
+              value={role}
+              onChange={(e) => setRole(e.target.value as AssignableRole)}
+              className="h-9 w-full cursor-pointer rounded-none border border-border bg-card px-2 text-sm"
+            >
+              {CURRENT_ROLES.map((r) => (
+                <option key={r.value} value={r.value}>{r.label}</option>
+              ))}
+            </select>
+            <p className="text-[0.62rem] leading-5 text-muted-foreground">
+              {ROLES.find((r) => r.value === role)?.description}
+            </p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="invite-title" className="eyebrow text-navy/60">Functional title</Label>
+              <Input id="invite-title" value={title} onChange={(e) => setTitle(e.target.value)} className="rounded-none" />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="invite-department" className="eyebrow text-navy/60">Department</Label>
+              <Input id="invite-department" value={department} onChange={(e) => setDepartment(e.target.value)} className="rounded-none" />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="invite-end" className="eyebrow text-navy/60">Engagement end date (optional)</Label>
+            <Input id="invite-end" type="date" value={engagementEnd} onChange={(e) => setEngagementEnd(e.target.value)} className="rounded-none" />
+          </div>
+          <label className="flex cursor-pointer items-center gap-2 text-[0.72rem] text-navy">
+            <input type="checkbox" checked={sendEmail} onChange={(e) => setSendEmail(e.target.checked)} className="size-4 accent-[#1F3954]" />
+            Email them an invitation with a sign-in button
+          </label>
+          <div className="flex flex-col gap-2 border-t border-border pt-4 sm:flex-row-reverse">
+            <Button type="submit" disabled={busy} className="cursor-pointer rounded-none bg-navy font-display text-[0.7rem] font-semibold text-paper hover:bg-deep-navy">
+              {sendEmail ? "Send invitation" : "Save invitation"}
+            </Button>
+            <Button type="button" variant="outline" className="cursor-pointer rounded-none" onClick={onClose}>Cancel</Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }

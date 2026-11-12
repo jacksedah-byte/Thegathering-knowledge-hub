@@ -4,15 +4,9 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { AppShell } from "@/components/app-shell";
 import { CreateDocumentDialog } from "@/components/create-document-dialog";
-import {
-  ClassificationBadge,
-  EmptyState,
-  PageHeader,
-  StatusBadge,
-} from "@/components/institutional";
+import { ClassificationBadge, EmptyState, PageHeader, StatusBadge, OpenChip, linkButtonClass } from "@/components/institutional";
 import { Button } from "@/components/ui/button";
 import {
-  ArrowRight,
   BellRing,
   CheckCircle2,
   FileText,
@@ -190,7 +184,7 @@ export default function PoliciesPage() {
                       <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
                         <StatusBadge status={policy.status} />
                         <ClassificationBadge classification={policy.classification} />
-                        <ArrowRight className="mt-1 size-3.5 text-border group-hover:text-navy" />
+                        <OpenChip />
                       </div>
                     </Link>
                   </li>
@@ -280,9 +274,9 @@ export default function PoliciesPage() {
               return rules ? (
                 <Link
                   to={`/documents/${rules._id}`}
-                  className="mt-3 inline-flex items-center gap-1 font-display text-[0.66rem] font-medium text-navy hover:text-green"
+                  className={cn(linkButtonClass, "mt-3")}
                 >
-                  Open the document <ArrowRight className="size-3" />
+                  Open the document
                 </Link>
               ) : null;
             })()}

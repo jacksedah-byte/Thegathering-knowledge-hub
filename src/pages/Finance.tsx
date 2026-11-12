@@ -2,19 +2,13 @@ import { Link } from "react-router";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { AppShell } from "@/components/app-shell";
-import {
-  ClassificationBadge,
-  EmptyState,
-  PageHeader,
-  SectionLabel,
-  StatusBadge,
-} from "@/components/institutional";
+import { ClassificationBadge, EmptyState, PageHeader, SectionLabel, StatusBadge, OpenChip } from "@/components/institutional";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
-import { ArrowRight, Lock, Wallet } from "lucide-react";
+import { Lock, Wallet } from "lucide-react";
 import { formatDate } from "@/lib/taxonomy";
 
-const FINANCE_ROLES = ["admin", "ceo", "ops", "lead"];
+const FINANCE_ROLES = ["admin", "ceo", "ops", "lead", "finance"];
 
 export default function FinancePage() {
   const { user } = useAuth();
@@ -110,7 +104,7 @@ export default function FinancePage() {
                   </div>
                   <div className="flex items-center gap-2">
                     <StatusBadge status={doc.status} />
-                    <ArrowRight className="size-3.5 text-border group-hover:text-navy" />
+                    <OpenChip />
                   </div>
                 </Link>
               ))
@@ -151,15 +145,15 @@ export default function FinancePage() {
             <div className="mt-3 space-y-1.5">
               <Link
                 to="/documents?q=Financial%20Documentation%20SOP"
-                className="flex items-center justify-between gap-2 border-t border-border pt-2 font-display text-[0.66rem] text-navy hover:text-green"
+                className="group flex items-center justify-between gap-2 border-t border-border pt-2 font-display text-[0.66rem] text-navy"
               >
-                Financial Documentation SOP <ArrowRight className="size-3" />
+                Financial Documentation SOP <OpenChip />
               </Link>
               <Link
                 to="/documents?q=Procurement"
-                className="flex items-center justify-between gap-2 border-t border-border pt-2 font-display text-[0.66rem] text-navy hover:text-green"
+                className="group flex items-center justify-between gap-2 border-t border-border pt-2 font-display text-[0.66rem] text-navy"
               >
-                Procurement and supplier management <ArrowRight className="size-3" />
+                Procurement and supplier management <OpenChip />
               </Link>
             </div>
           </section>

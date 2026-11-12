@@ -241,3 +241,25 @@ export function ArchivedMark({ className }: { className?: string }) {
     </span>
   );
 }
+
+/** Class for a link that should look and act like a secondary button. */
+export const linkButtonClass =
+  "inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 border border-navy bg-card px-3 font-display text-[0.66rem] font-semibold text-navy transition-colors hover:bg-navy hover:text-paper";
+
+/**
+ * The visible "Open" button on a clickable row or card. The whole row is the
+ * link; this shows where to click. Put `group` on the row.
+ */
+export function OpenChip({ label = "Open", className }: { label?: string; className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "inline-flex h-7 shrink-0 items-center border border-navy/30 bg-card px-2.5 font-display text-[0.6rem] font-semibold text-navy transition-colors group-hover:border-navy group-hover:bg-navy group-hover:text-paper",
+        className,
+      )}
+    >
+      {label}
+    </span>
+  );
+}
