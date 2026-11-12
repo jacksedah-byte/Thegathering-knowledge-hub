@@ -8,6 +8,7 @@ import {
   KNOWLEDGE_CONTENT,
   LEGACY_DOCUMENTS,
   LEGACY_KNOWLEDGE,
+  PREVIOUS_KNOWLEDGE,
   LIBRARY_EDITION,
   PACK_DOCUMENTS,
   SYSTEMS_REGISTER,
@@ -78,7 +79,8 @@ async function plan(ctx: QueryCtx | MutationCtx) {
 
   const articles = (await ctx.db.query("knowledgeArticles").collect()).filter((a) => {
     const next = KNOWLEDGE_CONTENT[a.slug];
-    return next && a.body !== next.body && LEGACY_KNOWLEDGE[a.slug] === fnv(a.body);
+    const hash = fnv(a.body);
+    return next && a.body !== next.body && (LEGACY_KNOWLEDGE[a.slug] === hash || (PREVIOUS_KNOWLEDGE[a.slug] ?? []).includes(hash));
   });
 
   const systems = await ctx.db.query("systems").collect();

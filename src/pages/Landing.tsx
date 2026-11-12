@@ -235,7 +235,7 @@ export default function Landing() {
                 {[
                   ["12", "collections"],
                   ["95+", "institutional records"],
-                  ["23", "onboarding documents"],
+                  ["25", "onboarding documents"],
                   ["56", "templates"],
                 ].map(([value, label]) => (
                   <div key={label}>

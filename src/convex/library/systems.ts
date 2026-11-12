@@ -8,7 +8,7 @@ export const SYSTEMS_REGISTER = [
     accessLevel: "Role and module specific, granted in stages",
     administrator: "Digital Systems & Technology",
     status: "In operation",
-    documentation: "Systems Onboarding Deck (TGC-PACK-010); Digital Systems and Access Guide (TGC-GOV-006).",
+    documentation: "GatherOS Onboarding Deck (TGC-PACK-024); Systems Onboarding Deck (TGC-PACK-010); Digital Systems and Access Guide (TGC-GOV-006).",
   },
   {
     name: "Brand & Marketing OS",
@@ -23,12 +23,12 @@ export const SYSTEMS_REGISTER = [
   {
     name: "Document Hub (Knowledge Hub)",
     purpose: "Central repository for formal documentation, policies, contracts, licences, institutional resources and organisational memory.",
-    capabilities: ["Document library and metadata", "Controlled versions and approvals", "Policies and acknowledgements", "Onboarding pack and brand centre", "Contracts and project archives", "Registers: funding, IP, brand assets, finance", "Records retention and audit", "Knowledge assistant", "Role-based access"],
+    capabilities: ["Document library and metadata", "Controlled versions and approvals", "Electronic signatures and signed documents", "Access levels for read, edit and delete", "Policies and acknowledgements", "Onboarding pack and brand centre", "Contracts and project archives", "Registers: funding, IP, brand assets, finance", "Records retention and audit", "Knowledge assistant", "Role-based access"],
     intendedUsers: "Everyone, at the level their role and engagement require; administrators for governance functions",
     accessLevel: "Role, classification and document specific",
     administrator: "Digital Systems & Technology",
     status: "In operation",
-    documentation: "Knowledge Hub Onboarding Deck (TGC-PACK-021); Document Management and Records Governance Framework (TGC-POL-003).",
+    documentation: "Document Hub Onboarding Deck (TGC-PACK-025); Knowledge Hub Onboarding Deck (TGC-PACK-021); Document Management and Records Governance Framework (TGC-POL-003).",
   },
   {
     name: "Finance & Accounting System",

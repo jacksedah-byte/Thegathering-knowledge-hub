@@ -15,13 +15,13 @@ import { PACK_DOCUMENTS, type PackDocument, type PackFile } from "./pack";
 export { templateBody } from "./templates";
 export { KNOWLEDGE_CONTENT } from "./knowledge";
 export { SYSTEMS_REGISTER } from "./systems";
-export { LEGACY_DOCUMENTS, LEGACY_KNOWLEDGE } from "./legacy";
+export { LEGACY_DOCUMENTS, LEGACY_KNOWLEDGE, PREVIOUS_KNOWLEDGE } from "./legacy";
 export { fnv } from "./hash";
 export { PACK_DOCUMENTS };
 export type { PackDocument, PackFile };
 
 /** Bump when the library content changes, so Administration can offer the update. */
-export const LIBRARY_EDITION = "2026.11";
+export const LIBRARY_EDITION = "2026.11.2";
 
 export const EXPANDED_CONTENT: Record<string, string> = {
   ...GOVERNANCE_CONTENT,

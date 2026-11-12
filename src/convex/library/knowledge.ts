@@ -193,11 +193,11 @@ Use the Letterhead (TGC-PACK-009) for documents: the horizontal logo and contact
 If a document you need does not exist, ask Digital Systems & Technology. Good documents can become templates.`,
   },
   "institutional-information-pack": {
-    body: `The information pack is what we send to people joining us in any capacity. It has twenty-three documents in four folders, all held in the Knowledge Hub's **Onboarding pack** with their original files.
+    body: `The information pack is what we send to people joining us in any capacity. It has twenty-five documents in four folders, all held in the Knowledge Hub's **Onboarding pack** with their original files.
 
 | Folder | What is in it |
 | --- | --- |
-| 1 Read first | Welcome guide, company information deck, company overview, systems onboarding deck, brand essentials, event day guide, Knowledge Hub deck, event delivery playbook |
+| 1 Read first | Welcome guide, company information deck, company overview, systems onboarding deck, brand essentials, event day guide, Knowledge Hub deck, event delivery playbook, GatherOS onboarding deck, Document Hub onboarding deck |
 | 2 Policies | Rules of engagement, code of conduct and safeguarding, team data protection notice, systems and acceptable use policy, policies and governance deck |
 | 3 Sign and return | NDA, engagement letter, volunteer agreement, collaborator details form, media consent, policy acknowledgement, onboarding checklist |
 | 4 Templates | Invitation letter, letterhead, collaborator invoice |

@@ -76,6 +76,11 @@ export const LEGACY_DOCUMENTS: Record<string, string> = {
  "TGC-PPL-004": "5738e780"
 };
 
+/** Earlier editions of library text that may be replaced when untouched. */
+export const PREVIOUS_KNOWLEDGE: Record<string, string[]> = {
+  "institutional-information-pack": ["bc408f70"],
+};
+
 export const LEGACY_KNOWLEDGE: Record<string, string> = {
  "about-the-gathering-and-co": "d3b8d2b1",
  "how-we-work": "4f9a3f64",
