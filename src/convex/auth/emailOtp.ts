@@ -1,65 +1,110 @@
 import { Email } from "@convex-dev/auth/providers/Email";
-import axios from "axios";
 import { RandomReader, generateRandomString } from "@oslojs/crypto/random";
 
+/**
+ * Email one-time-code sign-in. Codes are sent through Resend from the
+ * organisation's verified domain.
+ *
+ * Convex environment variables:
+ * - RESEND_API_KEY (required): a Resend key with sending access.
+ * - AUTH_EMAIL_FROM (optional): the sender, by default
+ *   "The Gathering & Co. <noreply@thegatheringandco.online>".
+ * - SITE_URL (optional): the Hub's address, shown in the email.
+ */
 export const emailOtp = Email({
   id: "email-otp",
   maxAge: 60 * 15, // 15 minutes
-  // This function can be asynchronous
   async generateVerificationToken() {
     const random: RandomReader = {
       read(bytes: Uint8Array) {
         crypto.getRandomValues(bytes);
       },
     };
-    const alphabet = "0123456789";
-    return generateRandomString(random, alphabet, 6);
+    return generateRandomString(random, "0123456789", 6);
   },
   async sendVerificationRequest({ identifier: email, token }) {
-    try {
-      await axios.post(
-        freebuffEmailOtpUrl(),
-        { to: email, otp: token },
-        { headers: freebuffEmailOtpHeaders() },
+    const key = process.env.RESEND_API_KEY;
+    if (!key) {
+      throw new Error(
+        "RESEND_API_KEY is not set on this Convex deployment, so sign-in codes cannot be sent.",
       );
-    } catch (error) {
-      throw freebuffEmailOtpError(error);
+    }
+    const from =
+      process.env.AUTH_EMAIL_FROM ||
+      "The Gathering & Co. <noreply@thegatheringandco.online>";
+    const site = (process.env.SITE_URL || "").replace(/\/+$/, "");
+
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from,
+        to: [email],
+        subject: `${token} is your Knowledge Hub sign-in code`,
+        html: otpHtml(token, site),
+        text: otpText(token, site),
+      }),
+    });
+    if (!response.ok) {
+      // Report the status and Resend's message only; never the request.
+      let detail = "";
+      try {
+        const body = (await response.json()) as { message?: unknown };
+        if (typeof body.message === "string") detail = `: ${body.message}`;
+      } catch {
+        // ignore unreadable bodies
+      }
+      throw new Error(
+        `Could not send the sign-in code (HTTP ${response.status})${detail}`,
+      );
     }
   },
 });
 
-// Sign-in codes are sent by the Freebuff integrations gateway, which knows
-// this project by its own key: VLY_INTEGRATION_KEY, a Convex environment
-// variable set when the project was created. The email's wording is fixed by
-// the gateway.
-function freebuffEmailOtpUrl(): string {
-  const base =
-    process.env.VLY_INTEGRATION_BASE_URL || "https://integrations.vly.ai";
-  return `${base.replace(/\/+$/, "")}/v1/email/otp`;
+function otpText(token: string, site: string) {
+  return [
+    "The Gathering & Co. Knowledge Hub",
+    "",
+    `Your sign-in code is ${token}`,
+    "",
+    "Enter it on the sign-in page. It expires in 15 minutes and can be used once.",
+    "If you did not ask to sign in, you can ignore this email.",
+    site ? `\n${site}` : "",
+    "",
+    "Good things happen when people come together.",
+  ].join("\n");
 }
 
-function freebuffEmailOtpHeaders(): Record<string, string> {
-  const key = process.env.VLY_INTEGRATION_KEY;
-  if (!key) {
-    throw new Error(
-      "VLY_INTEGRATION_KEY is not set on this Convex deployment, so email sign-in cannot send codes.",
-    );
-  }
-  return { Authorization: `Bearer ${key}` };
-}
-
-// Never stringify the whole request error: it carries the request headers.
-function freebuffEmailOtpError(error: unknown): Error {
-  const response = (
-    error as { response?: { status?: number; data?: { error?: unknown } } }
-  )?.response;
-  if (response) {
-    const detail =
-      typeof response.data?.error === "string" ? `: ${response.data.error}` : "";
-    return new Error(
-      `Could not send the sign-in code (HTTP ${response.status})${detail}`,
-    );
-  }
-  const message = error instanceof Error ? error.message : String(error);
-  return new Error(`Could not send the sign-in code: ${message}`);
+function otpHtml(token: string, site: string) {
+  const logo = site ? `${site}/brand/logo-horizontal-white-green.png` : "";
+  const digits = token
+    .split("")
+    .map(
+      (d) =>
+        `<td style="width:44px;height:54px;border:1px solid #D9D2C7;background:#FFFFFF;font:700 26px Montserrat,Arial,sans-serif;color:#1F3954;text-align:center">${d}</td><td style="width:8px"></td>`,
+    )
+    .join("");
+  return `<!doctype html>
+<html><body style="margin:0;background:#FAF6F0;font-family:Montserrat,Arial,sans-serif;color:#1B1411">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAF6F0;padding:32px 12px">
+<tr><td align="center">
+<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#FFFFFF;border:1px solid #EFE7DC">
+<tr><td style="background:#1F3954;border-bottom:3px solid #33CC7A;padding:22px 28px">
+${logo ? `<img src="${logo}" alt="The Gathering &amp; Co." height="40" style="display:block;height:40px;border:0">` : `<span style="font:700 18px Montserrat,Arial,sans-serif;color:#FFFFFF">The Gathering &amp; Co.</span>`}
+</td></tr>
+<tr><td style="padding:32px 28px 8px">
+<p style="margin:0;font:800 11px Montserrat,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#1A8F52">Knowledge Hub</p>
+<h1 style="margin:8px 0 0;font:700 22px Montserrat,Arial,sans-serif;color:#1F3954">Your sign-in code</h1>
+<p style="margin:12px 0 22px;font:400 14px/22px Montserrat,Arial,sans-serif;color:#1B1411">Enter this code on the sign-in page to open the Knowledge Hub.</p>
+<table role="presentation" cellpadding="0" cellspacing="0"><tr>${digits}</tr></table>
+<p style="margin:22px 0 0;font:400 12px/20px Montserrat,Arial,sans-serif;color:#5B5550">The code expires in 15 minutes and can be used once. If you did not ask to sign in, you can ignore this email.</p>
+</td></tr>
+<tr><td style="padding:24px 28px 28px">${site ? `<a href="${site}/auth" style="font:600 13px Montserrat,Arial,sans-serif;color:#1A8F52">${site.replace(/^https?:\/\//, "")}</a>` : ""}</td></tr>
+<tr><td style="background:#1F3954;border-top:3px solid #33CC7A;padding:14px 28px;font:400 11px Montserrat,Arial,sans-serif;color:#FAF6F0">Good things happen when <span style="color:#33CC7A">people come together.</span></td></tr>
+</table>
+</td></tr></table>
+</body></html>`;
 }
