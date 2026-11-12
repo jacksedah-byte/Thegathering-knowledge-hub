@@ -5,7 +5,7 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
-import { LogoHorizontal } from "@/components/brand";
+import { DocumentWatermark, FooterBand, LetterheadHeader } from "@/components/brand";
 import { DemoBadge, StatusBadge } from "@/components/institutional";
 import { DocMarkdown } from "@/lib/doc-markdown";
 import { useAuth } from "@/hooks/use-auth";
@@ -316,6 +316,27 @@ export default function DocumentDetailPage() {
             </TabsList>
 
             <TabsContent value="document" className="mt-6">
+              {doc.files.length > 0 && (
+                <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-3 border-l-[3px] border-green bg-navy px-4 py-3 text-paper">
+                  <span className="inline-flex items-center gap-2 text-[0.72rem]">
+                    <FileText className="size-4 text-green" />
+                    <span>
+                      <b className="font-display">Original files</b>
+                      <span className="text-paper/70"> · the issued, branded version of this record</span>
+                    </span>
+                  </span>
+                  <span className="flex flex-wrap gap-2">
+                    {doc.files.map((f) => (
+                      <Button key={f.url} asChild size="sm" variant="outline" className="rounded-none border-paper/30 bg-transparent text-paper hover:bg-paper/10 hover:text-paper">
+                        <a href={f.url} download>
+                          <Download className="mr-1.5 size-3.5" /> {f.format}
+                        </a>
+                      </Button>
+                    ))}
+                  </span>
+                </div>
+              )}
+
               {doc.hasFile && fileUrl && (
                 <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-3 border border-border bg-card px-4 py-3">
                   <span className="inline-flex items-center gap-2 text-[0.72rem] text-navy">
@@ -334,24 +355,15 @@ export default function DocumentDetailPage() {
                 </div>
               )}
 
-              <article className="print-sheet relative overflow-hidden border border-border bg-card">
-                <div
-                  aria-hidden
-                  className="pointer-events-none absolute -right-16 top-24 opacity-[0.035]"
-                >
-                  <LogoMarkLike />
-                </div>
-                <div className="relative flex flex-col gap-4 border-b border-border px-6 py-5 sm:flex-row sm:items-start sm:justify-between sm:px-9">
-                  <LogoHorizontal compact />
-                  <div className="sm:text-right">
-                    <p className="font-mono text-[0.62rem] text-muted-foreground">
-                      {doc.ref}
+              <article className="print-sheet relative overflow-hidden border border-border bg-white">
+                <DocumentWatermark className="left-1/2 top-[260px] w-[min(78%,560px)] -translate-x-1/2 opacity-[0.55] print:fixed print:top-1/2 print:-translate-y-1/2" />
+                <LetterheadHeader
+                  meta={
+                    <p className="mt-1.5 font-display text-[0.58rem] font-semibold uppercase tracking-[0.12em] text-navy">
+                      <span className="font-mono normal-case tracking-normal text-muted-foreground">{doc.ref}</span> · {doc.classification} · v{doc.version}
                     </p>
-                    <p className="mt-1 font-display text-[0.58rem] font-semibold uppercase tracking-[0.12em] text-navy">
-                      {doc.classification} · version {doc.version}
-                    </p>
-                  </div>
-                </div>
+                  }
+                />
 
                 <div className="relative px-6 py-9 sm:px-9 sm:py-11">
                   <p className="eyebrow text-green">
@@ -409,15 +421,7 @@ export default function DocumentDetailPage() {
                   </div>
                 </div>
 
-                <footer className="relative flex flex-col gap-2 border-t border-border px-6 py-4 text-[0.6rem] text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-9">
-                  <span>
-                    The Gathering &amp; Co. · Institutional document · Events,
-                    Experiences, Partnerships
-                  </span>
-                  <span className="font-mono">
-                    {doc.ref} · v{doc.version}
-                  </span>
-                </footer>
+                <FooterBand label={doc.title} right={`${doc.ref} · v${doc.version}`} />
               </article>
 
               <p className="mt-3 text-[0.66rem] leading-5 text-muted-foreground">
@@ -624,17 +628,6 @@ export default function DocumentDetailPage() {
 
 /* -------------------------------------------------------------- subcomponents */
 
-function LogoMarkLike() {
-  return (
-    <svg viewBox="0 0 120 120" className="size-[340px]" aria-hidden="true">
-      <g fill="none" stroke="#112236" strokeLinecap="round">
-        <path d="M24 82 A 41 41 0 1 1 95 69" strokeWidth="5" />
-        <path d="M34 84 C 44 100, 76 100, 86 84" strokeWidth="3" />
-      </g>
-      <circle cx="99" cy="86" r="5.5" fill="#112236" />
-    </svg>
-  );
-}
 
 function ClassificationBadgeInline({ classification }: { classification: string }) {
   return (

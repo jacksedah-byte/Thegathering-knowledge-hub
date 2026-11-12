@@ -105,13 +105,13 @@ export function DocMarkdown({
       const [header, ...body] = rows;
       blocks.push(
         <div key={blockKey} className="my-4 overflow-x-auto">
-          <table className="w-full border-collapse text-sm">
+          <table className="w-full border-collapse border border-border bg-white/80 text-sm">
             <thead>
-              <tr className="border-b border-border text-left">
+              <tr className="bg-navy text-left text-paper">
                 {header?.map((cell, idx) => (
                   <th
                     key={idx}
-                    className="py-2 pr-4 font-display text-[0.7rem] font-semibold tracking-[0.08em] uppercase text-navy"
+                    className="px-3 py-2 font-display text-[0.7rem] font-bold tracking-[0.04em] text-paper"
                   >
                     {inline(cell, `th${blockKey}-${idx}`)}
                   </th>
@@ -120,9 +120,9 @@ export function DocMarkdown({
             </thead>
             <tbody>
               {body.map((row, rowIdx) => (
-                <tr key={rowIdx} className="border-b border-border/60 align-top">
+                <tr key={rowIdx} className={`border-b border-border/70 align-top ${rowIdx % 2 ? "bg-[#F6F3EE]/80" : ""}`}>
                   {row.map((cell, cellIdx) => (
-                    <td key={cellIdx} className="py-2 pr-4 text-sm">
+                    <td key={cellIdx} className={`px-3 py-2 text-sm ${cellIdx === 0 ? "font-semibold text-navy" : ""}`}>
                       {inline(cell, `td${blockKey}-${rowIdx}-${cellIdx}`)}
                     </td>
                   ))}

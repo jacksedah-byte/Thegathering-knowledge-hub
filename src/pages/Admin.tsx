@@ -124,8 +124,8 @@ export default function AdminPage() {
       {/* CMS identity */}
       <div className="flex flex-col gap-5 border-b border-border pb-7 md:flex-row md:items-center md:justify-between">
         <div className="flex items-center gap-4">
-          <div className="flex size-12 items-center justify-center bg-deep-navy">
-            <LogoMark className="size-7" />
+          <div className="flex size-16 items-center justify-center rounded-full bg-navy p-1.5 ring-2 ring-green/60">
+            <LogoMark tone="paper" className="size-full" />
           </div>
           <div>
             <p className="eyebrow text-green">Content management system</p>
@@ -243,6 +243,7 @@ export default function AdminPage() {
             </section>
 
             <aside className="space-y-6">
+              <LibraryUpdate />
               <section className="border border-border bg-card p-5">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="size-4 text-navy/60" />
@@ -933,5 +934,59 @@ function AnnouncementComposer() {
         </ul>
       </section>
     </div>
+  );
+}
+
+
+/** Brings the library up to the current edition: expanded documents, the information pack, templates, articles and systems. */
+function LibraryUpdate() {
+  const status = useQuery(api.librarySync.status);
+  const apply = useMutation(api.librarySync.apply);
+  const [busy, setBusy] = useState(false);
+  if (!status) return null;
+  const rows: [string, number][] = [
+    ["Documents to expand", status.documents.length],
+    ["Information pack documents to add", status.pack.length],
+    ["Pack files to refresh", status.packFiles],
+    ["Templates to structure", status.templates],
+    ["Knowledge articles to update", status.articles],
+    ["Systems register changes", status.systems],
+  ];
+  return (
+    <section className="relative overflow-hidden border-t-[3px] border-green bg-navy p-5 text-paper">
+      <img aria-hidden="true" alt="" src="/brand/watermark-circle-on-dark.svg" className="pointer-events-none absolute -right-14 -top-14 w-48 select-none opacity-70" />
+      <p className="eyebrow relative text-green">Library update · edition {status.edition}</p>
+      <p className="relative mt-1 font-display text-sm font-bold">
+        {status.total ? `${status.total} changes ready` : "The library is up to date"}
+      </p>
+      <ul className="relative mt-3 space-y-1 text-[0.66rem] text-paper/75">
+        {rows.map(([label, n]) => (
+          <li key={label} className="flex justify-between gap-3"><span>{label}</span><b className="font-display text-paper">{n}</b></li>
+        ))}
+      </ul>
+      <p className="relative mt-3 text-[0.62rem] leading-5 text-paper/60">
+        Only text nobody has edited is replaced, each change is saved as a new version, and statuses are not changed.
+      </p>
+      {status.total > 0 && (
+        <Button
+          size="sm"
+          disabled={busy}
+          className="relative mt-4 w-full cursor-pointer rounded-none bg-green text-navy hover:bg-green/90"
+          onClick={async () => {
+            setBusy(true);
+            try {
+              const result = await apply({});
+              toast.success(result.summary);
+            } catch (e) {
+              toast.error(e instanceof Error ? e.message : "The update failed.");
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          {busy ? "Updating…" : "Apply library update"}
+        </Button>
+      )}
+    </section>
   );
 }

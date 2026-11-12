@@ -1,0 +1,202 @@
+import { mutation, query } from "./_generated/server";
+import type { MutationCtx, QueryCtx } from "./_generated/server";
+import type { Doc } from "./_generated/dataModel";
+import { getViewer, logAudit } from "./access";
+import { defined } from "./utils";
+import {
+  EXPANDED_CONTENT,
+  KNOWLEDGE_CONTENT,
+  LEGACY_DOCUMENTS,
+  LEGACY_KNOWLEDGE,
+  LIBRARY_EDITION,
+  PACK_DOCUMENTS,
+  SYSTEMS_REGISTER,
+  fnv,
+  packRecord,
+  templateBody,
+} from "./library";
+
+/**
+ * Brings an existing Knowledge Hub up to the current library edition without
+ * touching anyone's work:
+ *  - expanded text replaces a document's text only if that text is still the
+ *    original seeded wording (fingerprint match) and it has a single version;
+ *    the change is saved as a new version with a note;
+ *  - information pack documents are added if their reference is absent;
+ *  - generic template bodies are replaced with the structured ones;
+ *  - Knowledge Base articles are updated only if unedited;
+ *  - the systems register is brought in line with the current systems.
+ */
+
+const GENERIC_TEMPLATE_MARK = "[Insert content using Montserrat headings and Open Sans body text.]";
+
+/** JSON with sorted keys and without system fields, for comparing stored records with library values. */
+function stable(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stable).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.keys(value as Record<string, unknown>)
+      .filter((k) => !k.startsWith("_") && (value as Record<string, unknown>)[k] !== undefined)
+      .sort()
+      .map((k) => `${JSON.stringify(k)}:${stable((value as Record<string, unknown>)[k])}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+function bumpVersion(version: string) {
+  const [major, minor] = version.split(".").map((n) => Number.parseInt(n, 10));
+  if (!Number.isFinite(major)) return "1.1";
+  return `${major}.${(Number.isFinite(minor) ? minor : 0) + 1}`;
+}
+
+async function plan(ctx: QueryCtx | MutationCtx) {
+  const documents = await ctx.db.query("documents").collect();
+  const byRef = new Map(documents.map((d) => [d.ref, d]));
+
+  const upgrades: Doc<"documents">[] = [];
+  for (const [ref, content] of Object.entries(EXPANDED_CONTENT)) {
+    const doc = byRef.get(ref);
+    if (!doc || doc.content === content) continue;
+    const untouched = doc.content !== undefined && LEGACY_DOCUMENTS[ref] === fnv(doc.content);
+    if (!untouched) continue;
+    const versions = await ctx.db
+      .query("documentVersions")
+      .withIndex("by_document", (q) => q.eq("documentId", doc._id))
+      .take(2);
+    if (versions.length <= 1) upgrades.push(doc);
+  }
+
+  const missingPack = PACK_DOCUMENTS.filter((p) => !byRef.has(packRecord(p).ref));
+  const packFiles = PACK_DOCUMENTS.filter((p) => {
+    const doc = byRef.get(packRecord(p).ref);
+    return doc && stable(doc.files ?? []) !== stable(p.files);
+  });
+
+  const templates = (await ctx.db.query("templates").collect()).filter(
+    (t) => t.body.includes(GENERIC_TEMPLATE_MARK) && templateBody(t.title, t.description, t.requiresReview),
+  );
+
+  const articles = (await ctx.db.query("knowledgeArticles").collect()).filter((a) => {
+    const next = KNOWLEDGE_CONTENT[a.slug];
+    return next && a.body !== next.body && LEGACY_KNOWLEDGE[a.slug] === fnv(a.body);
+  });
+
+  const systems = await ctx.db.query("systems").collect();
+  const systemChanges = SYSTEMS_REGISTER.filter((s) => {
+    const current = systems.find((x) => x.name === s.name);
+    return !current || stable(current) !== stable(s);
+  });
+  const retiredSystems = systems.filter(
+    (s) => ["Campaign and Event Management Systems", "The Gathering & Co. Website", "Document Management & Knowledge Hub"].includes(s.name),
+  );
+
+  return { upgrades, missingPack, packFiles, templates, articles, systemChanges, retiredSystems, byRef };
+}
+
+/** What the library update would change. Administrators only. */
+export const status = query({
+  args: {},
+  handler: async (ctx) => {
+    const viewer = await getViewer(ctx);
+    if (!viewer || viewer.role !== "admin") return null;
+    const p = await plan(ctx);
+    return {
+      edition: LIBRARY_EDITION,
+      documents: p.upgrades.map((d) => ({ ref: d.ref, title: d.title })),
+      pack: p.missingPack.map((d) => packRecord(d).ref),
+      packFiles: p.packFiles.length,
+      templates: p.templates.length,
+      articles: p.articles.length,
+      systems: p.systemChanges.length + p.retiredSystems.length,
+      total:
+        p.upgrades.length + p.missingPack.length + p.packFiles.length + p.templates.length +
+        p.articles.length + p.systemChanges.length + p.retiredSystems.length,
+    };
+  },
+});
+
+/** Apply the library update. Administrators only; safe to run more than once. */
+export const apply = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const viewer = await getViewer(ctx);
+    if (!viewer || viewer.role !== "admin") throw new Error("Administrator access is required.");
+    const p = await plan(ctx);
+    const now = Date.now();
+
+    for (const doc of p.upgrades) {
+      const content = EXPANDED_CONTENT[doc.ref];
+      const version = bumpVersion(doc.version);
+      await ctx.db.patch(doc._id, { content, version, lastModifiedAt: now, lastModifiedBy: viewer.name });
+      await ctx.db.insert("documentVersions", {
+        documentId: doc._id,
+        version,
+        notes: `Expanded edition from the Knowledge Hub library (${LIBRARY_EDITION}). Status unchanged; drafts still need management approval.`,
+        content,
+        changedBy: viewer.name,
+        createdAt: now,
+        status: doc.status,
+      });
+    }
+
+    for (const pack of p.missingPack) {
+      const record = packRecord(pack);
+      const id = await ctx.db.insert(
+        "documents",
+        defined({ ...record, lastModifiedBy: "Knowledge Hub Administration", lastModifiedAt: now, demo: false }),
+      );
+      await ctx.db.insert("documentVersions", {
+        documentId: id,
+        version: record.version,
+        notes: "Imported from the information pack, with the original files attached.",
+        content: record.content,
+        changedBy: "Knowledge Hub Administration",
+        createdAt: now,
+        status: record.status,
+      });
+    }
+
+    for (const pack of p.packFiles) {
+      const doc = p.byRef.get(packRecord(pack).ref);
+      if (doc) await ctx.db.patch(doc._id, { files: pack.files, fileFormat: pack.fileFormat });
+    }
+
+    for (const t of p.templates) {
+      const body = templateBody(t.title, t.description, t.requiresReview);
+      if (body) await ctx.db.patch(t._id, { body, updatedAt: now });
+    }
+
+    for (const a of p.articles) {
+      const next = KNOWLEDGE_CONTENT[a.slug];
+      await ctx.db.patch(a._id, { body: next.body, ...(next.summary ? { summary: next.summary } : {}), updatedAt: now });
+    }
+
+    for (const s of p.retiredSystems) await ctx.db.delete(s._id);
+    const systems = await ctx.db.query("systems").collect();
+    for (const s of p.systemChanges) {
+      const current = systems.find((x) => x.name === s.name);
+      if (current) await ctx.db.patch(current._id, s);
+      else await ctx.db.insert("systems", s);
+    }
+
+    const summary = `${p.upgrades.length} documents expanded, ${p.missingPack.length} pack documents added, ${p.templates.length} templates structured, ${p.articles.length} articles updated, ${p.systemChanges.length + p.retiredSystems.length} systems updated.`;
+    await logAudit(ctx, {
+      actor: viewer.name,
+      actorId: viewer.userId,
+      action: "library.updated",
+      targetType: "system",
+      detail: `Library edition ${LIBRARY_EDITION}: ${summary}`,
+    });
+    if (p.missingPack.length) {
+      await ctx.db.insert("notifications", {
+        title: "The information pack is in the Knowledge Hub",
+        body: "All information pack documents, guides and decks are now in the Onboarding pack, with their original files.",
+        kind: "announcement",
+        link: "/onboarding",
+        readBy: [],
+        createdAt: now,
+      });
+    }
+    return { summary };
+  },
+});

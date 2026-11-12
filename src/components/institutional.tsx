@@ -93,8 +93,8 @@ export function PageHeader({
       )}
     >
       <div className="max-w-3xl">
-        {eyebrow && <p className="eyebrow text-navy/55">{eyebrow}</p>}
-        <h1 className="mt-2 text-3xl leading-[1.1] font-semibold tracking-tight text-deep-navy sm:text-[2.35rem]">
+        {eyebrow && <p className="eyebrow font-bold text-[#1A8F52]">{eyebrow}</p>}
+        <h1 className="mt-2 text-3xl leading-[1.1] font-bold tracking-tight text-navy sm:text-[2.35rem]">
           {title}
         </h1>
         {description && (

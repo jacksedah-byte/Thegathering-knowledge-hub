@@ -35,6 +35,7 @@ import {
   Gauge,
   LogOut,
   Menu,
+  Palette,
   ScrollText,
   Search,
   Settings2,
@@ -54,6 +55,7 @@ import { cn } from "@/lib/utils";
 
 const NAV = [
   { href: "/dashboard", label: "Dashboard" },
+  { href: "/onboarding", label: "Onboarding" },
   { href: "/documents", label: "Documents" },
   { href: "/registers", label: "Registers" },
   { href: "/knowledge", label: "Knowledge" },
@@ -360,6 +362,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <DropdownMenuItem onClick={() => navigate("/assistant")}>
                   <Sparkles className="size-4" /> Knowledge Assistant
                 </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate("/brand")}>
+                  <Palette className="size-4" /> Brand centre
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate("/people")}>
                   <UserRound className="size-4" /> People &amp; engagement
                 </DropdownMenuItem>
@@ -397,7 +402,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 className="w-[86vw] max-w-sm border-border bg-paper p-0"
               >
                 <div className="flex items-center justify-between border-b border-border px-5 py-4">
-                  <LogoMark className="size-8" />
+                  <LogoHorizontal compact className="h-9" />
                   <SheetClose asChild>
                     <Button variant="ghost" size="icon" aria-label="Close menu">
                       <X className="size-4" />
@@ -434,6 +439,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     className="px-3 py-3 font-display text-sm text-navy hover:bg-muted"
                   >
                     Knowledge Assistant
+                  </NavLink>
+                  <NavLink
+                    to="/brand"
+                    className="px-3 py-3 font-display text-sm text-navy hover:bg-muted"
+                  >
+                    Brand centre
                   </NavLink>
                   <NavLink
                     to="/people"
@@ -481,22 +492,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </main>
 
-      <footer className="no-print border-t border-border bg-paper">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-4 py-8 sm:px-7 md:flex-row md:items-start md:justify-between">
-          <div className="flex items-start gap-3">
-            <LogoMark className="mt-0.5 size-7" />
+      <footer className="no-print relative overflow-hidden border-t-[3px] border-green bg-navy text-paper">
+        <img aria-hidden="true" alt="" src="/brand/watermark-circle-on-dark.svg" className="pointer-events-none absolute -right-24 -bottom-40 w-[420px] select-none opacity-60" />
+        <div className="relative mx-auto flex max-w-[1440px] flex-col gap-6 px-4 py-8 sm:px-7 md:flex-row md:items-start md:justify-between">
+          <div className="flex items-start gap-4">
+            <LogoMark tone="paper" className="mt-0.5 size-16" />
             <div>
-              <p className="font-display text-[0.72rem] font-semibold tracking-[0.04em] text-navy">
+              <p className="font-display text-[0.78rem] font-bold tracking-[0.02em] text-paper">
                 The Gathering &amp; Co. — Knowledge Hub
               </p>
-              <p className="mt-1 max-w-md text-[0.68rem] leading-5 text-muted-foreground">
+              <p className="mt-0.5 font-display text-[0.66rem] font-semibold text-green">
+                Good things happen when people come together.
+              </p>
+              <p className="mt-1.5 max-w-md text-[0.68rem] leading-5 text-paper/70">
                 Institutional document management, records governance and
                 organisational memory. Access is enforced server-side against
                 role, assignment and classification.
               </p>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.66rem] text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.66rem] text-paper/75">
             <span className="inline-flex items-center gap-1">
               <ShieldCheck className="size-3" /> Records governance
             </span>

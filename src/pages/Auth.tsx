@@ -163,9 +163,7 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
         <div className="flex flex-1 items-center justify-center px-5 py-12 sm:px-8">
           <div className="w-full max-w-[420px]">
             <div className="flex items-center gap-3">
-              <div className="flex size-11 items-center justify-center border border-border bg-card">
-                <LogoMark className="size-6" />
-              </div>
+              <LogoMark className="size-14" />
               <div>
                 <p className="eyebrow text-navy/55">Knowledge Hub</p>
                 <p className="font-display text-[0.82rem] font-semibold text-deep-navy">

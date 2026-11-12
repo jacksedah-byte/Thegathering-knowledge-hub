@@ -66,7 +66,7 @@ export function canReadDocument(
   }
   if (role === "partner") return false;
   if (role === "volunteer") {
-    return ["knowledge", "templates", "policies"].includes(doc.category);
+    return ["knowledge", "templates", "policies", "onboarding"].includes(doc.category);
   }
   return true;
 }
