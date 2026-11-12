@@ -1,15 +1,11 @@
 import { useState } from "react";
+import { cn } from "@/lib/utils";
 import { Link } from "react-router";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
-import {
-  DemoBadge,
-  EmptyState,
-  PageHeader,
-  SectionLabel,
-} from "@/components/institutional";
+import { DemoBadge, EmptyState, PageHeader, SectionLabel, OpenChip, linkButtonClass } from "@/components/institutional";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,7 +18,6 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import {
-  ArrowRight,
   FileText,
   Loader2,
   Lock,
@@ -254,7 +249,7 @@ export default function PeoplePage() {
                     {doc.ref} · v{doc.version} · {doc.owner}
                   </p>
                 </div>
-                <ArrowRight className="size-3.5 text-border group-hover:text-navy" />
+                <OpenChip />
               </Link>
             ))}
             {documents && documents.length === 0 && (
@@ -276,9 +271,9 @@ export default function PeoplePage() {
           </ul>
           <Link
             to="/documents?q=Collaborator%20Engagement%20SOP"
-            className="mt-4 inline-flex items-center gap-1 font-display text-[0.66rem] font-medium text-navy hover:text-green"
+            className={cn(linkButtonClass, "mt-4")}
           >
-            Open the collaborator engagement SOP <ArrowRight className="size-3" />
+            Open the collaborator engagement SOP
           </Link>
         </section>
       </div>

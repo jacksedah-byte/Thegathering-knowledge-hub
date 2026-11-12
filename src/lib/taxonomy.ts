@@ -214,6 +214,24 @@ export const ROLES = [
       "Access to the projects and events the member is responsible for managing.",
   },
   {
+    value: "finance",
+    label: "Finance Manager",
+    description:
+      "Finance & Administration: the Finance page and register, funding register, budgets, invoices and all finance records, including restricted ones.",
+  },
+  {
+    value: "comms",
+    label: "Communications & Marketing Lead",
+    description:
+      "Brand, media and communications records (including restricted ones), the brand and IP registers, and confidential operational records.",
+  },
+  {
+    value: "partnerships",
+    label: "Partnerships & Sponsorships Lead",
+    description:
+      "Partnership and sponsorship records, contracts and the contracts register, the funding and IP registers, and confidential operational records.",
+  },
+  {
     value: "collaborator",
     label: "Collaborator",
     description:

@@ -21,6 +21,40 @@ export const ensureProfile = mutation({
 
     const members = await ctx.db.query("users").take(200);
     const hasAdmin = members.some((m) => m.role === "admin");
+
+    // An administrator may have invited this address with a role already.
+    const email = (user.email ?? "").trim().toLowerCase();
+    const invite = email
+      ? (await ctx.db
+          .query("invitations")
+          .withIndex("by_email", (q) => q.eq("email", email))
+          .collect())
+          .filter((i) => !i.acceptedAt && !i.cancelledAt)
+          .sort((a, b) => b.invitedAt - a.invitedAt)[0]
+      : undefined;
+    if (invite && hasAdmin) {
+      await ctx.db.patch(
+        userId,
+        defined({
+          role: invite.role,
+          name: user.name || invite.name,
+          title: invite.title,
+          department: invite.department,
+          engagementEnd: invite.engagementEnd,
+        }),
+      );
+      await ctx.db.patch(invite._id, { acceptedAt: Date.now(), acceptedUserId: userId });
+      await logAudit(ctx, {
+        actor: invite.name ?? email,
+        actorId: userId,
+        action: "account.created",
+        targetType: "user",
+        targetId: userId,
+        detail: `Joined from an invitation by ${invite.invitedBy}. Role: ${invite.role}`,
+      });
+      return { role: invite.role };
+    }
+
     const role = hasAdmin ? "collaborator" : "admin";
     await ctx.db.patch(userId, {
       role,
@@ -100,6 +134,7 @@ export const setRole = mutation({
   args: {
     userId: v.id("users"),
     role: roleValidator,
+    name: v.optional(v.string()),
     title: v.optional(v.string()),
     department: v.optional(v.string()),
     engagementEnd: v.optional(v.string()),
@@ -128,6 +163,7 @@ export const setRole = mutation({
       args.userId,
       defined({
         role: args.role,
+        name: args.name?.trim() || target.name,
         title: args.title ?? target.title,
         department: args.department ?? target.department,
         engagementEnd: args.engagementEnd ?? target.engagementEnd,
@@ -139,7 +175,7 @@ export const setRole = mutation({
       action: "permission.role_changed",
       targetType: "user",
       targetId: args.userId,
-      detail: `${target.name ?? target.email ?? "Member"}: ${target.role ?? "none"} → ${args.role}`,
+      detail: `${target.name ?? target.email ?? "Member"}: ${target.role ?? "none"} to ${args.role}`,
     });
     return { ok: true };
   },

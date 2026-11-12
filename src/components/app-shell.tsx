@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { OpenChip, linkButtonClass } from "@/components/institutional";
 import { Link, NavLink, useLocation, useNavigate } from "react-router";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -27,7 +28,6 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import {
-  ArrowRight,
   Bell,
   CheckCheck,
   FileStack,
@@ -424,7 +424,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       }
                     >
                       {item.label}
-                      <ArrowRight className="size-3.5 opacity-50" />
                     </NavLink>
                   ))}
                   <div className="my-3 border-t border-border" />
@@ -547,7 +546,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   “Rules of Engagement”, “safeguarding”, “TGC-POL-007” or
                   “Fuckup Nights”.
                 </p>
-                <div className="mt-4 grid gap-1 border-t border-border pt-3">
+                <div className="mt-4 flex flex-wrap gap-2 border-t border-border pt-3">
                   {[
                     { label: "Document library", href: "/documents" },
                     { label: "Knowledge Base", href: "/knowledge" },
@@ -562,9 +561,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         setSearchOpen(false);
                         navigate(s.href);
                       }}
-                      className="flex items-center gap-2 py-1 text-left text-navy hover:text-green"
+                      className={linkButtonClass}
                     >
-                      <ArrowRight className="size-3" /> {s.label}
+                      {s.label}
                     </button>
                   ))}
                 </div>
@@ -607,7 +606,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                           </span>
                         </span>
                       </span>
-                      <ArrowRight className="mt-1 size-3.5 shrink-0 text-muted-foreground" />
+                      <OpenChip />
                     </button>
                   </li>
                 ))}

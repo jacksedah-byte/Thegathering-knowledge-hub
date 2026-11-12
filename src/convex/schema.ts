@@ -8,6 +8,9 @@ export const ROLES = {
   OPS: "ops",
   LEAD: "lead",
   MANAGER: "manager",
+  FINANCE: "finance",
+  COMMS: "comms",
+  PARTNERSHIPS: "partnerships",
   COLLABORATOR: "collaborator",
   VOLUNTEER: "volunteer",
   PARTNER: "partner",
@@ -21,6 +24,9 @@ export const roleValidator = v.union(
   v.literal(ROLES.OPS),
   v.literal(ROLES.LEAD),
   v.literal(ROLES.MANAGER),
+  v.literal(ROLES.FINANCE),
+  v.literal(ROLES.COMMS),
+  v.literal(ROLES.PARTNERSHIPS),
   v.literal(ROLES.COLLABORATOR),
   v.literal(ROLES.VOLUNTEER),
   v.literal(ROLES.PARTNER),
@@ -66,6 +72,23 @@ const schema = defineSchema(
       accessRevoked: v.optional(v.boolean()),
       notificationMutes: v.optional(v.array(v.string())),
     }).index("email", ["email"]), // index for the email. do not remove or modify
+
+    /** People invited by an administrator, with the role they get when they first sign in. */
+    invitations: defineTable({
+      email: v.string(), // lower case
+      name: v.optional(v.string()),
+      role: roleValidator,
+      title: v.optional(v.string()),
+      department: v.optional(v.string()),
+      engagementEnd: v.optional(v.string()),
+      invitedBy: v.string(),
+      invitedAt: v.number(),
+      emailedAt: v.optional(v.number()),
+      emailError: v.optional(v.string()),
+      acceptedAt: v.optional(v.number()),
+      acceptedUserId: v.optional(v.id("users")),
+      cancelledAt: v.optional(v.number()),
+    }).index("by_email", ["email"]),
 
     documents: defineTable({
       title: v.string(),

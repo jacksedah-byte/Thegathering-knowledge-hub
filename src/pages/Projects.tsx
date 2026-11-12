@@ -4,7 +4,7 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
-import { PageHeader, SectionLabel } from "@/components/institutional";
+import { PageHeader, SectionLabel, OpenChip } from "@/components/institutional";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,7 +17,6 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import {
-  ArrowUpRight,
   CalendarDays,
   FolderKanban,
   Loader2,
@@ -105,7 +104,7 @@ export default function ProjectsPage() {
                   >
                     {project.lifecycle}
                   </span>
-                  <ArrowUpRight className="size-4 text-border transition-colors group-hover:text-navy" />
+                  <OpenChip />
                 </div>
                 <h2 className="mt-4 font-display text-[1.05rem] font-semibold leading-6 text-deep-navy">
                   {project.name}

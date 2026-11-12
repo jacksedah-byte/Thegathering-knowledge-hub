@@ -4,21 +4,10 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { AppShell } from "@/components/app-shell";
 import { CreateDocumentDialog } from "@/components/create-document-dialog";
-import {
-  ClassificationBadge,
-  DemoBadge,
-  EmptyState,
-  FileTypeMark,
-  PageHeader,
-  SectionLabel,
-  Stat,
-  StatusBadge,
-} from "@/components/institutional";
+import { ClassificationBadge, DemoBadge, EmptyState, FileTypeMark, PageHeader, SectionLabel, Stat, StatusBadge, OpenChip, linkButtonClass } from "@/components/institutional";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import {
-  ArrowRight,
-  ArrowUpRight,
   BellRing,
   BookOpen,
   CalendarClock,
@@ -179,7 +168,7 @@ export default function Dashboard() {
                   {item.desc}
                 </span>
               </span>
-              <ArrowUpRight className="ml-auto size-3.5 shrink-0 text-border group-hover:text-navy" />
+              <OpenChip className="ml-auto" />
             </Link>
           ))}
         </div>
@@ -193,9 +182,9 @@ export default function Dashboard() {
               action={
                 <Link
                   to="/documents"
-                  className="inline-flex items-center gap-1 font-display text-[0.66rem] font-medium text-navy hover:text-green"
+                  className={linkButtonClass}
                 >
-                  View library <ArrowRight className="size-3" />
+                  View library
                 </Link>
               }
             >
@@ -251,9 +240,9 @@ export default function Dashboard() {
               action={
                 <Link
                   to="/workspace"
-                  className="inline-flex items-center gap-1 font-display text-[0.66rem] font-medium text-navy hover:text-green"
+                  className={linkButtonClass}
                 >
-                  My workspace <ArrowRight className="size-3" />
+                  My workspace
                 </Link>
               }
             >
@@ -312,7 +301,7 @@ export default function Dashboard() {
                         {task.meta}
                       </span>
                     </span>
-                    <ArrowRight className="mt-1 size-3.5 shrink-0 text-border" />
+                    <OpenChip />
                   </Link>
                 ))
               )}
