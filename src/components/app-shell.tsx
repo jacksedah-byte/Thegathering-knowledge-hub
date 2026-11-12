@@ -1,0 +1,608 @@
+import { useEffect, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router";
+import { useMutation, useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
+import { useAuth } from "@/hooks/use-auth";
+import { LogoHorizontal, LogoMark } from "@/components/brand";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import {
+  ArrowRight,
+  Bell,
+  CheckCheck,
+  FileStack,
+  FolderArchive,
+  Gauge,
+  LogOut,
+  Menu,
+  Search,
+  Settings2,
+  ShieldCheck,
+  Sparkles,
+  UserRound,
+  X,
+} from "lucide-react";
+import {
+  categoryLabel,
+  relativeTime,
+  roleLabel,
+  statusMeta,
+} from "@/lib/taxonomy";
+import type { NotificationItem } from "@/lib/types";
+import { cn } from "@/lib/utils";
+
+const NAV = [
+  { href: "/dashboard", label: "Dashboard" },
+  { href: "/documents", label: "Documents" },
+  { href: "/knowledge", label: "Knowledge Base" },
+  { href: "/policies", label: "Policies" },
+  { href: "/contracts", label: "Contracts" },
+  { href: "/projects", label: "Projects & Events" },
+  { href: "/templates", label: "Templates" },
+  { href: "/archives", label: "Archives" },
+];
+
+function initials(name?: string | null) {
+  if (!name) return "GC";
+  const parts = name.trim().split(/\s+/).slice(0, 2);
+  return parts.map((p) => p[0]?.toUpperCase()).join("") || "GC";
+}
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const ensureProfile = useMutation(api.accounts.ensureProfile);
+  const initialise = useMutation(api.seed.initialise);
+
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [term, setTerm] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+
+  const notifications = useQuery(api.notifications.list);
+  const unread = useQuery(api.notifications.unreadCount);
+  const markRead = useMutation(api.notifications.markRead);
+  const markAllRead = useMutation(api.notifications.markAllRead);
+
+  const results = useQuery(
+    api.documents.list,
+    term.trim().length > 1 ? { q: term.trim(), limit: 8 } : "skip",
+  );
+
+  const isAdmin = user?.role === "admin";
+  const navItems = isAdmin
+    ? [...NAV, { href: "/admin", label: "Administration" }]
+    : NAV;
+
+  useEffect(() => {
+    void initialise().catch(() => undefined);
+  }, [initialise]);
+
+  useEffect(() => {
+    if (user) void ensureProfile().catch(() => undefined);
+  }, [user, ensureProfile]);
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setSearchOpen(true);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  useEffect(() => {
+    setMenuOpen(false);
+    setSearchOpen(false);
+  }, [location.pathname]);
+
+  async function handleSignOut() {
+    await signOut();
+    navigate("/");
+  }
+
+  async function openResult(documentId: string) {
+    setSearchOpen(false);
+    setTerm("");
+    navigate(`/documents/${documentId}`);
+  }
+
+  async function handleNotification(notification: NotificationItem) {
+    if (!notification.read) await markRead({ notificationId: notification._id });
+    setNotificationsOpen(false);
+    if (notification.link) navigate(notification.link);
+  }
+
+  if (user?.accessRevoked) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-paper px-6 text-center">
+        <LogoMark className="size-12" />
+        <p className="eyebrow mt-6 text-navy/55">Access revoked</p>
+        <h1 className="mt-2 max-w-lg text-2xl font-semibold text-deep-navy">
+          Your institutional access has been withdrawn
+        </h1>
+        <p className="mt-3 max-w-md text-sm leading-6 text-muted-foreground">
+          A system administrator has revoked access to this account. If you
+          believe this is in error, contact{" "}
+          <a
+            href="mailto:info@thegatheringandco.online"
+            className="text-navy underline underline-offset-2"
+          >
+            info@thegatheringandco.online
+          </a>
+          .
+        </p>
+        <Button
+          className="mt-6 rounded-none bg-deep-navy font-display text-[0.72rem] text-paper hover:bg-navy"
+          onClick={() => void handleSignOut()}
+        >
+          Sign out
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col bg-paper">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-deep-navy focus:px-4 focus:py-2 focus:text-paper"
+      >
+        Skip to content
+      </a>
+
+      <header className="no-print sticky top-0 z-40 border-b border-border bg-paper/95 backdrop-blur">
+        <div className="mx-auto flex h-[76px] max-w-[1500px] items-center justify-between gap-4 px-4 sm:px-7">
+          <Link
+            to="/dashboard"
+            aria-label="The Gathering & Co. Knowledge Hub dashboard"
+            className="shrink-0"
+          >
+            <LogoHorizontal compact />
+            <span className="sr-only">Knowledge Hub</span>
+          </Link>
+
+          <nav
+            aria-label="Main navigation"
+            className="hidden items-center gap-0.5 xl:flex"
+          >
+            {navItems.map((item) => {
+              const active =
+                location.pathname === item.href ||
+                (item.href !== "/dashboard" &&
+                  location.pathname.startsWith(item.href));
+              return (
+                <NavLink
+                  key={item.href}
+                  to={item.href}
+                  className={cn(
+                    "relative px-2.5 py-2 font-display text-[0.74rem] font-medium tracking-[0.01em] transition-colors",
+                    active
+                      ? "text-deep-navy"
+                      : "text-muted-foreground hover:text-navy",
+                  )}
+                >
+                  {item.label}
+                  {active && (
+                    <span className="absolute inset-x-2.5 -bottom-[1px] h-[2px] bg-green" />
+                  )}
+                </NavLink>
+              );
+            })}
+          </nav>
+
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              className="hidden items-center gap-2 border border-border bg-card px-3 py-2 text-xs text-muted-foreground transition-colors hover:border-navy/30 hover:text-navy sm:flex"
+              aria-label="Search the institutional repository"
+            >
+              <Search className="size-3.5" />
+              <span>Search repository</span>
+              <kbd className="ml-3 border border-border bg-paper px-1.5 py-0.5 font-display text-[0.58rem] text-muted-foreground">
+                ⌘K
+              </kbd>
+            </button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="sm:hidden"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Search"
+            >
+              <Search className="size-4" />
+            </Button>
+
+            <Button
+              asChild
+              variant="ghost"
+              size="icon"
+              className="hidden text-navy hover:bg-navy/5 sm:inline-flex"
+            >
+              <Link to="/assistant" aria-label="Open the knowledge assistant">
+                <Sparkles className="size-4" />
+              </Link>
+            </Button>
+
+            <Popover
+              open={notificationsOpen}
+              onOpenChange={setNotificationsOpen}
+            >
+              <PopoverTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="relative"
+                  aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}
+                >
+                  <Bell className="size-4" />
+                  {Boolean(unread) && (
+                    <span className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-green ring-2 ring-paper" />
+                  )}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent
+                align="end"
+                className="w-[min(380px,calc(100vw-2rem))] border-border bg-card p-0"
+              >
+                <div className="flex items-center justify-between border-b border-border px-4 py-3">
+                  <div>
+                    <p className="font-display text-sm font-semibold text-deep-navy">
+                      Notifications
+                    </p>
+                    <p className="text-[0.68rem] text-muted-foreground">
+                      {unread ? `${unread} unread` : "All caught up"}
+                    </p>
+                  </div>
+                  {Boolean(unread) && (
+                    <button
+                      type="button"
+                      onClick={() => void markAllRead()}
+                      className="flex items-center gap-1 text-[0.68rem] font-medium text-navy hover:text-green"
+                    >
+                      <CheckCheck className="size-3" /> Mark all read
+                    </button>
+                  )}
+                </div>
+                <div className="max-h-[380px] overflow-y-auto">
+                  {!notifications || notifications.length === 0 ? (
+                    <p className="px-4 py-8 text-center text-xs text-muted-foreground">
+                      No notifications yet. Review tasks and acknowledgements
+                      appear in My Workspace.
+                    </p>
+                  ) : (
+                    notifications.map((n) => (
+                      <button
+                        key={n._id}
+                        type="button"
+                        onClick={() => void handleNotification(n)}
+                        className={cn(
+                          "flex w-full gap-3 border-b border-border/60 px-4 py-3 text-left transition-colors hover:bg-muted/60",
+                          !n.read && "bg-green/[0.04]",
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "mt-1.5 size-1.5 shrink-0 rounded-full",
+                            n.read ? "bg-border" : "bg-green",
+                          )}
+                        />
+                        <span className="min-w-0">
+                          <span className="block font-display text-xs font-semibold text-deep-navy">
+                            {n.title}
+                          </span>
+                          <span className="mt-1 block text-[0.72rem] leading-5 text-muted-foreground">
+                            {n.body}
+                          </span>
+                          <span className="mt-1 block text-[0.6rem] uppercase tracking-[0.08em] text-muted-foreground/70">
+                            {relativeTime(n.createdAt)}
+                          </span>
+                        </span>
+                      </button>
+                    ))
+                  )}
+                </div>
+              </PopoverContent>
+            </Popover>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  className="ml-1 flex size-9 items-center justify-center rounded-full bg-deep-navy font-display text-[0.68rem] font-semibold tracking-wide text-paper transition-opacity hover:opacity-90"
+                  aria-label="Account menu"
+                >
+                  {initials(user?.name)}
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-64 border-border">
+                <DropdownMenuLabel className="font-normal">
+                  <p className="font-display text-sm font-semibold text-deep-navy">
+                    {user?.name ?? "Institutional member"}
+                  </p>
+                  <p className="mt-0.5 truncate text-[0.7rem] text-muted-foreground">
+                    {user?.email ?? "No email on record"}
+                  </p>
+                  <p className="mt-2 inline-flex bg-navy/5 px-1.5 py-0.5 font-display text-[0.6rem] font-semibold uppercase tracking-[0.08em] text-navy">
+                    {roleLabel(user?.role)}
+                  </p>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => navigate("/workspace")}>
+                  <UserRound className="size-4" /> My Workspace
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate("/assistant")}>
+                  <Sparkles className="size-4" /> Knowledge Assistant
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate("/people")}>
+                  <UserRound className="size-4" /> People &amp; engagement
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate("/finance")}>
+                  <ShieldCheck className="size-4" /> Finance &amp; procurement
+                </DropdownMenuItem>
+                {isAdmin && (
+                  <DropdownMenuItem onClick={() => navigate("/admin")}>
+                    <Settings2 className="size-4" /> Administration Centre
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => void handleSignOut()}>
+                  <LogOut className="size-4" /> Sign out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+              <SheetTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="xl:hidden"
+                  aria-label="Open navigation menu"
+                >
+                  <Menu className="size-5" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent
+                side="right"
+                className="w-[86vw] max-w-sm border-border bg-paper p-0"
+              >
+                <div className="flex items-center justify-between border-b border-border px-5 py-4">
+                  <LogoMark className="size-8" />
+                  <SheetClose asChild>
+                    <Button variant="ghost" size="icon" aria-label="Close menu">
+                      <X className="size-4" />
+                    </Button>
+                  </SheetClose>
+                </div>
+                <nav className="flex flex-col px-3 py-4" aria-label="Mobile navigation">
+                  {NAV.map((item) => (
+                    <NavLink
+                      key={item.href}
+                      to={item.href}
+                      className={({ isActive }) =>
+                        cn(
+                          "flex items-center justify-between px-3 py-3 font-display text-sm",
+                          isActive
+                            ? "bg-navy text-paper"
+                            : "text-navy hover:bg-muted",
+                        )
+                      }
+                    >
+                      {item.label}
+                      <ArrowRight className="size-3.5 opacity-50" />
+                    </NavLink>
+                  ))}
+                  <div className="my-3 border-t border-border" />
+                  <NavLink
+                    to="/workspace"
+                    className="px-3 py-3 font-display text-sm text-navy hover:bg-muted"
+                  >
+                    My Workspace
+                  </NavLink>
+                  <NavLink
+                    to="/assistant"
+                    className="px-3 py-3 font-display text-sm text-navy hover:bg-muted"
+                  >
+                    Knowledge Assistant
+                  </NavLink>
+                  <NavLink
+                    to="/people"
+                    className="px-3 py-3 font-display text-sm text-navy hover:bg-muted"
+                  >
+                    People &amp; engagement
+                  </NavLink>
+                  <NavLink
+                    to="/finance"
+                    className="px-3 py-3 font-display text-sm text-navy hover:bg-muted"
+                  >
+                    Finance &amp; procurement
+                  </NavLink>
+                  {isAdmin && (
+                    <NavLink
+                      to="/admin"
+                      className="px-3 py-3 font-display text-sm text-navy hover:bg-muted"
+                    >
+                      Administration Centre
+                    </NavLink>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => void handleSignOut()}
+                    className="px-3 py-3 text-left font-display text-sm text-destructive"
+                  >
+                    Sign out
+                  </button>
+                </nav>
+                <div className="px-6 pb-8">
+                  <p className="border-t border-border pt-4 text-[0.66rem] leading-5 text-muted-foreground">
+                    Access is governed by role, project assignment and
+                    confidentiality classification.
+                  </p>
+                </div>
+              </SheetContent>
+            </Sheet>
+          </div>
+        </div>
+      </header>
+
+      <main id="main-content" className="flex-1">
+        <div className="mx-auto w-full max-w-[1440px] px-4 py-7 sm:px-7 lg:py-10">
+          {children}
+        </div>
+      </main>
+
+      <footer className="no-print border-t border-border bg-paper">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-4 py-8 sm:px-7 md:flex-row md:items-start md:justify-between">
+          <div className="flex items-start gap-3">
+            <LogoMark className="mt-0.5 size-7" />
+            <div>
+              <p className="font-display text-[0.72rem] font-semibold tracking-[0.04em] text-navy">
+                The Gathering &amp; Co. — Knowledge Hub
+              </p>
+              <p className="mt-1 max-w-md text-[0.68rem] leading-5 text-muted-foreground">
+                Institutional document management, records governance and
+                organisational memory. Access is enforced server-side against
+                role, assignment and classification.
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.66rem] text-muted-foreground">
+            <span className="inline-flex items-center gap-1">
+              <ShieldCheck className="size-3" /> Records governance
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <Gauge className="size-3" /> Audit logged
+            </span>
+            <span>© {new Date().getFullYear()} The Gathering &amp; Co.</span>
+          </div>
+        </div>
+      </footer>
+
+      <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
+        <DialogContent className="top-[12%] max-w-2xl translate-y-0 gap-0 border-border bg-card p-0">
+          <DialogTitle className="sr-only">Search the repository</DialogTitle>
+          <div className="flex items-center gap-3 border-b border-border px-4 py-3">
+            <Search className="size-4 text-muted-foreground" />
+            <Input
+              autoFocus
+              value={term}
+              onChange={(e) => setTerm(e.target.value)}
+              placeholder="Search by title, reference, content, tag or owner…"
+              className="h-9 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
+            />
+          </div>
+          <div className="max-h-[55vh] overflow-y-auto">
+            {term.trim().length < 2 ? (
+              <div className="px-4 py-6 text-[0.72rem] leading-6 text-muted-foreground">
+                <p className="font-display text-xs font-semibold text-deep-navy">
+                  Search the institutional repository
+                </p>
+                <p className="mt-1">
+                  Results are limited to records your role may read. Try
+                  “Rules of Engagement”, “safeguarding”, “TGC-POL-007” or
+                  “Fuckup Nights”.
+                </p>
+                <div className="mt-4 grid gap-1 border-t border-border pt-3">
+                  {[
+                    { label: "Document library", href: "/documents" },
+                    { label: "Knowledge Base", href: "/knowledge" },
+                    { label: "Policies", href: "/policies" },
+                    { label: "Contracts register", href: "/contracts" },
+                    { label: "Projects & Events", href: "/projects" },
+                  ].map((s) => (
+                    <button
+                      key={s.href}
+                      type="button"
+                      onClick={() => {
+                        setSearchOpen(false);
+                        navigate(s.href);
+                      }}
+                      className="flex items-center gap-2 py-1 text-left text-navy hover:text-green"
+                    >
+                      <ArrowRight className="size-3" /> {s.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : !results ? (
+              <p className="px-4 py-6 text-xs text-muted-foreground">
+                Searching authorised records…
+              </p>
+            ) : results.length === 0 ? (
+              <p className="px-4 py-6 text-xs leading-5 text-muted-foreground">
+                No records match that search within your access. Restricted
+                records are not listed.
+              </p>
+            ) : (
+              <ul>
+                {results.map((r) => (
+                  <li key={r._id}>
+                    <button
+                      type="button"
+                      onClick={() => void openResult(r._id)}
+                      className="flex w-full items-start gap-3 border-b border-border/60 px-4 py-3 text-left hover:bg-muted/60"
+                    >
+                      <FileStack className="mt-0.5 size-4 shrink-0 text-navy/50" />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex flex-wrap items-center gap-2">
+                          <span className="font-display text-xs font-semibold text-deep-navy">
+                            {r.title}
+                          </span>
+                          <span className="font-mono text-[0.6rem] text-muted-foreground">
+                            {r.ref}
+                          </span>
+                        </span>
+                        <span className="mt-1 flex flex-wrap items-center gap-2 text-[0.64rem] text-muted-foreground">
+                          <span>{categoryLabel(r.category, true)}</span>
+                          <span>·</span>
+                          <span>{r.owner}</span>
+                          <span>·</span>
+                          <span className="uppercase tracking-[0.06em]">
+                            {statusMeta(r.status).label}
+                          </span>
+                        </span>
+                      </span>
+                      <ArrowRight className="mt-1 size-3.5 shrink-0 text-muted-foreground" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div className="flex items-center justify-between border-t border-border px-4 py-2 text-[0.6rem] text-muted-foreground">
+            <span>Only authorised records appear in results.</span>
+            <span className="inline-flex items-center gap-1">
+              <FolderArchive className="size-3" /> Institutional repository
+            </span>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+

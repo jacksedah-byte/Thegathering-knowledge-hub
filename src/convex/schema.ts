@@ -1,0 +1,304 @@
+import { authTables } from "@convex-dev/auth/server";
+import { defineSchema, defineTable } from "convex/server";
+import { Infer, v } from "convex/values";
+
+export const ROLES = {
+  ADMIN: "admin",
+  CEO: "ceo",
+  OPS: "ops",
+  LEAD: "lead",
+  MANAGER: "manager",
+  COLLABORATOR: "collaborator",
+  VOLUNTEER: "volunteer",
+  PARTNER: "partner",
+  USER: "user",
+  MEMBER: "member",
+} as const;
+
+export const roleValidator = v.union(
+  v.literal(ROLES.ADMIN),
+  v.literal(ROLES.CEO),
+  v.literal(ROLES.OPS),
+  v.literal(ROLES.LEAD),
+  v.literal(ROLES.MANAGER),
+  v.literal(ROLES.COLLABORATOR),
+  v.literal(ROLES.VOLUNTEER),
+  v.literal(ROLES.PARTNER),
+  v.literal(ROLES.USER),
+  v.literal(ROLES.MEMBER),
+);
+export type Role = Infer<typeof roleValidator>;
+
+export const classificationValidator = v.union(
+  v.literal("internal"),
+  v.literal("confidential"),
+  v.literal("restricted"),
+);
+
+export const documentStatusValidator = v.union(
+  v.literal("draft"),
+  v.literal("submitted"),
+  v.literal("under_review"),
+  v.literal("revision_requested"),
+  v.literal("approved"),
+  v.literal("published"),
+  v.literal("superseded"),
+  v.literal("archived"),
+);
+
+const schema = defineSchema(
+  {
+    // default auth tables using convex auth.
+    ...authTables, // do not remove or modify
+
+    // the users table is the default users table that is brought in by the authTables
+    users: defineTable({
+      name: v.optional(v.string()), // name of the user. do not remove
+      image: v.optional(v.string()), // image of the user. do not remove
+      email: v.optional(v.string()), // email of the user. do not remove
+      emailVerificationTime: v.optional(v.number()), // email verification time. do not remove
+      isAnonymous: v.optional(v.boolean()), // is the user anonymous. do not remove
+
+      role: v.optional(roleValidator), // role of the user. do not remove
+      title: v.optional(v.string()),
+      department: v.optional(v.string()),
+      engagementEnd: v.optional(v.string()),
+      accessRevoked: v.optional(v.boolean()),
+    }).index("email", ["email"]), // index for the email. do not remove or modify
+
+    documents: defineTable({
+      title: v.string(),
+      ref: v.string(),
+      category: v.string(),
+      subcategory: v.optional(v.string()),
+      description: v.string(),
+      content: v.optional(v.string()),
+      owner: v.string(),
+      department: v.string(),
+      projectId: v.optional(v.id("projects")),
+      projectName: v.optional(v.string()),
+      status: documentStatusValidator,
+      classification: classificationValidator,
+      retentionCategory: v.string(),
+      retentionYears: v.number(),
+      reviewDate: v.optional(v.string()),
+      version: v.string(),
+      fileFormat: v.string(),
+      fileSize: v.optional(v.number()),
+      tags: v.array(v.string()),
+      relatedRefs: v.optional(v.array(v.string())),
+      requiresAck: v.boolean(),
+      approvedBy: v.optional(v.string()),
+      approvedAt: v.optional(v.number()),
+      publishedAt: v.optional(v.number()),
+      createdBy: v.optional(v.id("users")),
+      lastModifiedBy: v.string(),
+      lastModifiedAt: v.number(),
+      archivedAt: v.optional(v.number()),
+      legalHold: v.optional(v.boolean()),
+      accessRoles: v.optional(v.array(v.string())),
+      storageId: v.optional(v.id("_storage")),
+      fileName: v.optional(v.string()),
+      demo: v.boolean(),
+    })
+      .index("by_ref", ["ref"])
+      .index("by_category", ["category"])
+      .index("by_status", ["status"])
+      .index("by_project", ["projectId"])
+      .index("by_last_modified", ["lastModifiedAt"])
+      .index("by_classification", ["classification"]),
+
+    documentVersions: defineTable({
+      documentId: v.id("documents"),
+      version: v.string(),
+      notes: v.string(),
+      content: v.optional(v.string()),
+      changedBy: v.string(),
+      createdAt: v.number(),
+      status: v.optional(v.string()),
+    }).index("by_document", ["documentId"]),
+
+    approvals: defineTable({
+      documentId: v.id("documents"),
+      reviewer: v.string(),
+      reviewerId: v.optional(v.id("users")),
+      decision: v.string(),
+      comments: v.optional(v.string()),
+      version: v.string(),
+      createdAt: v.number(),
+    }).index("by_document", ["documentId"]),
+
+    comments: defineTable({
+      documentId: v.id("documents"),
+      author: v.string(),
+      authorId: v.optional(v.id("users")),
+      body: v.string(),
+      createdAt: v.number(),
+    }).index("by_document", ["documentId"]),
+
+    acknowledgements: defineTable({
+      documentId: v.id("documents"),
+      userId: v.id("users"),
+      userName: v.string(),
+      version: v.string(),
+      acknowledgedAt: v.number(),
+    })
+      .index("by_user", ["userId"])
+      .index("by_document", ["documentId"])
+      .index("by_user_document", ["userId", "documentId"]),
+
+    auditLogs: defineTable({
+      actor: v.string(),
+      actorId: v.optional(v.id("users")),
+      action: v.string(),
+      targetType: v.string(),
+      targetId: v.optional(v.string()),
+      detail: v.optional(v.string()),
+      createdAt: v.number(),
+    }).index("by_created", ["createdAt"]),
+
+    notifications: defineTable({
+      title: v.string(),
+      body: v.string(),
+      kind: v.string(),
+      link: v.optional(v.string()),
+      audienceRole: v.optional(v.string()),
+      readBy: v.array(v.id("users")),
+      createdAt: v.number(),
+    }).index("by_created", ["createdAt"]),
+
+    projects: defineTable({
+      name: v.string(),
+      slug: v.string(),
+      programmeType: v.string(),
+      lifecycle: v.string(),
+      year: v.optional(v.string()),
+      description: v.string(),
+      audience: v.optional(v.string()),
+      location: v.optional(v.string()),
+      lead: v.string(),
+      partners: v.array(v.string()),
+      archiveChecklist: v.array(
+        v.object({ label: v.string(), complete: v.boolean() }),
+      ),
+      demo: v.boolean(),
+      updatedAt: v.number(),
+    })
+      .index("by_slug", ["slug"])
+      .index("by_lifecycle", ["lifecycle"]),
+
+    contracts: defineTable({
+      title: v.string(),
+      ref: v.string(),
+      type: v.string(),
+      counterparty: v.string(),
+      projectName: v.optional(v.string()),
+      owner: v.string(),
+      startDate: v.optional(v.string()),
+      expiryDate: v.optional(v.string()),
+      renewalDate: v.optional(v.string()),
+      value: v.optional(v.number()),
+      currency: v.optional(v.string()),
+      paymentTerms: v.optional(v.string()),
+      deliverables: v.optional(v.string()),
+      signatureStatus: v.string(),
+      status: v.string(),
+      classification: classificationValidator,
+      demo: v.boolean(),
+      notes: v.optional(v.string()),
+      updatedAt: v.number(),
+    })
+      .index("by_ref", ["ref"])
+      .index("by_expiry", ["expiryDate"]),
+
+    knowledgeArticles: defineTable({
+      section: v.string(),
+      title: v.string(),
+      slug: v.string(),
+      summary: v.string(),
+      body: v.string(),
+      status: v.string(),
+      order: v.number(),
+      updatedAt: v.number(),
+    })
+      .index("by_section", ["section"])
+      .index("by_slug", ["slug"]),
+
+    templates: defineTable({
+      title: v.string(),
+      category: v.string(),
+      description: v.string(),
+      format: v.string(),
+      requiresReview: v.string(),
+      body: v.string(),
+      updatedAt: v.number(),
+    }).index("by_category", ["category"]),
+
+    systems: defineTable({
+      name: v.string(),
+      purpose: v.string(),
+      capabilities: v.array(v.string()),
+      intendedUsers: v.string(),
+      accessLevel: v.string(),
+      administrator: v.string(),
+      status: v.string(),
+      documentation: v.string(),
+    }).index("by_name", ["name"]),
+
+    positions: defineTable({
+      title: v.string(),
+      reportsTo: v.string(),
+      holder: v.string(),
+      responsibilities: v.array(v.string()),
+      category: v.string(),
+      order: v.number(),
+    }).index("by_order", ["order"]),
+
+    retentionRules: defineTable({
+      category: v.string(),
+      period: v.string(),
+      basis: v.string(),
+      notes: v.string(),
+      order: v.number(),
+    }).index("by_order", ["order"]),
+
+    engagements: defineTable({
+      personName: v.string(),
+      category: v.string(),
+      projectName: v.string(),
+      role: v.string(),
+      reportingTo: v.string(),
+      startDate: v.string(),
+      endDate: v.string(),
+      scope: v.string(),
+      agreementStatus: v.string(),
+      policyAcks: v.array(v.string()),
+      accessLevel: v.string(),
+      status: v.string(),
+      demo: v.boolean(),
+    }).index("by_status", ["status"]),
+
+    announcements: defineTable({
+      title: v.string(),
+      body: v.string(),
+      category: v.string(),
+      author: v.string(),
+      pinned: v.boolean(),
+      publishedAt: v.number(),
+    }).index("by_published", ["publishedAt"]),
+
+    accessRequests: defineTable({
+      documentId: v.id("documents"),
+      userId: v.id("users"),
+      userName: v.string(),
+      reason: v.string(),
+      status: v.string(),
+      createdAt: v.number(),
+    }).index("by_status", ["status"]),
+  },
+  {
+    schemaValidation: false,
+  },
+);
+
+export default schema;

@@ -1,0 +1,267 @@
+/* DO NOT CHANGE */
+@import "tailwindcss";
+@import "tw-animate-css";
+@custom-variant dark (&:is(.dark *));
+
+/* DO NOT CHANGE */
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* The Gathering & Co. institutional palette */
+  --color-navy: #1f3954;
+  --color-green: #33cc7a;
+  --color-deep-navy: #112236;
+  --color-paper: #faf5f0;
+  --color-ink: #1b1411;
+  --font-display: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Open Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-script: "Caveat", "Segoe Script", cursive;
+}
+
+/* THE GATHERING & CO. — institutional editorial theme */
+:root {
+  --radius: 0.25rem;
+
+  --background: #faf5f0;
+  --foreground: #1b1411;
+  --card: #fffdfa;
+  --card-foreground: #1b1411;
+  --popover: #fffdfa;
+  --popover-foreground: #1b1411;
+
+  --primary: #112236;
+  --primary-foreground: #faf5f0;
+  --secondary: #efe7dc;
+  --secondary-foreground: #1f3954;
+  --muted: #f1e9df;
+  --muted-foreground: #6a6259;
+  --accent: #33cc7a;
+  --accent-foreground: #112236;
+  --destructive: #b3402f;
+  --destructive-foreground: #faf5f0;
+
+  --border: #e3d8cb;
+  --input: #d9cdbe;
+  --ring: #1f3954;
+
+  --chart-1: #1f3954;
+  --chart-2: #33cc7a;
+  --chart-3: #c7a26a;
+  --chart-4: #112236;
+  --chart-5: #6a6259;
+
+  --sidebar: #112236;
+  --sidebar-foreground: #faf5f0;
+  --sidebar-primary: #33cc7a;
+  --sidebar-primary-foreground: #112236;
+  --sidebar-accent: #1f3954;
+  --sidebar-accent-foreground: #faf5f0;
+  --sidebar-border: #24384d;
+  --sidebar-ring: #33cc7a;
+}
+
+.dark {
+  --background: #112236;
+  --foreground: #faf5f0;
+  --card: #16293c;
+  --card-foreground: #faf5f0;
+  --popover: #16293c;
+  --popover-foreground: #faf5f0;
+  --primary: #faf5f0;
+  --primary-foreground: #112236;
+  --secondary: #1f3954;
+  --secondary-foreground: #faf5f0;
+  --muted: #1f3954;
+  --muted-foreground: #c3bdb2;
+  --accent: #33cc7a;
+  --accent-foreground: #112236;
+  --destructive: #d97a6a;
+  --destructive-foreground: #112236;
+  --border: #2a4055;
+  --input: #2a4055;
+  --ring: #33cc7a;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+  button:not([disabled]),
+  [role="button"]:not([disabled]) {
+    cursor: pointer;
+  }
+  ::selection {
+    background: #33cc7a;
+    color: #112236;
+  }
+  :focus-visible {
+    outline: 2px solid #33cc7a;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Small uppercase institutional label, as used on branded documents */
+  .eyebrow {
+    font-family: var(--font-display);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  /* Editorial hairline rule */
+  .hairline {
+    border-top: 1px solid var(--border);
+  }
+
+  /* Document body typography used by the preview + generated documents */
+  .document-prose {
+    font-family: var(--font-sans);
+    color: #1b1411;
+    font-size: 0.9375rem;
+    line-height: 1.75;
+  }
+  .document-prose h1 {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: #112236;
+    margin: 2rem 0 0.75rem;
+    line-height: 1.2;
+  }
+  .document-prose h2 {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #1f3954;
+    margin: 1.85rem 0 0.6rem;
+    line-height: 1.3;
+  }
+  .document-prose h3 {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #1f3954;
+    margin: 1.35rem 0 0.4rem;
+  }
+  .document-prose p {
+    margin: 0 0 0.85rem;
+  }
+  .document-prose ul,
+  .document-prose ol {
+    margin: 0 0 1rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+  .document-prose ul {
+    list-style: disc;
+  }
+  .document-prose ol {
+    list-style: decimal;
+  }
+  .document-prose li::marker {
+    color: #1f3954;
+  }
+  .document-prose strong {
+    font-weight: 600;
+    color: #112236;
+  }
+  .document-prose blockquote {
+    border-left: 2px solid #33cc7a;
+    padding: 0.35rem 0 0.35rem 1rem;
+    margin: 1rem 0;
+    color: #4a4640;
+    font-size: 0.9rem;
+  }
+  .document-prose hr {
+    border: 0;
+    border-top: 1px solid #e3d8cb;
+    margin: 2rem 0;
+  }
+  .document-prose a {
+    color: #1f3954;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+/* Print / PDF export layout for documents */
+@media print {
+  @page {
+    size: A4;
+    margin: 18mm 16mm;
+  }
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+  .print-sheet {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    border: 0 !important;
+    box-shadow: none !important;
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  .document-prose {
+    font-size: 10.5pt;
+    line-height: 1.6;
+  }
+}

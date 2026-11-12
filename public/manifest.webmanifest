@@ -1,0 +1,17 @@
+{
+  "name": "The Gathering & Co. — Knowledge Hub",
+  "short_name": "Gathering Hub",
+  "description": "Institutional document management, records governance and knowledge platform for The Gathering & Co.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF5F0",
+  "theme_color": "#112236",
+  "icons": [
+    {
+      "src": "/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

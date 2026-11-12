@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="100" fill="#1F3954"/>
+  <circle cx="100" cy="100" r="89" fill="none" stroke="#33CC7A" stroke-width="1.4" opacity="0.9"/>
+  <text x="100" y="92" text-anchor="middle" fill="#FAF5F0" font-family="Caveat, 'Segoe Script', cursive" font-size="23">The</text>
+  <text x="100" y="126" text-anchor="middle" fill="#FAF5F0" font-family="Caveat, 'Segoe Script', cursive" font-size="40" font-weight="600">Gathering &amp; Co.</text>
+  <circle cx="171" cy="124" r="3.2" fill="#33CC7A"/>
+  <defs><path id="arc" d="M 34 126 C 46 166, 154 166, 166 126"/></defs>
+  <text fill="#33CC7A" font-family="Montserrat, sans-serif" font-size="6.4" font-weight="600" letter-spacing="1.7">
+    <textPath href="#arc" startOffset="50%" text-anchor="middle">EVENTS • EXPERIENCES • PARTNERSHIPS</textPath>
+  </text>
+</svg>
