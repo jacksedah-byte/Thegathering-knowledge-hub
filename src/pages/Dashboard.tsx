@@ -72,6 +72,7 @@ export default function Dashboard() {
   const tasks = useQuery(api.documents.myTasks);
   const activity = useQuery(api.documents.activity);
   const announcements = useQuery(api.knowledge.announcements);
+  const pack = useQuery(api.onboarding.pack);
 
   const firstName = user?.name?.split(" ")[0];
   const canSeeContracts = ["admin", "ceo", "ops", "lead", "manager"].includes(
@@ -102,6 +103,23 @@ export default function Dashboard() {
           </>
         }
       />
+
+      {pack && pack.total > 0 && pack.completed < pack.total && (
+        <motion.div {...fade} className="relative mt-8 overflow-hidden border-t-[3px] border-green bg-navy px-5 py-4 text-paper">
+          <img aria-hidden="true" alt="" src="/brand/watermark-circle-on-dark.svg" className="pointer-events-none absolute -right-10 -top-16 w-56 select-none opacity-70" />
+          <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="eyebrow text-green">Your onboarding pack</p>
+              <p className="mt-1 font-display text-sm font-bold">
+                {pack.completed} of {pack.total} documents complete
+              </p>
+            </div>
+            <Button asChild size="sm" className="cursor-pointer rounded-none bg-green text-navy hover:bg-green/90">
+              <Link to="/onboarding">Continue onboarding</Link>
+            </Button>
+          </div>
+        </motion.div>
+      )}
 
       {/* Statistics */}
       <motion.section {...fade} className="mt-8">

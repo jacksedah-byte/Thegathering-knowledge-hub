@@ -27,6 +27,7 @@ const CATEGORY_PREFIX: Record<string, string> = {
   communications: "COM",
   ip: "IP",
   templates: "TPL",
+  onboarding: "PACK",
 };
 
 const RETENTION_DEFAULT: Record<string, { category: string; years: number }> = {
@@ -41,6 +42,7 @@ const RETENTION_DEFAULT: Record<string, { category: string; years: number }> = {
   communications: { category: "Communications records", years: 5 },
   ip: { category: "Intellectual property records", years: 10 },
   templates: { category: "Administrative records", years: 5 },
+  onboarding: { category: "Governance records", years: 10 },
 };
 
 const MAX_FILES = 25 * 1024 * 1024;
@@ -332,6 +334,7 @@ export const get = query({
         relatedRefs: doc.relatedRefs ?? [],
         fileName: doc.fileName ?? null,
         hasFile: Boolean(doc.storageId),
+        files: doc.files ?? [],
         accessRoles: doc.accessRoles ?? [],
       },
       versions: versions

@@ -1,5 +1,12 @@
 export const CATEGORIES = [
   {
+    slug: "onboarding",
+    label: "Onboarding & Information Pack",
+    short: "Onboarding pack",
+    description:
+      "The information pack sent to everyone joining us: guides, decks, policies, agreements, forms and templates.",
+  },
+  {
     slug: "governance",
     label: "Governance & Administration",
     short: "Governance",
@@ -12,6 +19,13 @@ export const CATEGORIES = [
     short: "Policies",
     description:
       "The organisation's central policy repository and compliance guidance.",
+  },
+  {
+    slug: "operations",
+    label: "Operations & Procedures",
+    short: "Operations",
+    description:
+      "Standard operating procedures for concept, delivery, partnerships, people, procurement, finance and close-out.",
   },
   {
     slug: "contracts",

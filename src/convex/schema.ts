@@ -100,6 +100,10 @@ const schema = defineSchema(
       accessRoles: v.optional(v.array(v.string())),
       storageId: v.optional(v.id("_storage")),
       fileName: v.optional(v.string()),
+      /** Original files published with the record (for example the information pack), served from /library. */
+      files: v.optional(
+        v.array(v.object({ label: v.string(), url: v.string(), format: v.string() })),
+      ),
       demo: v.boolean(),
     })
       .index("by_ref", ["ref"])
@@ -278,6 +282,15 @@ const schema = defineSchema(
       status: v.string(),
       demo: v.boolean(),
     }).index("by_status", ["status"]),
+
+    /** Each person's progress through the information pack. */
+    onboardingProgress: defineTable({
+      userId: v.id("users"),
+      ref: v.string(),
+      completedAt: v.number(),
+    })
+      .index("by_user", ["userId"])
+      .index("by_user_ref", ["userId", "ref"]),
 
     announcements: defineTable({
       title: v.string(),

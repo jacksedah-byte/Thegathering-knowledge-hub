@@ -186,10 +186,10 @@ export default function Landing() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                className="mt-6 max-w-3xl text-[2.6rem] leading-[1.02] font-medium tracking-tight sm:text-[3.6rem] lg:text-[4.25rem]"
+                className="mt-6 max-w-3xl text-[2.6rem] leading-[1.04] font-bold tracking-tight sm:text-[3.6rem] lg:text-[4.1rem]"
               >
                 The institutional memory of{" "}
-                <em className="font-script text-green not-italic">
+                <em className="text-green not-italic">
                   The Gathering &amp; Co.
                 </em>
               </motion.h1>
@@ -235,10 +235,10 @@ export default function Landing() {
                 className="mt-12 grid max-w-xl grid-cols-2 gap-x-6 gap-y-4 border-t border-paper/15 pt-6 sm:grid-cols-4"
               >
                 {[
-                  ["10", "collections"],
-                  ["60+", "institutional records"],
-                  ["19", "operating procedures"],
-                  ["8", "event archives"],
+                  ["12", "collections"],
+                  ["95+", "institutional records"],
+                  ["23", "onboarding documents"],
+                  ["56", "templates"],
                 ].map(([value, label]) => (
                   <div key={label}>
                     <p className="font-display text-2xl font-medium text-green">{value}</p>
@@ -258,7 +258,7 @@ export default function Landing() {
             >
               <div className="relative w-full max-w-[420px] border border-paper/15 bg-navy/60 p-7 sm:p-9">
                 <div className="flex items-start justify-between">
-                  <LogoMark className="size-9" tone="green" />
+                  <LogoMark className="size-14" tone="paper" />
                   <span className="border border-paper/20 px-2 py-0.5 font-display text-[0.55rem] uppercase tracking-[0.16em] text-paper/60">
                     Internal system
                   </span>

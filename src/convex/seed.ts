@@ -8,6 +8,7 @@ import { seedPolicies } from "./seedPolicies";
 import { seedPolicyAdditions } from "./seedPolicyAdditions";
 import { seedRecords } from "./seedRecords";
 import { seedArchive } from "./seedArchive";
+import { EXPANDED_CONTENT, KNOWLEDGE_CONTENT, PACK_DOCUMENTS, SYSTEMS_REGISTER, packRecord, templateBody } from "./library";
 import {
   seedBrandAssets,
   seedFinanceRecords,
@@ -22,7 +23,6 @@ import {
   seedPositions,
   seedProjects,
   seedRetention,
-  seedSystems,
   seedTemplates,
 } from "./seedOrg";
 
@@ -138,7 +138,7 @@ export const initialise = mutation({
       ...seedPolicyAdditions,
       ...seedRecords,
       ...seedArchive,
-    ];
+    ].map((d) => ({ ...d, content: EXPANDED_CONTENT[d.ref] ?? d.content }));
 
     for (let i = 0; i < documents.length; i++) {
       const d = documents[i];
@@ -209,12 +209,29 @@ export const initialise = mutation({
       );
     }
 
+    for (let i = 0; i < PACK_DOCUMENTS.length; i++) {
+      const record = packRecord(PACK_DOCUMENTS[i]);
+      const docId = await ctx.db.insert(
+        "documents",
+        defined({ ...record, lastModifiedBy: "Knowledge Hub Administration", lastModifiedAt: now - i * 60_000, demo: false }),
+      );
+      await ctx.db.insert("documentVersions", {
+        documentId: docId,
+        version: record.version,
+        notes: "Imported from the information pack, with the original files attached.",
+        content: record.content,
+        changedBy: "Knowledge Hub Administration",
+        createdAt: now - i * 60_000,
+        status: record.status,
+      });
+    }
+
     for (const t of seedTemplates) {
       await ctx.db.insert(
         "templates",
         defined({
           ...t,
-          body: `# ${t.title}
+          body: templateBody(t.title, t.description, t.requiresReview) ?? `# ${t.title}
 
 > Official template. ${t.requiresReview === "None" ? "Complete all placeholders before use." : `Requires ${t.requiresReview.toLowerCase()} before external use.`}
 
@@ -256,11 +273,11 @@ The Gathering & Co. · Institutional document · Generated from the Knowledge Hu
       const k = seedKnowledge[i];
       await ctx.db.insert(
         "knowledgeArticles",
-        defined({ ...k, updatedAt: now - i * DAY }),
+        defined({ ...k, body: KNOWLEDGE_CONTENT[k.slug]?.body ?? k.body, updatedAt: now - i * DAY }),
       );
     }
 
-    for (const s of seedSystems) {
+    for (const s of SYSTEMS_REGISTER) {
       await ctx.db.insert("systems", defined(s));
     }
 

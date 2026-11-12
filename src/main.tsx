@@ -28,6 +28,8 @@ const People = lazy(() => import("./pages/People.tsx"));
 const Finance = lazy(() => import("./pages/Finance.tsx"));
 const Registers = lazy(() => import("./pages/Registers.tsx"));
 const Admin = lazy(() => import("./pages/Admin.tsx"));
+const Onboarding = lazy(() => import("./pages/Onboarding.tsx"));
+const Brand = lazy(() => import("./pages/Brand.tsx"));
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 
 // Simple loading fallback for route transitions
@@ -237,6 +239,28 @@ createRoot(document.getElementById("root")!).render(
                     description="The template library is available to members who are authorised to create documents."
                   >
                     <Templates />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/onboarding"
+                element={
+                  <RequireAuth
+                    title="Sign in to open the onboarding pack"
+                    description="The information pack, policies and agreements for everyone joining The Gathering & Co."
+                  >
+                    <Onboarding />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/brand"
+                element={
+                  <RequireAuth
+                    title="Sign in to open the brand centre"
+                    description="Official logo files, colours, typeface and the letterhead."
+                  >
+                    <Brand />
                   </RequireAuth>
                 }
               />
