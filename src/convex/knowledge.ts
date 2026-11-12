@@ -17,7 +17,9 @@ export const articles = query({
         title: a.title,
         slug: a.slug,
         summary: a.summary,
+        body: a.body,
         status: a.status,
+        order: a.order,
         updatedAt: a.updatedAt,
       }));
   },

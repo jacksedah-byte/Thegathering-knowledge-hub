@@ -13,6 +13,7 @@ import {
   StatusBadge,
 } from "@/components/institutional";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useAuth } from "@/hooks/use-auth";
 import {
   ArrowRight,
@@ -39,6 +40,9 @@ export default function WorkspacePage() {
   const acks = useQuery(api.documents.myAcknowledgements);
   const notifications = useQuery(api.notifications.list);
   const markAllRead = useMutation(api.notifications.markAllRead);
+  const savePreferences = useMutation(
+    api.accounts.setNotificationPreferences,
+  );
 
   const roleDescription =
     ROLES.find((r) => r.value === (user?.role ?? ""))?.description ??
@@ -236,6 +240,58 @@ export default function WorkspacePage() {
               Access is reviewed when an engagement ends. Contact the system
               administrator if your role or assignment has changed.
             </p>
+          </section>
+
+          <section className="border border-border bg-card p-5">
+            <div className="flex items-center gap-2">
+              <BellRing className="size-4 text-navy/60" />
+              <h2 className="eyebrow text-navy/60">Notification preferences</h2>
+            </div>
+            <p className="mt-2 text-[0.62rem] leading-5 text-muted-foreground">
+              In-app categories can be muted. Muting does not remove a review
+              task or an acknowledgement obligation; those remain in your task
+              list.
+            </p>
+            <div className="mt-3 space-y-2">
+              {[
+                ["review", "Review assignments"],
+                ["approval", "Approval decisions"],
+                ["publication", "New publications"],
+                ["acknowledgement", "Acknowledgement reminders"],
+                ["access", "Access changes"],
+                ["contract", "Contract expiry alerts"],
+              ].map(([kind, label]) => {
+                const muted = (user?.notificationMutes ?? []).includes(kind);
+                return (
+                  <label
+                    key={kind}
+                    className="flex items-center gap-2 text-[0.66rem] text-navy"
+                  >
+                    <Checkbox
+                      checked={!muted}
+                      className="size-3.5"
+                      onCheckedChange={async (checked) => {
+                        const current = user?.notificationMutes ?? [];
+                        const next =
+                          checked === true
+                            ? current.filter((item) => item !== kind)
+                            : Array.from(new Set([...current, kind]));
+                        try {
+                          await savePreferences({ mutedKinds: next });
+                        } catch (error) {
+                          toast.error(
+                            error instanceof Error
+                              ? error.message
+                              : "Preferences could not be saved.",
+                          );
+                        }
+                      }}
+                    />
+                    {label}
+                  </label>
+                );
+              })}
+            </div>
           </section>
 
           <section>

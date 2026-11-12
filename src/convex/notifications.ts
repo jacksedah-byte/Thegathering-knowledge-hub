@@ -16,9 +16,10 @@ export const list = query({
     return all
       .filter(
         (n) =>
-          !n.audienceRole ||
-          n.audienceRole === viewer.role ||
-          viewer.role === "admin",
+          !viewer.notificationMutes.includes(n.kind) &&
+          (!n.audienceRole ||
+            n.audienceRole === viewer.role ||
+            viewer.role === "admin"),
       )
       .sort((a, b) => b.createdAt - a.createdAt)
       .map((n) => ({
@@ -45,6 +46,7 @@ export const unreadCount = query({
       .take(60);
     return all.filter(
       (n) =>
+        !viewer.notificationMutes.includes(n.kind) &&
         (!n.audienceRole ||
           n.audienceRole === viewer.role ||
           viewer.role === "admin") &&
@@ -80,6 +82,7 @@ export const markAllRead = mutation({
     for (const n of all) {
       const visible =
         viewer.role !== "partner" &&
+        !viewer.notificationMutes.includes(n.kind) &&
         (!n.audienceRole ||
           n.audienceRole === viewer.role ||
           viewer.role === "admin");

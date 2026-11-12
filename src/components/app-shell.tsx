@@ -35,6 +35,7 @@ import {
   Gauge,
   LogOut,
   Menu,
+  ScrollText,
   Search,
   Settings2,
   ShieldCheck,
@@ -54,10 +55,11 @@ import { cn } from "@/lib/utils";
 const NAV = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/documents", label: "Documents" },
-  { href: "/knowledge", label: "Knowledge Base" },
+  { href: "/registers", label: "Registers" },
+  { href: "/knowledge", label: "Knowledge" },
   { href: "/policies", label: "Policies" },
   { href: "/contracts", label: "Contracts" },
-  { href: "/projects", label: "Projects & Events" },
+  { href: "/projects", label: "Projects" },
   { href: "/templates", label: "Templates" },
   { href: "/archives", label: "Archives" },
 ];
@@ -222,8 +224,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               aria-label="Search the institutional repository"
             >
               <Search className="size-3.5" />
-              <span>Search repository</span>
-              <kbd className="ml-3 border border-border bg-paper px-1.5 py-0.5 font-display text-[0.58rem] text-muted-foreground">
+              <span className="hidden 2xl:inline">Search repository</span>
+              <kbd className="ml-3 hidden border border-border bg-paper px-1.5 py-0.5 font-display text-[0.58rem] text-muted-foreground 2xl:inline-block">
                 ⌘K
               </kbd>
             </button>
@@ -363,6 +365,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate("/finance")}>
                   <ShieldCheck className="size-4" /> Finance &amp; procurement
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate("/registers")}>
+                  <ScrollText className="size-4" /> Registers &amp; compliance
                 </DropdownMenuItem>
                 {isAdmin && (
                   <DropdownMenuItem onClick={() => navigate("/admin")}>

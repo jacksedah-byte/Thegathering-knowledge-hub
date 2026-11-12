@@ -39,6 +39,40 @@ export const ensureProfile = mutation({
   },
 });
 
+export const setNotificationPreferences = mutation({
+  args: { mutedKinds: v.array(v.string()) },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Not signed in.");
+    const user = await ctx.db.get(userId);
+    if (!user) throw new Error("Member not found.");
+    const allowed = [
+      "review",
+      "approval",
+      "publication",
+      "access",
+      "contract",
+      "acknowledgement",
+    ];
+    const mutedKinds = Array.from(new Set(args.mutedKinds)).filter((kind) =>
+      allowed.includes(kind),
+    );
+    await ctx.db.patch(userId, { notificationMutes: mutedKinds });
+    await logAudit(ctx, {
+      actor: user.name ?? user.email ?? "Member",
+      actorId: userId,
+      action: "notifications.preferences_updated",
+      targetType: "user",
+      targetId: userId,
+      detail:
+        mutedKinds.length > 0
+          ? `Muted: ${mutedKinds.join(", ")}`
+          : "All notification categories enabled.",
+    });
+    return { mutedKinds };
+  },
+});
+
 /** Member directory for administrators. */
 export const directory = query({
   args: {},

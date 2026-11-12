@@ -64,6 +64,7 @@ const schema = defineSchema(
       department: v.optional(v.string()),
       engagementEnd: v.optional(v.string()),
       accessRevoked: v.optional(v.boolean()),
+      notificationMutes: v.optional(v.array(v.string())),
     }).index("email", ["email"]), // index for the email. do not remove or modify
 
     documents: defineTable({
@@ -295,6 +296,91 @@ const schema = defineSchema(
       status: v.string(),
       createdAt: v.number(),
     }).index("by_status", ["status"]),
+
+    fundingOpportunities: defineTable({
+      ref: v.string(),
+      funder: v.string(),
+      programme: v.string(),
+      description: v.string(),
+      eligibility: v.string(),
+      amountRange: v.string(),
+      geographicScope: v.string(),
+      deadline: v.string(),
+      requiredDocumentation: v.string(),
+      status: v.string(),
+      owner: v.string(),
+      nextAction: v.string(),
+      outcome: v.string(),
+      lessons: v.string(),
+      documentRefs: v.array(v.string()),
+      demo: v.boolean(),
+      createdAt: v.number(),
+      updatedAt: v.number(),
+    })
+      .index("by_ref", ["ref"])
+      .index("by_status", ["status"])
+      .index("by_deadline", ["deadline"]),
+
+    ipAssets: defineTable({
+      ref: v.string(),
+      name: v.string(),
+      assetType: v.string(),
+      creator: v.string(),
+      creationDate: v.string(),
+      projectName: v.string(),
+      ownership: v.string(),
+      copyright: v.string(),
+      licence: v.string(),
+      usageRestrictions: v.string(),
+      publicationStatus: v.string(),
+      permissionStatus: v.string(),
+      sourceFile: v.string(),
+      finalFile: v.string(),
+      documentRefs: v.array(v.string()),
+      demo: v.boolean(),
+      createdAt: v.number(),
+      updatedAt: v.number(),
+    })
+      .index("by_ref", ["ref"])
+      .index("by_created", ["createdAt"]),
+
+    brandAssets: defineTable({
+      ref: v.string(),
+      name: v.string(),
+      assetType: v.string(),
+      format: v.string(),
+      version: v.string(),
+      status: v.string(),
+      owner: v.string(),
+      usageNotes: v.string(),
+      documentRef: v.optional(v.string()),
+      demo: v.boolean(),
+      createdAt: v.number(),
+      updatedAt: v.number(),
+    })
+      .index("by_ref", ["ref"])
+      .index("by_created", ["createdAt"]),
+
+    financeRecords: defineTable({
+      ref: v.string(),
+      projectName: v.string(),
+      financialYear: v.string(),
+      recordType: v.string(),
+      counterparty: v.string(),
+      amount: v.optional(v.number()),
+      currency: v.string(),
+      fundingSource: v.string(),
+      budgetCategory: v.string(),
+      paymentStatus: v.string(),
+      approvalStatus: v.string(),
+      responsible: v.string(),
+      documentRef: v.optional(v.string()),
+      demo: v.boolean(),
+      createdAt: v.number(),
+      updatedAt: v.number(),
+    })
+      .index("by_ref", ["ref"])
+      .index("by_created", ["createdAt"]),
   },
   {
     schemaValidation: false,

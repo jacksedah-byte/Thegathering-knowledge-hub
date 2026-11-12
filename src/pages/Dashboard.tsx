@@ -27,6 +27,7 @@ import {
   FolderArchive,
   FolderKanban,
   LayoutTemplate,
+  Landmark,
   Library,
   Megaphone,
   ScrollText,
@@ -53,6 +54,7 @@ const fade = {
 const quickAccess = [
   { label: "My documents", href: "/documents?view=mine", icon: FileStack, desc: "Records you own or created" },
   { label: "Institutional library", href: "/documents", icon: Library, desc: "The full authorised register" },
+  { label: "Registers & compliance", href: "/registers", icon: Landmark, desc: "Funding, IP, brand, finance and retention" },
   { label: "Policies & governance", href: "/policies", icon: ScrollText, desc: "Controlled policy versions" },
   { label: "Contracts & agreements", href: "/contracts", icon: CalendarClock, desc: "Obligations and expiry alerts" },
   { label: "Event archives", href: "/projects", icon: FolderKanban, desc: "Project and edition records" },

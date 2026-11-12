@@ -9,6 +9,7 @@ export type Viewer = {
   role: string;
   title: string;
   department: string;
+  notificationMutes: string[];
 };
 
 /** Resolve the signed-in institutional member, or null. */
@@ -29,6 +30,7 @@ export async function getViewer(
     role,
     title: user.title ?? "",
     department: user.department ?? "",
+    notificationMutes: user.notificationMutes ?? [],
   };
 }
 

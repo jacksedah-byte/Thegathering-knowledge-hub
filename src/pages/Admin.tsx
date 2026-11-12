@@ -2,10 +2,12 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
+import type { Id } from "@/convex/_generated/dataModel";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
 import { LogoMark } from "@/components/brand";
 import { EmptyState } from "@/components/institutional";
+import { ContentManagement } from "@/components/content-management";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -62,6 +64,8 @@ export default function AdminPage() {
   const requests = useQuery(api.admin.accessRequests);
   const logs = useQuery(api.admin.auditLogs, { limit: 80 });
   const retention = useQuery(api.knowledge.retentionRules);
+  const articles = useQuery(api.knowledge.articles, {});
+  const positions = useQuery(api.knowledge.positions);
   const register = useQuery(api.admin.exportRegister);
   const [selectedMember, setSelectedMember] = useState<MemberItem | null>(null);
 
@@ -175,6 +179,7 @@ export default function AdminPage() {
             ["members", "Members & roles"],
             ["requests", `Access requests${requests?.filter((r) => r.status === "pending").length ? ` (${requests.filter((r) => r.status === "pending").length})` : ""}`],
             ["audit", "Audit trail"],
+            ["content", "Structure & knowledge"],
             ["retention", "Retention"],
             ["continuity", "Export & continuity"],
             ["notices", "Announcements"],
@@ -482,6 +487,10 @@ export default function AdminPage() {
           </p>
         </TabsContent>
 
+        <TabsContent value="content" className="mt-6">
+          <ContentManagement positions={positions ?? []} articles={articles ?? []} />
+        </TabsContent>
+
         <TabsContent value="retention" className="mt-6">
           <h2 className="font-display text-sm font-semibold text-deep-navy">
             Records retention schedule
@@ -583,7 +592,7 @@ export default function AdminPage() {
                     <p>No scheduled offsite backup job or recovery drill has been configured or verified.</p>
                     <p>Email notification delivery requires an email service to be configured.</p>
                     <p>PDF export uses the browser print layout rather than a server-side renderer; DOCX/XLSX generation is not enabled.</p>
-                    <p>Document comparison and OCR indexing are not implemented.</p>
+                    <p>OCR indexing is not implemented; text comparison is available for stored textual versions.</p>
                     <p>Attached-file access is authorised at request time, but the resulting storage URL is not time-limited.</p>
                     <p>Reminders and expiry alerts are calculated on dashboard load; no background job dispatches them.</p>
                     <p>The knowledge assistant is retrieval-only and does not use a generative language model.</p>

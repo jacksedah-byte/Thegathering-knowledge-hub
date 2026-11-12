@@ -1,11 +1,19 @@
 import { internalMutation, mutation } from "./_generated/server";
+import type { MutationCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import { defined } from "./utils";
 import { seedDocuments } from "./seedDocs";
 import { seedOperations } from "./seedOperations";
 import { seedPolicies } from "./seedPolicies";
+import { seedPolicyAdditions } from "./seedPolicyAdditions";
 import { seedRecords } from "./seedRecords";
 import { seedArchive } from "./seedArchive";
+import {
+  seedBrandAssets,
+  seedFinanceRecords,
+  seedFunding,
+  seedIpAssets,
+} from "./seedRegisters";
 import {
   seedAnnouncements,
   seedContracts,
@@ -19,6 +27,77 @@ import {
 } from "./seedOrg";
 
 const DAY = 86_400_000;
+
+/** Insert the structured registers if their reference numbers are absent. */
+async function insertStructuredRegisters(ctx: MutationCtx, now: number) {
+  let added = 0;
+
+  for (let i = 0; i < seedFunding.length; i++) {
+    const row = seedFunding[i];
+    const existing = await ctx.db
+      .query("fundingOpportunities")
+      .withIndex("by_ref", (q) => q.eq("ref", row.ref))
+      .first();
+    if (existing) continue;
+    await ctx.db.insert(
+      "fundingOpportunities",
+      defined({ ...row, createdAt: now - i * DAY, updatedAt: now }),
+    );
+    added++;
+  }
+
+  for (let i = 0; i < seedIpAssets.length; i++) {
+    const row = seedIpAssets[i];
+    const existing = await ctx.db
+      .query("ipAssets")
+      .withIndex("by_ref", (q) => q.eq("ref", row.ref))
+      .first();
+    if (existing) continue;
+    await ctx.db.insert(
+      "ipAssets",
+      defined({ ...row, createdAt: now - i * DAY, updatedAt: now }),
+    );
+    added++;
+  }
+
+  for (let i = 0; i < seedBrandAssets.length; i++) {
+    const row = seedBrandAssets[i];
+    const existing = await ctx.db
+      .query("brandAssets")
+      .withIndex("by_ref", (q) => q.eq("ref", row.ref))
+      .first();
+    if (existing) continue;
+    await ctx.db.insert(
+      "brandAssets",
+      defined({ ...row, createdAt: now - i * DAY, updatedAt: now }),
+    );
+    added++;
+  }
+
+  for (let i = 0; i < seedFinanceRecords.length; i++) {
+    const row = seedFinanceRecords[i];
+    const existing = await ctx.db
+      .query("financeRecords")
+      .withIndex("by_ref", (q) => q.eq("ref", row.ref))
+      .first();
+    if (existing) continue;
+    await ctx.db.insert(
+      "financeRecords",
+      defined({ ...row, createdAt: now - i * DAY, updatedAt: now }),
+    );
+    added++;
+  }
+
+  return added;
+}
+
+export const addRegisterSamples = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const added = await insertStructuredRegisters(ctx, Date.now());
+    return { added };
+  },
+});
 
 /**
  * Populate the initial institutional environment. Safe to call repeatedly:
@@ -50,10 +129,13 @@ export const initialise = mutation({
       );
     }
 
+    await insertStructuredRegisters(ctx, now);
+
     const documents = [
       ...seedDocuments,
       ...seedOperations,
       ...seedPolicies,
+      ...seedPolicyAdditions,
       ...seedRecords,
       ...seedArchive,
     ];
@@ -317,6 +399,68 @@ export const addArchiveSamples = internalMutation({
         changedBy: "Knowledge Hub Administration",
         createdAt: now,
         status: "archived",
+      });
+      added++;
+    }
+    return { added };
+  },
+});
+
+export const addPolicyAdditions = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const now = Date.now();
+    let added = 0;
+    for (let i = 0; i < seedPolicyAdditions.length; i++) {
+      const d = seedPolicyAdditions[i];
+      const existing = await ctx.db
+        .query("documents")
+        .withIndex("by_ref", (q) => q.eq("ref", d.ref))
+        .first();
+      if (existing) continue;
+      const modified = now - i * 6 * 3_600_000;
+      const docId = await ctx.db.insert(
+        "documents",
+        defined({
+          title: d.title,
+          ref: d.ref,
+          category: d.category,
+          subcategory: d.subcategory,
+          description: d.description,
+          content: d.content,
+          owner: d.owner,
+          department: d.department,
+          status: d.status,
+          classification: d.classification,
+          retentionCategory: d.retentionCategory,
+          retentionYears: d.retentionYears,
+          reviewDate: d.reviewDate,
+          version: d.version,
+          fileFormat: d.fileFormat,
+          tags: d.tags,
+          relatedRefs: d.relatedRefs,
+          requiresAck: d.requiresAck,
+          lastModifiedBy: d.owner,
+          lastModifiedAt: modified,
+          demo: d.demo ?? false,
+        }),
+      );
+      await ctx.db.insert("documentVersions", {
+        documentId: docId,
+        version: d.version,
+        notes: "Proposed policy added to the policy repository for management review.",
+        content: d.content,
+        changedBy: d.owner,
+        createdAt: modified,
+        status: "draft",
+      });
+      await ctx.db.insert("auditLogs", {
+        actor: "Knowledge Hub Administration",
+        action: "document.imported",
+        targetType: "document",
+        targetId: d.ref,
+        detail: `${d.title} (draft policy added)`,
+        createdAt: modified,
       });
       added++;
     }

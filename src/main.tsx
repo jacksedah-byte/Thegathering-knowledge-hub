@@ -26,6 +26,7 @@ const Workspace = lazy(() => import("./pages/Workspace.tsx"));
 const Assistant = lazy(() => import("./pages/Assistant.tsx"));
 const People = lazy(() => import("./pages/People.tsx"));
 const Finance = lazy(() => import("./pages/Finance.tsx"));
+const Registers = lazy(() => import("./pages/Registers.tsx"));
 const Admin = lazy(() => import("./pages/Admin.tsx"));
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 
@@ -291,6 +292,17 @@ createRoot(document.getElementById("root")!).render(
                     description="Financial documentation is restricted to authorised officers."
                   >
                     <Finance />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/registers"
+                element={
+                  <RequireAuth
+                    title="Sign in to view institutional registers"
+                    description="Funding, intellectual property, brand, financial and compliance registers are restricted to authorised members."
+                  >
+                    <Registers />
                   </RequireAuth>
                 }
               />

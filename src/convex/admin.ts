@@ -198,6 +198,108 @@ export const deleteDocument = mutation({
   },
 });
 
+export const saveKnowledgeArticle = mutation({
+  args: {
+    id: v.optional(v.id("knowledgeArticles")),
+    section: v.string(),
+    title: v.string(),
+    summary: v.string(),
+    body: v.string(),
+    status: v.string(),
+    order: v.number(),
+  },
+  handler: async (ctx, args) => {
+    const admin = await requireAdmin(ctx);
+    if (!args.title.trim() || !args.summary.trim() || !args.body.trim()) {
+      throw new Error("A title, summary and body are required.");
+    }
+    const base =
+      args.title
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "article";
+    let slug = base;
+    for (let attempt = 0; attempt < 100; attempt++) {
+      const existing = await ctx.db
+        .query("knowledgeArticles")
+        .withIndex("by_slug", (q) => q.eq("slug", slug))
+        .first();
+      if (!existing || existing._id === args.id) break;
+      slug = `${base}-${attempt + 2}`;
+    }
+    const payload = {
+      section: args.section.trim(),
+      title: args.title.trim(),
+      slug,
+      summary: args.summary.trim(),
+      body: args.body.trim(),
+      status: args.status,
+      order: args.order,
+      updatedAt: Date.now(),
+    };
+    let id = args.id;
+    if (id) {
+      const existing = await ctx.db.get(id);
+      if (!existing) throw new Error("Article not found.");
+      await ctx.db.patch(id, payload);
+    } else {
+      id = await ctx.db.insert("knowledgeArticles", payload);
+    }
+    await logAudit(ctx, {
+      actor: admin.name,
+      actorId: admin.userId,
+      action: args.id ? "knowledge.updated" : "knowledge.created",
+      targetType: "knowledge_article",
+      targetId: slug,
+      detail: args.title.trim(),
+    });
+    return { id, slug };
+  },
+});
+
+export const savePosition = mutation({
+  args: {
+    id: v.optional(v.id("positions")),
+    title: v.string(),
+    reportsTo: v.string(),
+    holder: v.string(),
+    responsibilities: v.array(v.string()),
+    category: v.string(),
+    order: v.number(),
+  },
+  handler: async (ctx, args) => {
+    const admin = await requireAdmin(ctx);
+    if (!args.title.trim()) throw new Error("A position title is required.");
+    const payload = {
+      title: args.title.trim(),
+      reportsTo: args.reportsTo.trim() || "To be confirmed",
+      holder: args.holder.trim() || "Vacant",
+      responsibilities: args.responsibilities
+        .map((item) => item.trim())
+        .filter(Boolean),
+      category: args.category.trim() || "Operations",
+      order: args.order,
+    };
+    let id = args.id;
+    if (id) {
+      const existing = await ctx.db.get(id);
+      if (!existing) throw new Error("Position not found.");
+      await ctx.db.patch(id, payload);
+    } else {
+      id = await ctx.db.insert("positions", payload);
+    }
+    await logAudit(ctx, {
+      actor: admin.name,
+      actorId: admin.userId,
+      action: args.id ? "position.updated" : "position.created",
+      targetType: "position",
+      targetId: args.title.trim(),
+      detail: payload.holder,
+    });
+    return { id };
+  },
+});
+
 export const publishAnnouncement = mutation({
   args: { title: v.string(), body: v.string(), category: v.string() },
   handler: async (ctx, args) => {

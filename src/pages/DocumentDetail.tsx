@@ -41,6 +41,7 @@ import {
   Eye,
   FileClock,
   FileText,
+  GitCompare,
   History,
   Lock,
   MessageSquare,
@@ -54,6 +55,7 @@ import {
 } from "lucide-react";
 import {
   categoryLabel,
+  formatBytes,
   formatDate,
   formatDateTime,
   relativeTime,
@@ -884,9 +886,14 @@ function VersionHistory({
   documentId: Id<"documents">;
 }) {
   const [viewId, setViewId] = useState<Id<"documentVersions"> | null>(null);
+  const [compareId, setCompareId] = useState<Id<"documentVersions"> | null>(null);
   const version = useQuery(
     api.documents.versionContent,
     viewId ? { versionId: viewId } : "skip",
+  );
+  const comparison = useQuery(
+    api.documents.versionContent,
+    compareId ? { versionId: compareId } : "skip",
   );
   const restore = useMutation(api.documents.restoreVersion);
   const [restoreTarget, setRestoreTarget] =
@@ -933,6 +940,16 @@ function VersionHistory({
               >
                 <Eye className="mr-1.5 size-3" /> View
               </Button>
+              {v.version !== data.doc.version && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="rounded-none border-border text-[0.68rem]"
+                  onClick={() => setCompareId(v._id)}
+                >
+                  <GitCompare className="mr-1.5 size-3" /> Compare
+                </Button>
+              )}
               {data.permissions.canRestore && v.version !== data.doc.version && (
                 <Button
                   size="sm"
@@ -972,6 +989,56 @@ function VersionHistory({
               <p className="text-xs text-muted-foreground">
                 No textual content stored for this version.
               </p>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={Boolean(compareId)}
+        onOpenChange={(open) => !open && setCompareId(null)}
+      >
+        <DialogContent className="max-h-[88vh] max-w-5xl gap-0 overflow-y-auto border-border bg-card p-0">
+          <div className="border-b border-border px-6 py-4">
+            <p className="eyebrow text-navy/55">Version comparison</p>
+            <DialogTitle className="mt-1 text-lg font-semibold text-deep-navy">
+              v{comparison?.version ?? "…"} compared with current v{data.doc.version}
+            </DialogTitle>
+            <DialogDescription className="mt-1 text-[0.7rem] text-muted-foreground">
+              Line-level comparison. Removed lines are shown in red, additions
+              in green. Formatting changes may appear as additions or removals.
+            </DialogDescription>
+          </div>
+          <div className="max-h-[64vh] overflow-auto bg-paper/60 px-4 py-4">
+            {!comparison ? (
+              <p className="px-2 py-6 text-xs text-muted-foreground">
+                Retrieving version…
+              </p>
+            ) : (
+              <div className="min-w-[520px] border border-border bg-card font-mono text-[0.68rem] leading-5">
+                {diffLines(
+                  comparison.content ?? "",
+                  data.doc.content ?? "",
+                ).map((line, index) => (
+                  <div
+                    key={index}
+                    className={cn(
+                      "flex gap-3 border-b border-border/40 px-3 py-0.5 last:border-b-0",
+                      line.type === "add" && "bg-green/10 text-navy",
+                      line.type === "remove" &&
+                        "bg-destructive/10 text-destructive",
+                      line.type === "same" && "text-muted-foreground",
+                    )}
+                  >
+                    <span className="w-3 shrink-0 select-none text-right">
+                      {line.type === "add" ? "+" : line.type === "remove" ? "−" : " "}
+                    </span>
+                    <span className="whitespace-pre-wrap break-words">
+                      {line.text || " "}
+                    </span>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
         </DialogContent>
@@ -1021,6 +1088,47 @@ function VersionHistory({
   );
 }
 
+type DiffLine = { type: "same" | "add" | "remove"; text: string };
+
+/** Small LCS line diff for the document comparison view. */
+function diffLines(before: string, after: string): DiffLine[] {
+  const a = before.replace(/\r\n/g, "\n").split("\n").slice(0, 600);
+  const b = after.replace(/\r\n/g, "\n").split("\n").slice(0, 600);
+  const n = a.length;
+  const m = b.length;
+  const dp: Uint16Array[] = Array.from(
+    { length: n + 1 },
+    () => new Uint16Array(m + 1),
+  );
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = m - 1; j >= 0; j--) {
+      dp[i][j] =
+        a[i] === b[j]
+          ? dp[i + 1][j + 1] + 1
+          : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    }
+  }
+  const out: DiffLine[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < n && j < m) {
+    if (a[i] === b[j]) {
+      out.push({ type: "same", text: a[i] });
+      i++;
+      j++;
+    } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+      out.push({ type: "remove", text: a[i] });
+      i++;
+    } else {
+      out.push({ type: "add", text: b[j] });
+      j++;
+    }
+  }
+  while (i < n) out.push({ type: "remove", text: a[i++] });
+  while (j < m) out.push({ type: "add", text: b[j++] });
+  return out.slice(0, 1200);
+}
+
 function RecordDetails({
   data,
 }: {
@@ -1051,6 +1159,10 @@ function RecordDetails({
     ],
     ["Last modified", `${formatDateTime(doc.lastModifiedAt)} · ${doc.lastModifiedBy}`],
     ["File format", doc.fileFormat],
+    [
+      "File size",
+      doc.fileSize ? formatBytes(doc.fileSize) : "Text record — no attachment",
+    ],
     ["Legal hold", doc.legalHold ? "Active" : "None"],
     ["Acknowledgement", doc.requiresAck ? "Required" : "Not required"],
     ["Related references", doc.relatedRefs.join(", ") || "—"],
