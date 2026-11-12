@@ -28,6 +28,9 @@ const Registers = lazy(() => import("./pages/Registers.tsx"));
 const Admin = lazy(() => import("./pages/Admin.tsx"));
 const Onboarding = lazy(() => import("./pages/Onboarding.tsx"));
 const Brand = lazy(() => import("./pages/Brand.tsx"));
+const Signatures = lazy(() => import("./pages/Signatures.tsx"));
+const SignatureDetail = lazy(() => import("./pages/Signatures.tsx").then((m) => ({ default: m.SignatureDetailPage })));
+const Sign = lazy(() => import("./pages/Sign.tsx"));
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 
 // Simple loading fallback for route transitions
@@ -227,6 +230,29 @@ createRoot(document.getElementById("root")!).render(
                     description="The information pack, policies and agreements for everyone joining The Gathering & Co."
                   >
                     <Onboarding />
+                  </RequireAuth>
+                }
+              />
+              <Route path="/sign/:token" element={<Sign />} />
+              <Route
+                path="/signatures"
+                element={
+                  <RequireAuth
+                    title="Sign in to see signatures"
+                    description="Documents sent for signature and the signed documents repository."
+                  >
+                    <Signatures />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/signatures/:id"
+                element={
+                  <RequireAuth
+                    title="Sign in to see this signed document"
+                    description="The signed copy and its signature certificate."
+                  >
+                    <SignatureDetail />
                   </RequireAuth>
                 }
               />

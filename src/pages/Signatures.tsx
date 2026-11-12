@@ -1,0 +1,232 @@
+import { useState } from "react";
+import { Link, useNavigate, useParams } from "react-router";
+import { useMutation, useQuery } from "convex/react";
+import { toast } from "sonner";
+import { api } from "@/convex/_generated/api";
+import type { Id } from "@/convex/_generated/dataModel";
+import { AppShell } from "@/components/app-shell";
+import { OpenChip, PageHeader } from "@/components/institutional";
+import { RequestStatus, SignedCopy, SignerStatus } from "@/components/signatures";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { formatDate, formatDateTime } from "@/lib/taxonomy";
+import { cn } from "@/lib/utils";
+import { FileSignature, Loader2, Printer, Search } from "lucide-react";
+
+const TABS = [
+  { key: "completed", label: "Signed documents" },
+  { key: "pending", label: "Awaiting signatures" },
+  { key: "closed", label: "Declined & cancelled" },
+] as const;
+
+/** The signed documents repository, and requests still waiting. */
+export default function SignaturesPage() {
+  const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("completed");
+  const [q, setQ] = useState("");
+  const rows = useQuery(api.signatures.list, { status: tab });
+  const counts = useQuery(api.signatures.counts);
+  const term = q.trim().toLowerCase();
+  const visible = (rows ?? []).filter(
+    (r) =>
+      !term ||
+      r.documentTitle.toLowerCase().includes(term) ||
+      r.documentRef.toLowerCase().includes(term) ||
+      r.signers.some((s) => s.name.toLowerCase().includes(term) || s.email.toLowerCase().includes(term)),
+  );
+
+  return (
+    <AppShell>
+      <PageHeader
+        eyebrow="Electronic signatures"
+        title="Signatures"
+        description="Every document sent for signature. Fully signed documents are kept here as the signed documents repository, each with its signature certificate. To send a document, open it in the library and choose Send for signature."
+      />
+
+      <div className="mt-7 flex flex-col gap-3 border-b border-border sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-wrap gap-1">
+          {TABS.map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              onClick={() => setTab(t.key)}
+              className={cn(
+                "-mb-px cursor-pointer border-b-2 px-3 py-2.5 font-display text-[0.72rem] font-semibold transition-colors",
+                tab === t.key ? "border-navy text-navy" : "border-transparent text-muted-foreground hover:text-navy",
+              )}
+            >
+              {t.label}
+              {t.key === "completed" && counts ? ` (${counts.completed})` : ""}
+              {t.key === "pending" && counts ? ` (${counts.pending})` : ""}
+            </button>
+          ))}
+        </div>
+        <div className="relative mb-2 w-full sm:w-72">
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title, reference or signer" className="h-9 rounded-none pl-8 text-[0.74rem]" />
+        </div>
+      </div>
+
+      {rows === undefined ? (
+        <div className="flex justify-center py-16"><Loader2 className="size-5 animate-spin text-navy" /></div>
+      ) : visible.length === 0 ? (
+        <div className="mt-8 border border-dashed border-border px-6 py-12 text-center">
+          <FileSignature className="mx-auto size-6 text-navy/40" />
+          <p className="mt-3 font-display text-sm font-semibold text-deep-navy">
+            {tab === "completed" ? "No signed documents yet" : tab === "pending" ? "Nothing is waiting for signatures" : "Nothing here"}
+          </p>
+          <p className="mt-1 text-[0.72rem] text-muted-foreground">
+            Open a document in the library and choose <b>Send for signature</b>.
+          </p>
+          <Button asChild variant="outline" className="mt-4 cursor-pointer rounded-none border-navy text-navy hover:bg-navy hover:text-paper">
+            <Link to="/documents">Open the library</Link>
+          </Button>
+        </div>
+      ) : (
+        <ul className="mt-6 divide-y divide-border border-y border-border bg-card">
+          {visible.map((r) => {
+            const signed = r.signers.filter((s) => s.status === "signed").length;
+            return (
+              <li key={r._id}>
+                <Link to={`/signatures/${r._id}`} className="group flex flex-col gap-3 px-4 py-4 hover:bg-paper sm:flex-row sm:items-center">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-[0.6rem] text-muted-foreground">{r.documentRef} · v{r.version}</span>
+                      <RequestStatus status={r.status} />
+                    </div>
+                    <p className="mt-1 font-display text-[0.86rem] font-semibold text-deep-navy">{r.documentTitle}</p>
+                    <p className="mt-0.5 text-[0.66rem] text-muted-foreground">
+                      {r.signers.map((s) => s.name).join(", ")} · {signed} of {r.signers.length} signed ·{" "}
+                      {r.completedAt ? `${r.status === "completed" ? "signed" : "closed"} ${formatDate(r.completedAt)}` : `sent ${formatDate(r.createdAt)} by ${r.createdBy}`}
+                    </p>
+                  </div>
+                  <OpenChip label={r.status === "completed" ? "Open signed copy" : "Open"} />
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </AppShell>
+  );
+}
+
+/** One request: who has signed, actions, and the signed copy. */
+export function SignatureDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const data = useQuery(api.signatures.get, { requestId: id as Id<"signatureRequests"> });
+  const resend = useMutation(api.signatures.resend);
+  const cancel = useMutation(api.signatures.cancel);
+
+  if (data === undefined) {
+    return (
+      <AppShell>
+        <div className="flex justify-center py-24"><Loader2 className="size-5 animate-spin text-navy" /></div>
+      </AppShell>
+    );
+  }
+  if (data === null) {
+    return (
+      <AppShell>
+        <div className="mx-auto max-w-md py-24 text-center">
+          <p className="font-display text-sm font-semibold text-deep-navy">This signature request isn't available to you</p>
+          <Button asChild variant="outline" className="mt-4 rounded-none"><Link to="/signatures">All signatures</Link></Button>
+        </div>
+      </AppShell>
+    );
+  }
+  const { request, signers, canManage } = data;
+
+  return (
+    <AppShell>
+      <div className="no-print">
+        <PageHeader
+          eyebrow={`${request.documentRef} · version ${request.version}`}
+          title={request.documentTitle}
+          description={request.message ? `Message to signers: ${request.message}` : undefined}
+          actions={
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" className="cursor-pointer rounded-none border-navy text-navy hover:bg-navy hover:text-paper" onClick={() => navigate("/signatures")}>
+                All signatures
+              </Button>
+              <Button asChild variant="outline" className="cursor-pointer rounded-none border-navy text-navy hover:bg-navy hover:text-paper">
+                <Link to={`/documents/${request.documentId}`}>Open the record</Link>
+              </Button>
+              <Button className="cursor-pointer rounded-none bg-navy text-paper hover:bg-deep-navy" onClick={() => window.print()}>
+                <Printer className="mr-2 size-4" /> Print or save as PDF
+              </Button>
+            </div>
+          }
+        />
+
+        <section className="mt-7 border border-border bg-card">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
+            <div className="flex items-center gap-3">
+              <RequestStatus status={request.status} />
+              <span className="text-[0.66rem] text-muted-foreground">
+                Sent by {request.createdBy}, {formatDateTime(request.createdAt)}
+                {request.closedReason ? ` · ${request.closedReason}` : ""}
+              </span>
+            </div>
+            {canManage && request.status === "pending" && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-8 cursor-pointer rounded-none border-destructive/40 text-[0.64rem] text-destructive hover:bg-destructive/5"
+                onClick={async () => {
+                  if (!window.confirm("Cancel this signature request? Anyone who hasn't signed won't be able to.")) return;
+                  try { await cancel({ requestId: request._id }); toast.success("Request cancelled."); }
+                  catch (e) { toast.error(e instanceof Error ? e.message : "Could not cancel."); }
+                }}
+              >
+                Cancel request
+              </Button>
+            )}
+          </div>
+          <ul className="divide-y divide-border">
+            {signers.map((s) => (
+              <li key={s._id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center">
+                <div className="min-w-0 flex-1">
+                  <p className="font-display text-[0.78rem] font-semibold text-deep-navy">
+                    {s.name}{s.capacity ? <span className="font-normal text-muted-foreground"> · {s.capacity}</span> : null}
+                  </p>
+                  <p className="mt-0.5 text-[0.64rem] text-muted-foreground">
+                    {s.email}
+                    {s.signedAt ? ` · signed ${formatDateTime(s.signedAt)}` : ""}
+                    {s.declinedAt ? ` · declined ${formatDateTime(s.declinedAt)}${s.declineReason ? `: “${s.declineReason}”` : ""}` : ""}
+                    {s.status === "pending" && s.viewedAt ? ` · opened ${formatDateTime(s.viewedAt)}` : ""}
+                    {s.status === "pending" && !s.viewedAt && s.emailedAt ? ` · emailed ${formatDateTime(s.emailedAt)}` : ""}
+                  </p>
+                  {s.status === "pending" && s.emailError && (
+                    <p className="mt-0.5 text-[0.62rem] text-destructive">Email not sent: {s.emailError}</p>
+                  )}
+                </div>
+                <div className="flex items-center gap-3">
+                  <SignerStatus status={s.status} />
+                  {request.status === "pending" && s.status === "pending" && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-8 cursor-pointer rounded-none border-border text-[0.64rem]"
+                      onClick={async () => {
+                        try { await resend({ signerId: s._id }); toast.success(`Reminder sent to ${s.email}.`); }
+                        catch (e) { toast.error(e instanceof Error ? e.message : "Could not send the reminder."); }
+                      }}
+                    >
+                      Send reminder
+                    </Button>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <p className="mt-8 eyebrow text-navy/60">{request.status === "completed" ? "Signed copy" : "Document as sent"}</p>
+      </div>
+
+      <div className="mt-3">
+        <SignedCopy request={request} signers={signers} />
+      </div>
+    </AppShell>
+  );
+}

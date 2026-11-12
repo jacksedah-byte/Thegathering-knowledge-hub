@@ -8,6 +8,7 @@ import { AppShell } from "@/components/app-shell";
 import { DocumentWatermark, FooterBand, LetterheadHeader } from "@/components/brand";
 import { DemoBadge, StatusBadge } from "@/components/institutional";
 import { DocMarkdown } from "@/lib/doc-markdown";
+import { DocumentSignatures, SendForSignatureDialog } from "@/components/signatures";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,10 +47,12 @@ import {
   Lock,
   MessageSquare,
   PencilLine,
+  PenLine,
   Printer,
   RotateCcw,
   Send,
   ShieldAlert,
+  Trash2,
   Upload,
   Users,
 } from "lucide-react";
@@ -573,6 +576,8 @@ export default function DocumentDetailPage() {
             </div>
           </section>
 
+          <DocumentSignatures documentId={documentId} />
+
           <section className="border border-border bg-card p-4">
             <div className="flex items-center gap-2">
               <Users className="size-3.5 text-navy/60" />
@@ -653,7 +658,11 @@ function ActionBar({
   const submit = useMutation(api.documents.submit);
   const publish = useMutation(api.documents.publish);
   const archive = useMutation(api.documents.archive);
+  const remove = useMutation(api.admin.deleteDocument);
+  const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
+  const [signing, setSigning] = useState(false);
+  const [deleteText, setDeleteText] = useState("");
   const doc = data.doc;
   const permissions = data.permissions;
 
@@ -749,6 +758,61 @@ function ActionBar({
                 onClick={() => void run(() => archive({ documentId }), "Record archived.")}
               >
                 Archive record
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
+
+      {permissions.canSendForSignature && doc.status !== "archived" && (
+        <Button
+          variant="outline"
+          className="rounded-none border-navy font-display text-[0.72rem] font-semibold text-navy hover:bg-navy hover:text-paper"
+          onClick={() => setSigning(true)}
+        >
+          <PenLine className="mr-2 size-3.5" /> Send for signature
+        </Button>
+      )}
+      {signing && (
+        <SendForSignatureDialog
+          documentId={documentId}
+          title={doc.title}
+          version={doc.version}
+          onClose={() => setSigning(false)}
+        />
+      )}
+
+      {permissions.canDelete && (
+        <AlertDialog onOpenChange={(open) => !open && setDeleteText("")}>
+          <AlertDialogTrigger asChild>
+            <Button variant="outline" className="rounded-none border-destructive/40 text-destructive hover:bg-destructive/5">
+              <Trash2 className="mr-2 size-3.5" /> Delete
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent className="border-border bg-card">
+            <AlertDialogHeader>
+              <AlertDialogTitle className="font-display text-deep-navy">
+                Delete this record permanently?
+              </AlertDialogTitle>
+              <AlertDialogDescription className="text-[0.8rem] leading-6 text-muted-foreground">
+                The record, all its versions, comments and attached file are removed and
+                can't be recovered. Archiving keeps it instead. Type DELETE to confirm.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <Input value={deleteText} onChange={(e) => setDeleteText(e.target.value)} placeholder="DELETE" className="rounded-none" />
+            <AlertDialogFooter>
+              <AlertDialogCancel className="rounded-none">Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                disabled={deleteText !== "DELETE"}
+                className="rounded-none bg-destructive text-white hover:bg-destructive/90"
+                onClick={() =>
+                  void run(async () => {
+                    await remove({ documentId, confirmation: deleteText });
+                    navigate("/documents");
+                  }, "Record deleted.")
+                }
+              >
+                Delete permanently
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

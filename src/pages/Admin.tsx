@@ -44,6 +44,7 @@ import {
 } from "@/lib/taxonomy";
 import type { MemberItem } from "@/lib/types";
 import { useAuth } from "@/hooks/use-auth";
+import { cn } from "@/lib/utils";
 
 type AssignableRole =
   | "admin"
@@ -181,6 +182,7 @@ export default function AdminPage() {
           {[
             ["overview", "Overview"],
             ["members", "Members & roles"],
+            ["access", "Access levels"],
             ["requests", `Access requests${requests?.filter((r) => r.status === "pending").length ? ` (${requests.filter((r) => r.status === "pending").length})` : ""}`],
             ["audit", "Audit trail"],
             ["content", "Structure & knowledge"],
@@ -271,7 +273,6 @@ export default function AdminPage() {
                     <ul className="mt-2 space-y-1.5 text-[0.66rem] leading-5 text-muted-foreground">
                       <li>Malware scanning of uploads</li>
                       <li>Automated OCR and text extraction from scans</li>
-                      <li>Third-party electronic signatures</li>
                       <li>Configured email delivery for notifications</li>
                     </ul>
                     <p className="mt-2 text-[0.62rem] leading-5 text-muted-foreground">
@@ -377,6 +378,10 @@ export default function AdminPage() {
           </div>
 
           <Invitations onInvite={() => setInviting(true)} />
+        </TabsContent>
+
+        <TabsContent value="access" className="mt-6">
+          <AccessLevels />
         </TabsContent>
 
         <TabsContent value="requests" className="mt-6">
@@ -1220,5 +1225,152 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+const LEVEL_INFO: Record<string, { label: string; note: string }> = {
+  internal: { label: "Internal", note: "Policies, templates, guidance" },
+  confidential: { label: "Confidential", note: "Budgets, proposals, contracts" },
+  restricted: { label: "Restricted", note: "Personal data, safeguarding, accounts" },
+};
+
+/** The access matrix: who may read, edit and delete documents at each level. */
+function AccessLevels() {
+  const data = useQuery(api.accessLevels.matrix);
+  const setCell = useMutation(api.accessLevels.setCell);
+  const reset = useMutation(api.accessLevels.resetDefaults);
+  const [saving, setSaving] = useState<string | null>(null);
+
+  if (data === undefined) return <p className="text-[0.72rem] text-muted-foreground">Loading…</p>;
+  if (data === null) return null;
+
+  async function toggle(role: string, level: string, action: "read" | "edit" | "delete") {
+    if (!data) return;
+    const cell = data.policy[role][level as "internal"];
+    const next = { ...cell, [action]: !cell[action] };
+    if (action === "read" && !next.read) { next.edit = false; next.delete = false; }
+    if ((action === "edit" || action === "delete") && next[action]) next.read = true;
+    const key = `${role}:${level}`;
+    setSaving(key);
+    try {
+      await setCell({ role, classification: level, ...next });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not save.");
+    } finally {
+      setSaving(null);
+    }
+  }
+
+  return (
+    <div>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 className="font-display text-sm font-semibold text-deep-navy">Access levels</h2>
+          <p className="mt-0.5 max-w-3xl text-[0.68rem] leading-5 text-muted-foreground">
+            Choose what each role can do with documents at each classification level. Changes apply
+            straight away, everywhere: the library, search, the assistant, downloads and signatures.
+            The Super Administrator always has full access. Editing or deleting needs read access, so
+            those boxes switch read on for you.
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          {data.lastChange && (
+            <span className="text-[0.62rem] text-muted-foreground">
+              Last changed by {data.lastChange.by}, {formatDateTime(data.lastChange.at)}
+            </span>
+          )}
+          <Button
+            variant="outline"
+            disabled={!data.customised}
+            className="h-8 cursor-pointer rounded-none border-border text-[0.64rem]"
+            onClick={async () => {
+              if (!window.confirm("Reset every role to the default access levels?")) return;
+              try { await reset({}); toast.success("Access levels reset to the defaults."); }
+              catch (e) { toast.error(e instanceof Error ? e.message : "Could not reset."); }
+            }}
+          >
+            Reset to defaults
+          </Button>
+        </div>
+      </div>
+
+      <div className="mt-4 overflow-x-auto border border-border bg-card">
+        <table className="w-full min-w-[860px] text-left">
+          <thead>
+            <tr className="bg-navy text-paper">
+              <th rowSpan={2} className="px-3 py-2 font-display text-[0.64rem] font-semibold">Role</th>
+              {data.levels.map((level) => (
+                <th key={level} colSpan={3} className="border-l border-paper/20 px-3 pt-2 text-center font-display text-[0.66rem] font-semibold">
+                  {LEVEL_INFO[level].label}
+                  <span className="block text-[0.56rem] font-normal text-paper/70">{LEVEL_INFO[level].note}</span>
+                </th>
+              ))}
+            </tr>
+            <tr className="bg-navy text-paper">
+              {data.levels.map((level) =>
+                (["read", "edit", "delete"] as const).map((action, i) => (
+                  <th key={`${level}-${action}`} className={cn("px-2 pb-2 pt-1 text-center text-[0.58rem] font-semibold uppercase tracking-[0.06em] text-paper/80", i === 0 && "border-l border-paper/20")}>
+                    {action === "read" ? "Read" : action === "edit" ? "Edit" : "Delete"}
+                  </th>
+                )),
+              )}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            <tr className="bg-paper/60">
+              <td className="px-3 py-2.5 font-display text-[0.7rem] font-semibold text-deep-navy">Super Administrator</td>
+              {data.levels.map((level) =>
+                (["read", "edit", "delete"] as const).map((action, i) => (
+                  <td key={`admin-${level}-${action}`} className={cn("px-2 py-2.5 text-center", i === 0 && "border-l border-border")}>
+                    <CheckCircle2 className="mx-auto size-4 text-[#1A8F52]" aria-label="Always" />
+                  </td>
+                )),
+              )}
+            </tr>
+            {data.roles.map((role) => (
+              <tr key={role}>
+                <td className="px-3 py-2.5">
+                  <p className="font-display text-[0.7rem] font-semibold text-deep-navy">{roleLabel(role)}</p>
+                </td>
+                {data.levels.map((level) =>
+                  (["read", "edit", "delete"] as const).map((action, i) => {
+                    const cell = data.policy[role][level];
+                    const on = cell[action];
+                    const isDefault = data.defaults[role][level][action] === on;
+                    return (
+                      <td key={`${role}-${level}-${action}`} className={cn("px-2 py-2 text-center", i === 0 && "border-l border-border")}>
+                        <input
+                          type="checkbox"
+                          checked={on}
+                          disabled={saving === `${role}:${level}`}
+                          onChange={() => void toggle(role, level, action)}
+                          aria-label={`${roleLabel(role)}: ${action} ${level} documents`}
+                          title={isDefault ? "Default" : "Changed from the default"}
+                          className={cn("size-4 cursor-pointer", action === "delete" ? "accent-[#B42318]" : "accent-[#1F3954]", !isDefault && "outline outline-2 outline-offset-2 outline-[#33CC7A]")}
+                        />
+                      </td>
+                    );
+                  }),
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="mt-4 grid gap-3 md:grid-cols-3">
+        {[
+          ["Per-document sharing", "On any document, an administrator can still share it with named roles only (Access panel on the document page). That overrides this table for that document."],
+          ["Functional areas", "Finance, Communications and Partnerships leads always read and edit their own area's records, including restricted ones."],
+          ["Volunteers", "Volunteers only ever see onboarding, policies, templates and the Knowledge Base, whatever the table says."],
+        ].map(([title, body]) => (
+          <div key={title} className="border border-border bg-card p-4">
+            <p className="font-display text-[0.7rem] font-semibold text-navy">{title}</p>
+            <p className="mt-1 text-[0.64rem] leading-5 text-muted-foreground">{body}</p>
+          </div>
+        ))}
+      </div>
+      <p className="mt-3 text-[0.62rem] text-muted-foreground">A green ring marks a box you've changed from the default. Records under legal hold can't be deleted by anyone.</p>
+    </div>
   );
 }
