@@ -11,7 +11,6 @@ import { LogoBadge, LogoHorizontal, LogoMark } from "@/components/brand";
 import {
   ArrowLeft,
   ArrowRight,
-  Fingerprint,
   Loader2,
   Lock,
   Mail,
@@ -85,19 +84,6 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
       setError("The verification code is incorrect. Please try again.");
       setIsLoading(false);
       setOtp("");
-    }
-  }
-
-  async function handleGuestLogin() {
-    setIsLoading(true);
-    setError(null);
-    try {
-      await signIn("anonymous");
-      navigate(redirect);
-    } catch (err) {
-      console.error("Guest login error:", err);
-      setError("Guest access could not be started. Please try again.");
-      setIsLoading(false);
     }
   }
 
@@ -225,28 +211,10 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                   )}
                 </form>
 
-                <div className="my-7 flex items-center gap-4">
-                  <span className="h-px flex-1 bg-border" />
-                  <span className="font-display text-[0.58rem] uppercase tracking-[0.16em] text-muted-foreground">
-                    or
-                  </span>
-                  <span className="h-px flex-1 bg-border" />
-                </div>
-
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="h-11 w-full rounded-none border-border font-display text-[0.72rem] font-medium text-navy hover:bg-muted"
-                  onClick={() => void handleGuestLogin()}
-                  disabled={isLoading}
-                >
-                  <Fingerprint className="mr-2 size-4" />
-                  Continue as guest
-                </Button>
-                <p className="mt-3 text-center text-[0.65rem] leading-5 text-muted-foreground">
-                  A demonstration account. The first account to enter the
-                  workspace becomes Super Administrator; later accounts receive
-                  least-privilege collaborator access.
+                <p className="mt-6 text-[0.66rem] leading-5 text-muted-foreground">
+                  We email you a six-digit code; no password is needed. New
+                  accounts start with collaborator access, and an administrator
+                  grants further access according to your role.
                 </p>
 
                 <div className="mt-8 border-t border-border pt-5 text-[0.66rem] leading-5 text-muted-foreground">
