@@ -100,7 +100,7 @@ export const bulkApprove = mutation({
       await ctx.db.patch(id, { status: "approved", approvedBy: viewer.name, approvedAt: now, lastModifiedAt: now, lastModifiedBy: viewer.name });
       await ctx.db.insert("approvals", { documentId: id, reviewer: viewer.name, reviewerId: viewer.userId, decision: "approved", comments: comments.trim(), version: doc.version, createdAt: now });
       await logAudit(ctx, { actor: viewer.name, actorId: viewer.userId, action: "approval.approved", targetType: "document", targetId: doc.ref, detail: `Bulk approval: ${comments.trim()}` });
-      await ctx.scheduler.runAfter(approved * 500, internal.docGen.regenerate, { documentId: id });
+      await ctx.scheduler.runAfter(approved * 500, internal.docGenNode.regenerate, { documentId: id });
       approved++;
     }
     if (approved) {
