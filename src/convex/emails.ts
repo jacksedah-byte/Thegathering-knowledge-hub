@@ -44,7 +44,7 @@ ${body}${button}${foot}
 }
 
 /** Returns null when sent, or a short error message. Never includes the key. */
-export async function sendEmail(msg: { to: string; subject: string; html: string; text: string }) {
+export async function sendEmail(msg: { to: string; subject: string; html: string; text: string; attachments?: { filename: string; path: string }[] }) {
   const key = process.env.RESEND_API_KEY;
   if (!key) return "Email is not set up (RESEND_API_KEY missing).";
   const from = process.env.AUTH_EMAIL_FROM || "The Gathering & Co. <noreply@thegatheringandco.online>";
@@ -52,7 +52,7 @@ export async function sendEmail(msg: { to: string; subject: string; html: string
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, to: [msg.to], subject: msg.subject, html: msg.html, text: msg.text }),
+      body: JSON.stringify({ from, to: [msg.to], subject: msg.subject, html: msg.html, text: msg.text, ...(msg.attachments?.length ? { attachments: msg.attachments } : {}) }),
     });
     if (res.ok) return null;
     let detail = `HTTP ${res.status}`;

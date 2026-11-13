@@ -9,6 +9,7 @@ import { DocumentWatermark, FooterBand, LetterheadHeader } from "@/components/br
 import { DemoBadge, StatusBadge } from "@/components/institutional";
 import { DocMarkdown } from "@/lib/doc-markdown";
 import { DocumentSignatures, SendForSignatureDialog } from "@/components/signatures";
+import { DownloadWordButton, EditorsPanel, ShareByEmailDialog } from "@/components/doc-tools";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,6 +47,7 @@ import {
   History,
   Lock,
   MessageSquare,
+  Mail,
   PencilLine,
   PenLine,
   Printer,
@@ -62,6 +64,8 @@ import {
   formatDate,
   formatDateTime,
   relativeTime,
+  folderLabel,
+  folderOf,
 } from "@/lib/taxonomy";
 import type { DocumentDetail } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -577,6 +581,7 @@ export default function DocumentDetailPage() {
           </section>
 
           <DocumentSignatures documentId={documentId} />
+          <EditorsPanel doc={data.doc} isAdmin={data.viewer.role === "admin"} />
 
           <section className="border border-border bg-card p-4">
             <div className="flex items-center gap-2">
@@ -662,6 +667,7 @@ function ActionBar({
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [signing, setSigning] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [deleteText, setDeleteText] = useState("");
   const doc = data.doc;
   const permissions = data.permissions;
@@ -764,6 +770,15 @@ function ActionBar({
         </AlertDialog>
       )}
 
+      <DownloadWordButton doc={doc} />
+      <Button
+        variant="outline"
+        className="rounded-none border-navy font-display text-[0.72rem] font-semibold text-navy hover:bg-navy hover:text-paper"
+        onClick={() => setSharing(true)}
+      >
+        <Mail className="mr-2 size-3.5" /> Share by email
+      </Button>
+      {sharing && <ShareByEmailDialog doc={doc} onClose={() => setSharing(false)} />}
       {permissions.canSendForSignature && doc.status !== "archived" && (
         <Button
           variant="outline"
@@ -1206,6 +1221,9 @@ function RecordDetails({
     ["Classification", doc.classification],
     ["Retention category", doc.retentionCategory],
     ["Retention period", `${doc.retentionYears} years (minimum)`],
+    ["Folder", folderLabel(folderOf(doc))],
+    ["Approval authority", doc.approvalAuthority ?? "—"],
+    ["Effective date", formatDate(doc.effectiveDate)],
     ["Scheduled review", formatDate(doc.reviewDate)],
     ["Approved by", data.approval?.reviewer ?? "No decision recorded"],
     [

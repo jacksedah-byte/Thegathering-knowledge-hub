@@ -24,6 +24,8 @@ import {
 } from "lucide-react";
 import {
   CATEGORIES,
+  FOLDERS,
+  folderOf,
   STATUSES,
   categoryLabel,
   formatDate,
@@ -40,6 +42,7 @@ export default function DocumentsPage() {
   const [term, setTerm] = useState("");
   const [debounced, setDebounced] = useState("");
   const [category, setCategory] = useState(params.get("category") ?? "");
+  const [folder, setFolder] = useState(params.get("folder") ?? "");
   const [status, setStatus] = useState("");
   const [classification, setClassification] = useState("");
   const [owner, setOwner] = useState("");
@@ -65,13 +68,13 @@ export default function DocumentsPage() {
     classification: classification || undefined,
     owner: owner || undefined,
     projectId: projectId ? (projectId as never) : undefined,
-    view: view || undefined,
-    limit: 200,
+    view: folder === "15" ? "archived" : view || undefined,
+    limit: 300,
   });
 
   const sorted = useMemo(() => {
     if (!documents) return [];
-    const copy = [...documents];
+    const copy = folder ? documents.filter((d) => folderOf(d) === folder) : [...documents];
     switch (sort) {
       case "title":
         return copy.sort((a, b) => a.title.localeCompare(b.title));
@@ -84,9 +87,10 @@ export default function DocumentsPage() {
       default:
         return copy.sort((a, b) => b.lastModifiedAt - a.lastModifiedAt);
     }
-  }, [documents, sort]);
+  }, [documents, sort, folder]);
 
   const activeFilters = [
+    folder,
     category,
     status,
     classification,
@@ -97,6 +101,7 @@ export default function DocumentsPage() {
 
   function clearAll() {
     setTerm("");
+    setFolder("");
     setCategory("");
     setStatus("");
     setClassification("");
@@ -145,6 +150,19 @@ export default function DocumentsPage() {
             )}
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={folder}
+              onChange={(e) => setFolder(e.target.value)}
+              aria-label="Filter by folder"
+              className="h-9 max-w-[16rem] rounded-none border border-border bg-card px-2 font-sans text-xs"
+            >
+              <option value="">All folders</option>
+              {FOLDERS.map((f) => (
+                <option key={f.key} value={f.key}>
+                  {f.key} · {f.label}
+                </option>
+              ))}
+            </select>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
