@@ -962,7 +962,7 @@ export const decide = mutation({
         lastModifiedBy: viewer.name,
       }),
     );
-    if (args.decision === "approved") await ctx.scheduler.runAfter(0, internal.docGen.regenerate, { documentId: args.documentId });
+    if (args.decision === "approved") await ctx.scheduler.runAfter(0, internal.docGenNode.regenerate, { documentId: args.documentId });
     await ctx.db.insert("approvals", {
       documentId: args.documentId,
       reviewer: viewer.name,
@@ -1011,7 +1011,7 @@ export const publish = mutation({
       );
     }
     const now = Date.now();
-    await ctx.scheduler.runAfter(0, internal.docGen.regenerate, { documentId: args.documentId });
+    await ctx.scheduler.runAfter(0, internal.docGenNode.regenerate, { documentId: args.documentId });
     await ctx.db.patch(args.documentId, {
       status: "published",
       publishedAt: now,
