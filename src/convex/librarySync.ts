@@ -11,6 +11,8 @@ import {
   PREVIOUS_KNOWLEDGE,
   LIBRARY_EDITION,
   PACK_DOCUMENTS,
+  ADDITIONS,
+  additionRecord,
   SYSTEMS_REGISTER,
   fnv,
   packRecord,
@@ -68,6 +70,11 @@ async function plan(ctx: QueryCtx | MutationCtx) {
   }
 
   const missingPack = PACK_DOCUMENTS.filter((p) => !byRef.has(packRecord(p).ref));
+  const missingAdditions = ADDITIONS.filter((a) => !byRef.has(a.ref));
+  const additionFiles = ADDITIONS.filter((a) => {
+    const doc = byRef.get(a.ref);
+    return doc && stable(doc.files ?? []) !== stable(a.files);
+  });
   const packFiles = PACK_DOCUMENTS.filter((p) => {
     const doc = byRef.get(packRecord(p).ref);
     return doc && stable(doc.files ?? []) !== stable(p.files);
@@ -92,7 +99,7 @@ async function plan(ctx: QueryCtx | MutationCtx) {
     (s) => ["Campaign and Event Management Systems", "The Gathering & Co. Website", "Document Management & Knowledge Hub"].includes(s.name),
   );
 
-  return { upgrades, missingPack, packFiles, templates, articles, systemChanges, retiredSystems, byRef };
+  return { upgrades, missingPack, packFiles, missingAdditions, additionFiles, templates, articles, systemChanges, retiredSystems, byRef };
 }
 
 /** What the library update would change. Administrators only. */
@@ -107,11 +114,13 @@ export const status = query({
       documents: p.upgrades.map((d) => ({ ref: d.ref, title: d.title })),
       pack: p.missingPack.map((d) => packRecord(d).ref),
       packFiles: p.packFiles.length,
+      additions: p.missingAdditions.map((a) => a.ref),
+      additionFiles: p.additionFiles.length,
       templates: p.templates.length,
       articles: p.articles.length,
       systems: p.systemChanges.length + p.retiredSystems.length,
       total:
-        p.upgrades.length + p.missingPack.length + p.packFiles.length + p.templates.length +
+        p.upgrades.length + p.missingPack.length + p.packFiles.length + p.missingAdditions.length + p.additionFiles.length + p.templates.length +
         p.articles.length + p.systemChanges.length + p.retiredSystems.length,
     };
   },
@@ -163,6 +172,28 @@ export const apply = mutation({
       if (doc) await ctx.db.patch(doc._id, { files: pack.files, fileFormat: pack.fileFormat });
     }
 
+    for (const [i, a] of p.missingAdditions.entries()) {
+      const record = additionRecord(a);
+      const id = await ctx.db.insert(
+        "documents",
+        defined({ ...record, lastModifiedBy: "Knowledge Hub Administration", lastModifiedAt: now - i * 1000, demo: false }),
+      );
+      await ctx.db.insert("documentVersions", {
+        documentId: id,
+        version: record.version,
+        notes: `Added from the Knowledge Hub library (${LIBRARY_EDITION}) with its branded files. Waiting for approval; only administrators can edit until editors are assigned.`,
+        content: record.content,
+        changedBy: "Knowledge Hub Administration",
+        createdAt: now - i * 1000,
+        status: record.status,
+      });
+    }
+
+    for (const a of p.additionFiles) {
+      const doc = p.byRef.get(a.ref);
+      if (doc) await ctx.db.patch(doc._id, { files: a.files, fileFormat: a.fileFormat });
+    }
+
     for (const t of p.templates) {
       const body = templateBody(t.title, t.description, t.requiresReview);
       if (body) await ctx.db.patch(t._id, { body, updatedAt: now });
@@ -181,7 +212,7 @@ export const apply = mutation({
       else await ctx.db.insert("systems", s);
     }
 
-    const summary = `${p.upgrades.length} documents expanded, ${p.missingPack.length} pack documents added, ${p.templates.length} templates structured, ${p.articles.length} articles updated, ${p.systemChanges.length + p.retiredSystems.length} systems updated.`;
+    const summary = `${p.upgrades.length} documents expanded, ${p.missingPack.length} pack documents added, ${p.missingAdditions.length} library documents added, ${p.templates.length} templates structured, ${p.articles.length} articles updated, ${p.systemChanges.length + p.retiredSystems.length} systems updated.`;
     await logAudit(ctx, {
       actor: viewer.name,
       actorId: viewer.userId,
@@ -189,6 +220,16 @@ export const apply = mutation({
       targetType: "system",
       detail: `Library edition ${LIBRARY_EDITION}: ${summary}`,
     });
+    if (p.missingAdditions.length) {
+      await ctx.db.insert("notifications", {
+        title: `${p.missingAdditions.length} new documents are in the Knowledge Hub`,
+        body: "Operating model, delegation of authority, new policies, agreements, forms, pitch decks, the finance workbook and the social media template kit. They are waiting for approval.",
+        kind: "announcement",
+        link: "/documents",
+        readBy: [],
+        createdAt: now,
+      });
+    }
     if (p.missingPack.length) {
       await ctx.db.insert("notifications", {
         title: "The information pack is in the Knowledge Hub",

@@ -967,6 +967,8 @@ function LibraryUpdate() {
     ["Documents to expand", status.documents.length],
     ["Information pack documents to add", status.pack.length],
     ["Pack files to refresh", status.packFiles],
+    ["New library documents to add", status.additions.length],
+    ["Library files to refresh", status.additionFiles],
     ["Templates to structure", status.templates],
     ["Knowledge articles to update", status.articles],
     ["Systems register changes", status.systems],

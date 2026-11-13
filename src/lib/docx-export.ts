@@ -83,11 +83,25 @@ function cell(text: string, width: number, opts: { head?: boolean; label?: boole
 
 function table(rows: string[][]) {
   const cols = Math.max(...rows.map((r) => r.length));
-  const width = Math.floor(CONTENT_W / cols);
+  // Columns sized to their content: each column is at least as wide as its longest word,
+  // and the remaining width is shared by typical text length.
+  const plain = (t: string) => t.replace(/\*\*/g, "");
+  const floor = Array.from({ length: cols }, (_, c) =>
+    Math.max(600, ...rows.map((r) => plain(r[c] ?? "")).flatMap((t) => t.split(/\s+/)).map((w) => w.length * 108 + 260)),
+  );
+  const avg = Array.from({ length: cols }, (_, c) => Math.max(3, Math.min(70, rows.reduce((n, r) => n + plain(r[c] ?? "").length, 0) / rows.length)));
+  const floorSum = floor.reduce((x, y) => x + y, 0);
+  let widths: number[];
+  if (floorSum >= CONTENT_W) widths = floor.map((f) => Math.floor((f / floorSum) * CONTENT_W));
+  else {
+    const spare = CONTENT_W - floorSum;
+    const avgSum = avg.reduce((x, y) => x + y, 0);
+    widths = floor.map((f, c) => Math.floor(f + (avg[c] / avgSum) * spare));
+  }
   return new Table({
-    width: { size: width * cols, type: WidthType.DXA },
-    columnWidths: Array(cols).fill(width),
-    rows: rows.map((r, i) => new TableRow({ tableHeader: i === 0, children: Array.from({ length: cols }, (_, c) => cell(r[c] ?? "", width, { head: i === 0 })) })),
+    width: { size: widths.reduce((a, b) => a + b, 0), type: WidthType.DXA },
+    columnWidths: widths,
+    rows: rows.map((r, i) => new TableRow({ tableHeader: i === 0, cantSplit: true, children: Array.from({ length: cols }, (_, c) => cell(r[c] ?? "", widths[c], { head: i === 0 })) })),
   });
 }
 
@@ -97,7 +111,8 @@ function controlTable(meta: ExportMeta) {
     ["Version", meta.version],
     ["Status", meta.status.replace(/_/g, " ")],
     ["Classification", meta.classification],
-    ["Folder / collection", meta.folder ? `${meta.folder} · ${meta.category}` : meta.category],
+    ["Folder", meta.folder || "—"],
+    ["Collection", meta.category],
     ["Owner", `${meta.owner} · ${meta.department}`],
     ["Approval authority", meta.approvalAuthority || "[Approval authority]"],
     ["Effective date", meta.effectiveDate || "[Effective date]"],
@@ -251,7 +266,7 @@ export async function buildBrandedDocx(meta: ExportMeta, markdown: string): Prom
         children: [
           run(" Good things happen when ", { size: 15, color: "FFFFFF" }),
           run("people come together.", { size: 15, color: GREEN }),
-          run(`   ${meta.ref} · ${meta.title}`, { size: 14, color: "C9D3DD" }),
+          run(`   ${meta.ref}${meta.title.length > 42 ? "" : ` · ${meta.title}`}`, { size: 14, color: "C9D3DD" }),
           run("\tPage ", { size: 15, color: "FFFFFF" }),
           new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: 15, color: "FFFFFF" }),
           run(" of ", { size: 15, color: "FFFFFF" }),
