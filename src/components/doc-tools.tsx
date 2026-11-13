@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { downloadBrandedDocx, type ExportMeta } from "@/lib/docx-export";
-import { FOLDERS, categoryLabel, folderOf } from "@/lib/taxonomy";
+import { FOLDERS, categoryLabel, folderLabel, folderOf } from "@/lib/taxonomy";
 import { FileDown, Loader2, Mail, UserCog } from "lucide-react";
 
 type Doc = {
@@ -43,7 +43,7 @@ function metaOf(doc: Doc): ExportMeta {
     owner: doc.owner,
     department: doc.department,
     category: categoryLabel(doc.category, true),
-    folder: folderOf(doc),
+    folder: folderLabel(folderOf(doc)),
     approvalAuthority: doc.approvalAuthority,
     effectiveDate: doc.effectiveDate,
     reviewDate: doc.reviewDate,
