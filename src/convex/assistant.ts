@@ -95,7 +95,7 @@ export const ask = query({
       const title = doc.title.toLowerCase();
       const description = doc.description.toLowerCase();
       const tags = doc.tags.join(" ").toLowerCase();
-      const body = (doc.content ?? "").toLowerCase();
+      const body = `${doc.content ?? ""} ${doc.fileText ?? ""}`.toLowerCase();
       let score = 0;
       for (const term of terms) {
         if (title.includes(term)) score += 8;
@@ -116,7 +116,7 @@ export const ask = query({
         classification: doc.classification,
         link: `/documents/${doc._id}`,
         score,
-        snippet: snippet(doc.content ?? doc.description, terms),
+        snippet: snippet(`${doc.content ?? ""} ${doc.fileText ?? ""}`.trim() || doc.description, terms),
         draft: doc.status !== "published",
       });
     }

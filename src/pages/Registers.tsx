@@ -1,5 +1,7 @@
+import { LiveRegister } from "@/components/live-register";
+import { REGISTERS, registerDef } from "@/lib/registers";
 import { useEffect, useState } from "react";
-import { Link } from "react-router";
+import { Link , useSearchParams } from "react-router";
 import { useMutation, useQuery } from "convex/react";
 import { toast } from "sonner";
 import { api } from "@/convex/_generated/api";
@@ -90,16 +92,21 @@ export default function RegistersPage() {
   const canSeeIp = IP_ROLES.includes(role);
   const canSeeFinance = FINANCE_ROLES.includes(role);
   const canSeeCompliance = ["admin", "ceo"].includes(role);
-  const [tab, setTab] = useState("funding");
+  const live = useQuery(api.liveRegisters.available);
+  const [params, setParams] = useSearchParams();
+  const [tab, setTabState] = useState(params.get("tab") ?? "funding");
+  const setTab = (t: string) => { setTabState(t); setParams((p) => { p.set("tab", t); return p; }, { replace: true }); };
+  const isLive = Boolean(live?.some((r) => r.key === tab));
 
   useEffect(() => {
+    if (isLive || REGISTERS.some((r) => r.key === tab)) return;
     if (tab === "funding" && !canSeeFunding) {
       setTab(canSeeIp ? "ip" : "brand");
     }
     if (tab === "ip" && !canSeeIp) {
       setTab(canSeeFunding ? "funding" : "brand");
     }
-  }, [tab, canSeeFunding, canSeeIp]);
+  }, [tab, canSeeFunding, canSeeIp, isLive]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <AppShell>
@@ -128,6 +135,24 @@ export default function RegistersPage() {
         onValueChange={setTab}
         className="mt-8"
       >
+        {live && live.length > 0 && (
+          <div className="mb-3">
+            <p className="eyebrow mb-2 text-green-dark">Live registers</p>
+            <TabsList className="h-auto flex-wrap justify-start gap-1 border-b border-border bg-transparent p-0">
+              {live.map((r) => (
+                <TabsTrigger key={r.key} value={r.key} className="rounded-none px-3 py-2 font-display text-[0.7rem]">
+                  {registerDef(r.key)?.short} <span className="ml-1.5 bg-sand px-1.5 text-[0.58rem] text-navy">{r.count}</span>
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </div>
+        )}
+        {live?.map((r) => (
+          <TabsContent key={r.key} value={r.key} className="mt-4">
+            <LiveRegister registerKey={r.key} />
+          </TabsContent>
+        ))}
+        <p className="eyebrow mb-2 mt-6 text-green-dark">Institutional registers</p>
         <TabsList className="h-auto flex-wrap justify-start gap-1 border-b border-border bg-transparent p-0">
           {canSeeFunding && (
             <TabsTrigger value="funding" className="rounded-none px-3 py-2 font-display text-[0.7rem]">

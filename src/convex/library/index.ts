@@ -22,7 +22,7 @@ export { PACK_DOCUMENTS, ADDITIONS };
 export type { PackDocument, PackFile, AdditionDocument };
 
 /** Bump when the library content changes, so Administration can offer the update. */
-export const LIBRARY_EDITION = "2026.11.3";
+export const LIBRARY_EDITION = "2026.11.4";
 
 export const EXPANDED_CONTENT: Record<string, string> = {
   ...GOVERNANCE_CONTENT,
@@ -77,7 +77,7 @@ export function additionRecord(a: AdditionDocument) {
     version: "1.0",
     fileFormat: a.fileFormat,
     files: a.files,
-    tags: ["library 2026.11", a.category, `folder ${a.folder}`],
+    tags: [`library ${a.edition}`, a.category, `folder ${a.folder}`],
     requiresAck: a.requiresAck,
     folder: a.folder,
     approvalAuthority: a.approvalAuthority,

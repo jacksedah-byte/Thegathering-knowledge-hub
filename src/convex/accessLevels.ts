@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { getViewer, logAudit } from "./access";
+import { assertTwoStep } from "./mfa";
 import { LEVELS, POLICY_ROLES, defaultPolicy, loadPolicy, type Level } from "./policy";
 
 /** The access matrix for Administration > Access levels. */
@@ -51,6 +52,7 @@ export const setCell = mutation({
     if (!viewer || viewer.role !== "admin") {
       throw new Error("Only a Super Administrator can change access levels.");
     }
+    await assertTwoStep(ctx, viewer.userId);
     if (!(POLICY_ROLES as readonly string[]).includes(args.role)) throw new Error("Unknown role.");
     if (!LEVELS.includes(args.classification as Level)) throw new Error("Unknown access level.");
     // Editing or deleting a document always needs read access to it.
@@ -87,6 +89,7 @@ export const resetDefaults = mutation({
     if (!viewer || viewer.role !== "admin") {
       throw new Error("Only a Super Administrator can change access levels.");
     }
+    await assertTwoStep(ctx, viewer.userId);
     const rows = await ctx.db.query("accessPolicy").take(200);
     for (const row of rows) await ctx.db.delete(row._id);
     await logAudit(ctx, {

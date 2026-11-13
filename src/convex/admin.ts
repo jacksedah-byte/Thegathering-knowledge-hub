@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { canDeleteDocument, getViewer, isPrivileged, logAudit } from "./access";
+import { assertTwoStep } from "./mfa";
 
 async function requireAdmin(ctx: Parameters<typeof getViewer>[0]) {
   const viewer = await getViewer(ctx);
@@ -161,6 +162,7 @@ export const deleteDocument = mutation({
   handler: async (ctx, args) => {
     const admin = await getViewer(ctx);
     if (!admin) throw new Error("Not signed in.");
+    await assertTwoStep(ctx, admin.userId);
     if (args.confirmation !== "DELETE") {
       throw new Error("Type DELETE to confirm.");
     }

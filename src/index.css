@@ -268,3 +268,13 @@
     line-height: 1.6;
   }
 }
+
+/* Visual editor */
+.rich-editor-area table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.8rem; }
+.rich-editor-area th, .rich-editor-area td { border: 1px solid var(--color-border, #d9d2c8); padding: 6px 8px; vertical-align: top; }
+.rich-editor-area th { background: #1f3954; color: #fff; font-weight: 600; text-align: left; }
+.rich-editor-area .selectedCell { background: rgba(51, 204, 122, 0.15); }
+.rich-editor-area p.is-editor-empty:first-child::before { content: "Start writing…"; color: #9a928a; float: left; height: 0; pointer-events: none; }
+.sheet-preview table { border-collapse: collapse; font-size: 0.72rem; font-family: Montserrat, sans-serif; }
+.sheet-preview td { border: 1px solid #e5ded3; padding: 3px 6px; white-space: nowrap; }
+.sheet-preview tr:first-child td { background: #faf6f0; }

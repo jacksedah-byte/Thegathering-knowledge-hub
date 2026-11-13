@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, lazy, Suspense } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import type { Id } from "@/convex/_generated/dataModel";
 import { useMutation, useQuery } from "convex/react";
@@ -10,6 +10,10 @@ import { DemoBadge, StatusBadge } from "@/components/institutional";
 import { DocMarkdown } from "@/lib/doc-markdown";
 import { DocumentSignatures, SendForSignatureDialog } from "@/components/signatures";
 import { DownloadWordButton, EditorsPanel, ShareByEmailDialog } from "@/components/doc-tools";
+const RichEditor = lazy(() => import("@/components/rich-editor").then((m) => ({ default: m.RichEditor })));
+const docxToMarkdown = (f: File) => import("@/components/rich-editor").then((m) => m.docxToMarkdown(f));
+import { FilePreviewDialog, extractFileText, type PreviewFile } from "@/components/file-preview";
+import { ContentsPanel, FavouriteButton, FillTemplateButton, SharingPanel } from "@/components/doc-extras";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -87,18 +91,21 @@ export default function DocumentDetailPage() {
   const fileUrl = useQuery(api.documents.fileUrl, { documentId });
   const recordAccess = useMutation(api.documents.recordAccessAttempt);
   const recordDownload = useMutation(api.documents.recordDownload);
+  const recordView = useMutation(api.personal.recordView);
 
   const [tab, setTab] = useState("document");
   const [revisionOpen, setRevisionOpen] = useState(false);
   const [decisionOpen, setDecisionOpen] = useState(false);
   const [accessOpen, setAccessOpen] = useState(false);
+  const [preview, setPreview] = useState<PreviewFile | null>(null);
   const accessLogged = useRef(false);
 
   useEffect(() => {
     if (accessLogged.current) return;
     accessLogged.current = true;
     void recordAccess({ documentId }).catch(() => undefined);
-  }, [documentId, recordAccess]);
+    void recordView({ documentId }).catch(() => undefined);
+  }, [documentId, recordAccess, recordView]);
 
   if (data === undefined) {
     return (
@@ -240,9 +247,15 @@ export default function DocumentDetailPage() {
         </div>
 
         <header className="mt-6 border-b border-border pb-7">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-[0.68rem] text-muted-foreground">{doc.ref}</span>
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2">
+            <Link to="/documents" className="font-display text-[0.62rem] uppercase tracking-[0.12em] text-navy/60 hover:text-navy hover:underline">Documents</Link>
             <span className="text-border">/</span>
+            <Link to={`/documents?folder=${folderOf(doc)}`} className="font-display text-[0.62rem] uppercase tracking-[0.12em] text-navy/60 hover:text-navy hover:underline">
+              {folderLabel(folderOf(doc))}
+            </Link>
+            <span className="text-border">/</span>
+            <span className="font-mono text-[0.68rem] text-muted-foreground" aria-current="page">{doc.ref}</span>
+            <span className="text-border">·</span>
             <span className="font-display text-[0.62rem] uppercase tracking-[0.12em] text-navy/60">
               {categoryLabel(doc.category)}
             </span>
@@ -254,7 +267,7 @@ export default function DocumentDetailPage() {
                 </span>
               </>
             )}
-          </div>
+          </nav>
           <div className="mt-3 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl">
               <div className="flex flex-wrap items-center gap-2">
@@ -262,6 +275,7 @@ export default function DocumentDetailPage() {
                   {doc.title}
                 </h1>
                 {doc.demo && <DemoBadge />}
+                <FavouriteButton documentId={documentId} />
               </div>
               <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">
                 {doc.description}
@@ -274,7 +288,7 @@ export default function DocumentDetailPage() {
                 </span>
                 <span className="text-border">·</span>
                 <span className="text-[0.66rem] text-muted-foreground">
-                  Updated {relativeTime(doc.lastModifiedAt)}
+                  Updated {relativeTime(doc.lastModifiedAt)} by {doc.lastModifiedBy}
                 </span>
               </div>
             </div>
@@ -323,26 +337,55 @@ export default function DocumentDetailPage() {
             </TabsList>
 
             <TabsContent value="document" className="mt-6">
+              {doc.currentFile?.url && (
+                <div className="no-print mb-3 flex flex-wrap items-center justify-between gap-3 border-l-[3px] border-green bg-deep-navy px-4 py-3 text-paper">
+                  <span className="inline-flex items-center gap-2 text-[0.72rem]">
+                    <FileText className="size-4 text-green" />
+                    <span>
+                      <b className="font-display">Current version · v{doc.currentFile.version}</b>
+                      <span className="text-paper/70"> · branded Word file, refreshed automatically on approval</span>
+                    </span>
+                  </span>
+                  <span className="flex flex-wrap gap-2">
+                    <Button size="sm" variant="outline" className="rounded-none border-paper/30 bg-transparent text-paper hover:bg-paper/10 hover:text-paper" onClick={() => setPreview({ url: doc.currentFile!.url!, format: "DOCX", label: `${doc.title} v${doc.currentFile!.version}` })}>
+                      <Eye className="mr-1.5 size-3.5" /> Preview
+                    </Button>
+                    <Button asChild size="sm" variant="outline" className="rounded-none border-paper/30 bg-transparent text-paper hover:bg-paper/10 hover:text-paper">
+                      <a href={doc.currentFile.url} download={`${doc.ref} ${doc.title} v${doc.currentFile.version}.docx`}>
+                        <Download className="mr-1.5 size-3.5" /> DOCX
+                      </a>
+                    </Button>
+                  </span>
+                </div>
+              )}
               {doc.files.length > 0 && (
                 <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-3 border-l-[3px] border-green bg-navy px-4 py-3 text-paper">
                   <span className="inline-flex items-center gap-2 text-[0.72rem]">
                     <FileText className="size-4 text-green" />
                     <span>
-                      <b className="font-display">Original files</b>
-                      <span className="text-paper/70"> · the issued, branded version of this record</span>
+                      <b className="font-display">{doc.currentFile ? "Files as first issued" : "Original files"}</b>
+                      <span className="text-paper/70"> · {doc.currentFile ? "the branded files from the first approved version" : "the issued, branded version of this record"}</span>
                     </span>
                   </span>
                   <span className="flex flex-wrap gap-2">
                     {doc.files.map((f) => (
-                      <Button key={f.url} asChild size="sm" variant="outline" className="rounded-none border-paper/30 bg-transparent text-paper hover:bg-paper/10 hover:text-paper">
-                        <a href={f.url} download>
-                          <Download className="mr-1.5 size-3.5" /> {f.format}
-                        </a>
-                      </Button>
+                      <span key={f.url} className="inline-flex">
+                        {["PDF", "DOCX", "XLSX", "PPTX"].includes(f.format) && (
+                          <Button size="sm" variant="outline" aria-label={`Preview ${f.format}`} className="rounded-none border-r-0 border-paper/30 bg-transparent px-2 text-paper hover:bg-paper/10 hover:text-paper" onClick={() => setPreview({ url: f.url, format: f.format, label: f.label, siblings: doc.files })}>
+                            <Eye className="size-3.5" />
+                          </Button>
+                        )}
+                        <Button asChild size="sm" variant="outline" className="rounded-none border-paper/30 bg-transparent text-paper hover:bg-paper/10 hover:text-paper">
+                          <a href={f.url} download>
+                            <Download className="mr-1.5 size-3.5" /> {f.format}
+                          </a>
+                        </Button>
+                      </span>
                     ))}
                   </span>
                 </div>
               )}
+              {preview && <FilePreviewDialog file={preview} onClose={() => setPreview(null)} />}
 
               {doc.hasFile && fileUrl && (
                 <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-3 border border-border bg-card px-4 py-3">
@@ -507,6 +550,7 @@ export default function DocumentDetailPage() {
         </div>
 
         <aside className="no-print space-y-8">
+          <ContentsPanel content={doc.content} />
           <AckPanel data={data} documentId={documentId} />
 
           <section>
@@ -581,6 +625,7 @@ export default function DocumentDetailPage() {
           </section>
 
           <DocumentSignatures documentId={documentId} />
+          <SharingPanel doc={doc} />
           <EditorsPanel doc={data.doc} isAdmin={data.viewer.role === "admin"} />
 
           <section className="border border-border bg-card p-4">
@@ -666,7 +711,7 @@ function ActionBar({
   const remove = useMutation(api.admin.deleteDocument);
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
-  const [signing, setSigning] = useState(false);
+  const [signing, setSigning] = useState(() => new URLSearchParams(window.location.search).get("sign") === "1");
   const [sharing, setSharing] = useState(false);
   const [deleteText, setDeleteText] = useState("");
   const doc = data.doc;
@@ -771,6 +816,7 @@ function ActionBar({
       )}
 
       <DownloadWordButton doc={doc} />
+      <FillTemplateButton doc={doc} />
       <Button
         variant="outline"
         className="rounded-none border-navy font-display text-[0.72rem] font-semibold text-navy hover:bg-navy hover:text-paper"
@@ -1366,6 +1412,7 @@ function RevisionDialog({
   const [notes, setNotes] = useState("");
   const [bump, setBump] = useState<"minor" | "major">("minor");
   const [busy, setBusy] = useState(false);
+  const [mode, setMode] = useState<"visual" | "markdown">("visual");
 
   useEffect(() => {
     if (open) {
@@ -1376,7 +1423,7 @@ function RevisionDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[88vh] max-w-3xl gap-0 overflow-y-auto border-border bg-card p-0">
+      <DialogContent className="max-h-[94vh] max-w-5xl gap-0 overflow-y-auto border-border bg-card p-0">
         <div className="border-b border-border px-6 py-5">
           <p className="eyebrow text-navy/55">{documentRef} · New version</p>
           <DialogTitle className="mt-1 text-lg font-semibold text-deep-navy">
@@ -1390,16 +1437,52 @@ function RevisionDialog({
         </div>
         <div className="space-y-4 px-6 py-5">
           <div className="space-y-2">
-            <Label htmlFor="revision-content" className="eyebrow text-navy/60">
-              Content
-            </Label>
-            <Textarea
-              id="revision-content"
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              rows={14}
-              className="rounded-none font-sans text-sm"
-            />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Label htmlFor="revision-content" className="eyebrow text-navy/60">
+                Content
+              </Label>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="inline-flex border border-border" role="group" aria-label="Editor mode">
+                  {(["visual", "markdown"] as const).map((m) => (
+                    <button key={m} type="button" onClick={() => setMode(m)} className={`cursor-pointer px-3 py-1.5 font-display text-[0.64rem] font-semibold ${mode === m ? "bg-navy text-paper" : "text-navy hover:bg-sand"}`}>
+                      {m === "visual" ? "Visual" : "Markdown"}
+                    </button>
+                  ))}
+                </div>
+                <label className="inline-flex cursor-pointer items-center gap-1.5 border border-navy px-3 py-1.5 font-display text-[0.64rem] font-semibold text-navy hover:bg-navy hover:text-paper">
+                  <Upload className="size-3" /> Upload edited Word file
+                  <input
+                    type="file"
+                    accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                    className="sr-only"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = "";
+                      if (!file) return;
+                      try {
+                        const md = await docxToMarkdown(file);
+                        setContent(md);
+                        if (!notes.trim()) setNotes(`Updated from Word file ${file.name}`);
+                        toast.success("Word file loaded. Check it, then create the new version.");
+                      } catch {
+                        toast.error("Could not read that Word file.");
+                      }
+                    }}
+                  />
+                </label>
+              </div>
+            </div>
+            {mode === "visual" ? (
+              <Suspense fallback={<div className="h-80 animate-pulse bg-muted/40" />}><RichEditor value={content} onChange={setContent} /></Suspense>
+            ) : (
+              <Textarea
+                id="revision-content"
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+                rows={18}
+                className="rounded-none font-mono text-xs"
+              />
+            )}
           </div>
           <div className="grid gap-4 sm:grid-cols-[1fr_180px]">
             <div className="space-y-2">
@@ -1766,6 +1849,7 @@ function LegalHoldToggle({
 
 function UploadAttachment({ documentId }: { documentId: Id<"documents"> }) {
   const createUploadUrl = useMutation(api.documents.generateUploadUrl);
+  const setFileText = useMutation(api.personal.setFileText);
   const attach = useMutation(api.documents.attachFile);
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -1787,6 +1871,7 @@ function UploadAttachment({ documentId }: { documentId: Id<"documents"> }) {
         fileName: file.name,
         fileSize: file.size,
       });
+      void extractFileText(file).then((text) => (text ? setFileText({ documentId, text }) : undefined)).catch(() => undefined);
       toast.success("Supporting file attached to the record.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Upload failed.");

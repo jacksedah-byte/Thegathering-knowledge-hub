@@ -1,3 +1,5 @@
+import { TwoStepSettings } from "@/components/security";
+import { LibraryExport } from "@/components/library-export";
 import { useState } from "react";
 import { Link } from "react-router";
 import { useMutation, useQuery } from "convex/react";
@@ -250,6 +252,8 @@ export default function AdminPage() {
 
             <aside className="space-y-6">
               <LibraryUpdate />
+              <TwoStepSettings />
+              <LibraryExport />
               <section className="border border-border bg-card p-5">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="size-4 text-navy/60" />
@@ -969,6 +973,7 @@ function LibraryUpdate() {
     ["Pack files to refresh", status.packFiles],
     ["New library documents to add", status.additions.length],
     ["Library files to refresh", status.additionFiles],
+    ["Live registers to start", status.registers],
     ["Templates to structure", status.templates],
     ["Knowledge articles to update", status.articles],
     ["Systems register changes", status.systems],
