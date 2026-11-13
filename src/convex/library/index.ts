@@ -11,17 +11,18 @@ import { OPERATIONS_CONTENT } from "./operations";
 import { RECORDS_CONTENT } from "./records";
 import { RULES_OF_ENGAGEMENT } from "./rules";
 import { PACK_DOCUMENTS, type PackDocument, type PackFile } from "./pack";
+import { ADDITIONS, type AdditionDocument } from "./additions";
 
 export { templateBody } from "./templates";
 export { KNOWLEDGE_CONTENT } from "./knowledge";
 export { SYSTEMS_REGISTER } from "./systems";
 export { LEGACY_DOCUMENTS, LEGACY_KNOWLEDGE, PREVIOUS_KNOWLEDGE } from "./legacy";
 export { fnv } from "./hash";
-export { PACK_DOCUMENTS };
-export type { PackDocument, PackFile };
+export { PACK_DOCUMENTS, ADDITIONS };
+export type { PackDocument, PackFile, AdditionDocument };
 
 /** Bump when the library content changes, so Administration can offer the update. */
-export const LIBRARY_EDITION = "2026.11.2";
+export const LIBRARY_EDITION = "2026.11.3";
 
 export const EXPANDED_CONTENT: Record<string, string> = {
   ...GOVERNANCE_CONTENT,
@@ -54,5 +55,33 @@ export function packRecord(p: PackDocument) {
     files: p.files,
     tags: ["information pack", "onboarding", p.folder.toLowerCase()],
     requiresAck: p.requiresAck,
+  };
+}
+
+/** Hub record fields for a library addition. New additions wait for approval and only administrators edit them until editors are assigned. */
+export function additionRecord(a: AdditionDocument) {
+  const governance = ["policies", "governance"].includes(a.category);
+  return {
+    title: a.title,
+    ref: a.ref,
+    category: a.category,
+    description: a.description,
+    content: a.content,
+    owner: a.owner,
+    department: a.department,
+    status: "under_review" as const,
+    classification: a.classification,
+    retentionCategory: governance ? "Governance records" : a.category === "finance" ? "Financial records" : a.category === "contracts" ? "Contracts and agreements" : "Operational records",
+    retentionYears: a.category === "finance" || a.category === "contracts" ? 7 : 10,
+    reviewDate: "2027-11-30",
+    version: "1.0",
+    fileFormat: a.fileFormat,
+    files: a.files,
+    tags: ["library 2026.11", a.category, `folder ${a.folder}`],
+    requiresAck: a.requiresAck,
+    folder: a.folder,
+    approvalAuthority: a.approvalAuthority,
+    editRestricted: true,
+    editors: [],
   };
 }

@@ -8,7 +8,7 @@ import { seedPolicies } from "./seedPolicies";
 import { seedPolicyAdditions } from "./seedPolicyAdditions";
 import { seedRecords } from "./seedRecords";
 import { seedArchive } from "./seedArchive";
-import { EXPANDED_CONTENT, KNOWLEDGE_CONTENT, PACK_DOCUMENTS, SYSTEMS_REGISTER, packRecord, templateBody } from "./library";
+import { ADDITIONS, EXPANDED_CONTENT, KNOWLEDGE_CONTENT, PACK_DOCUMENTS, SYSTEMS_REGISTER, additionRecord, packRecord, templateBody } from "./library";
 import {
   seedBrandAssets,
   seedFinanceRecords,
@@ -222,6 +222,23 @@ export const initialise = mutation({
         content: record.content,
         changedBy: "Knowledge Hub Administration",
         createdAt: now - i * 60_000,
+        status: record.status,
+      });
+    }
+
+    for (let i = 0; i < ADDITIONS.length; i++) {
+      const record = additionRecord(ADDITIONS[i]);
+      const docId = await ctx.db.insert(
+        "documents",
+        defined({ ...record, lastModifiedBy: "Knowledge Hub Administration", lastModifiedAt: now - i * 1000, demo: false }),
+      );
+      await ctx.db.insert("documentVersions", {
+        documentId: docId,
+        version: record.version,
+        notes: "Added from the Knowledge Hub library with its branded files.",
+        content: record.content,
+        changedBy: "Knowledge Hub Administration",
+        createdAt: now - i * 1000,
         status: record.status,
       });
     }
