@@ -1,4 +1,5 @@
 import { v } from "convex/values";
+import { internal } from "./_generated/api";
 import { mutation, query } from "./_generated/server";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
@@ -222,6 +223,7 @@ export const list = query({
           doc.ref,
           doc.description,
           doc.content ?? "",
+          doc.fileText ?? "",
           doc.owner,
           doc.projectName ?? "",
           doc.subcategory ?? "",
@@ -345,6 +347,9 @@ export const get = query({
         approvalAuthority: doc.approvalAuthority ?? null,
         effectiveDate: doc.effectiveDate ?? null,
         editRestricted: doc.editRestricted ?? false,
+        currentFile: doc.currentFile
+          ? { url: await ctx.storage.getUrl(doc.currentFile.storageId), version: doc.currentFile.version, generatedAt: doc.currentFile.generatedAt }
+          : null,
         editors: viewer.role === "admin" || viewer.role === "ceo"
           ? await Promise.all((doc.editors ?? []).map(async (id) => {
               const u = await ctx.db.get(id);
@@ -957,6 +962,7 @@ export const decide = mutation({
         lastModifiedBy: viewer.name,
       }),
     );
+    if (args.decision === "approved") await ctx.scheduler.runAfter(0, internal.docGen.regenerate, { documentId: args.documentId });
     await ctx.db.insert("approvals", {
       documentId: args.documentId,
       reviewer: viewer.name,
@@ -1005,6 +1011,7 @@ export const publish = mutation({
       );
     }
     const now = Date.now();
+    await ctx.scheduler.runAfter(0, internal.docGen.regenerate, { documentId: args.documentId });
     await ctx.db.patch(args.documentId, {
       status: "published",
       publishedAt: now,

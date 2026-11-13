@@ -1,4 +1,6 @@
-import { Link } from "react-router";
+import { MyActions, Shelves } from "@/components/work-queue";
+import { FirstLoginDialog, RoleHome } from "@/components/role-home";
+import { Link, Navigate } from "react-router";
 import { motion } from "framer-motion";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -68,6 +70,8 @@ export default function Dashboard() {
     user?.role ?? "",
   );
 
+  if (user?.role === "partner") return <Navigate to="/portal" replace />;
+
   return (
     <AppShell>
       <PageHeader
@@ -92,6 +96,11 @@ export default function Dashboard() {
           </>
         }
       />
+
+      <FirstLoginDialog />
+      <MyActions />
+      <RoleHome role={user?.role ?? "volunteer"} />
+      <Shelves />
 
       {pack && pack.total > 0 && pack.completed < pack.total && (
         <motion.div {...fade} className="relative mt-8 overflow-hidden border-t-[3px] border-green bg-navy px-5 py-4 text-paper">

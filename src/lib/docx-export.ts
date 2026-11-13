@@ -71,23 +71,24 @@ function inline(text: string, base: Record<string, unknown> = {}) {
 const border = { style: BorderStyle.SINGLE, size: 4, color: LINE };
 const none = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
 
-function cell(text: string, width: number, opts: { head?: boolean; label?: boolean } = {}) {
+function cell(text: string, width: number, opts: { head?: boolean; label?: boolean; dense?: boolean } = {}) {
   return new TableCell({
     width: { size: width, type: WidthType.DXA },
     shading: opts.head ? { type: ShadingType.CLEAR, color: "auto", fill: NAVY } : opts.label ? { type: ShadingType.CLEAR, color: "auto", fill: PAPER } : undefined,
-    margins: { top: 70, bottom: 70, left: 110, right: 110 },
+    margins: opts.dense ? { top: 50, bottom: 50, left: 60, right: 60 } : { top: 70, bottom: 70, left: 110, right: 110 },
     borders: { top: border, bottom: border, left: border, right: border },
-    children: [new Paragraph({ spacing: { after: 0, line: 260 }, children: inline(text, { size: 17, color: opts.head ? "FFFFFF" : opts.label ? NAVY : INK, bold: opts.head || opts.label }) })],
+    children: [new Paragraph({ spacing: { after: 0, line: 260 }, children: inline(text, { size: opts.dense ? 14 : 17, color: opts.head ? "FFFFFF" : opts.label ? NAVY : INK, bold: opts.head || opts.label }) })],
   });
 }
 
 function table(rows: string[][]) {
   const cols = Math.max(...rows.map((r) => r.length));
+  const dense = cols >= 8;
   // Columns sized to their content: each column is at least as wide as its longest word,
   // and the remaining width is shared by typical text length.
   const plain = (t: string) => t.replace(/\*\*/g, "");
   const floor = Array.from({ length: cols }, (_, c) =>
-    Math.max(600, ...rows.map((r) => plain(r[c] ?? "")).flatMap((t) => t.split(/\s+/)).map((w) => w.length * 108 + 260)),
+    Math.max(dense ? 420 : 600, ...rows.map((r) => plain(r[c] ?? "")).flatMap((t) => t.split(/\s+/)).map((w) => w.length * (dense ? 88 : 108) + (dense ? 140 : 260))),
   );
   const avg = Array.from({ length: cols }, (_, c) => Math.max(3, Math.min(70, rows.reduce((n, r) => n + plain(r[c] ?? "").length, 0) / rows.length)));
   const floorSum = floor.reduce((x, y) => x + y, 0);
@@ -101,7 +102,7 @@ function table(rows: string[][]) {
   return new Table({
     width: { size: widths.reduce((a, b) => a + b, 0), type: WidthType.DXA },
     columnWidths: widths,
-    rows: rows.map((r, i) => new TableRow({ tableHeader: i === 0, cantSplit: true, children: Array.from({ length: cols }, (_, c) => cell(r[c] ?? "", widths[c], { head: i === 0 })) })),
+    rows: rows.map((r, i) => new TableRow({ tableHeader: i === 0, cantSplit: true, children: Array.from({ length: cols }, (_, c) => cell(r[c] ?? "", widths[c], { head: i === 0, dense })) })),
   });
 }
 
@@ -202,13 +203,20 @@ export function markdownToBlocks(markdown: string) {
   return out;
 }
 
-async function fetchPng(path: string) {
-  const res = await fetch(path);
-  return new Uint8Array(await res.arrayBuffer());
+async function fetchPng(path: string): Promise<Uint8Array | null> {
+  try {
+    const res = await fetch(path);
+    if (!res.ok) return null;
+    return new Uint8Array(await res.arrayBuffer());
+  } catch {
+    return null;
+  }
 }
 
-export async function buildBrandedDocx(meta: ExportMeta, markdown: string): Promise<Blob> {
-  const [logo, watermark] = await Promise.all([fetchPng("/brand/logo-horizontal-navy.png"), fetchPng("/brand/watermark-centre.png")]);
+/** assetBase: where /brand/ images are served from (empty in the browser; the site URL on the server). */
+export async function buildBrandedDocx(meta: ExportMeta, markdown: string, opts: { assetBase?: string } = {}): Promise<Blob> {
+  const base = (opts.assetBase ?? "").replace(/\/+$/, "");
+  const [logo, watermark] = await Promise.all([fetchPng(`${base}/brand/logo-horizontal-navy.png`), fetchPng(`${base}/brand/watermark-centre.png`)]);
   const header = new Header({
     children: [
       new Table({
@@ -224,8 +232,8 @@ export async function buildBrandedDocx(meta: ExportMeta, markdown: string): Prom
                 children: [
                   new Paragraph({
                     children: [
-                      new ImageRun({ type: "png", data: logo, transformation: { width: 165, height: 65 }, altText: { title: "Logo", description: "The Gathering & Co.", name: "logo" } }),
-                      new ImageRun({
+                      ...(logo ? [new ImageRun({ type: "png", data: logo, transformation: { width: 165, height: 65 }, altText: { title: "Logo", description: "The Gathering & Co.", name: "logo" } })] : [new TextRun({ text: "The Gathering & Co.", font: FONT, bold: true, size: 30, color: NAVY })]),
+                      ...(watermark ? [new ImageRun({
                         type: "png",
                         data: watermark,
                         transformation: { width: 480, height: 480 },
@@ -237,7 +245,7 @@ export async function buildBrandedDocx(meta: ExportMeta, markdown: string): Prom
                           behindDocument: true,
                           allowOverlap: true,
                         },
-                      }),
+                      })] : []),
                     ],
                   }),
                 ],

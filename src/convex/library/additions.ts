@@ -1,7 +1,7 @@
-/** Library additions (November 2026): company operating documents, policies, agreements, forms, pitch decks, the finance workbook and the social media template kit, with their branded files in /public/library/additions. Generated from the source documents. */
+/** Library additions (November 2026), with their branded files in /public/library/additions. Generated from the source documents. */
 import type { PackFile } from "./pack";
 
-export type AdditionDocument = { ref: string; title: string; category: string; folder: string; owner: string; department: string; classification: "internal" | "confidential" | "restricted"; approvalAuthority: string; requiresAck: boolean; description: string; content: string; fileFormat: string; files: PackFile[] };
+export type AdditionDocument = { ref: string; title: string; category: string; folder: string; owner: string; department: string; classification: "internal" | "confidential" | "restricted"; approvalAuthority: string; requiresAck: boolean; description: string; content: string; fileFormat: string; files: PackFile[]; edition: string };
 
 export const ADDITIONS: AdditionDocument[] = [
  {
@@ -28,7 +28,8 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/com-003-service-catalogue-and-pricing-framework.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
  },
  {
   "ref": "TGC-COM-004",
@@ -54,7 +55,8 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/com-004-social-media-content-plan.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
  },
  {
   "ref": "TGC-COM-005",
@@ -85,7 +87,35 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/com-005-social-media-template-kit.zip",
     "format": "ZIP"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
+ },
+ {
+  "ref": "TGC-COM-006",
+  "title": "Media and Press Kit",
+  "category": "communications",
+  "folder": "09",
+  "owner": "Communications Lead",
+  "department": "Communications",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "Everything a journalist or partner needs: company boilerplate, key facts, leadership bios, platforms, approved quotes, brand usage, image list, press release template and media contacts.",
+  "content": "# Media and Press Kit\n\n## 1. Boilerplate (use as written)\n\n**Short (50 words):** The Gathering & Co. is an event strategy and experiences company based in Nairobi, Kenya. We create conferences, convenings, brand experiences and community gatherings that bring people, ideas and opportunities into the same room. Good things happen when people come together.\n\n**Long (100 words):** The Gathering & Co. is an event strategy and experiences company based in Nairobi, Kenya. We create and deliver conferences, convenings, brand experiences and community gatherings for institutions, companies and communities, from the first idea to the day itself and what follows. Every project starts with the reason people are gathering; the programme, the experience and the operations are designed around it. Our gatherings have welcomed more than 600 attendees, with 70+ volunteers and people from 25+ countries. Our platforms include The Gathering Summit, FuckUp Nights Nairobi and TEDx Countdown. Learn more at thegatheringandco.online.\n\n## 2. Key facts\n\n| Fact | Detail |\n|---|---|\n| Name | The Gathering & Co. (always with the ampersand and full stop) |\n| Based in | Nairobi, Kenya |\n| What we do | Event strategy and concept; conferences and convenings; event management and production; brand experiences and activations; partnerships and community engagement; event communications and content; moderation, speaking and panels |\n| Track record | 600+ attendees across our gatherings · 70+ volunteers recruited and managed · 25+ countries represented · 10+ international organisations involved |\n| Platforms | The Gathering Summit (in development) · FuckUp Nights Nairobi (in development) · TEDx Countdown (proposed) |\n| Website | thegatheringandco.online |\n| Tagline | Good things happen when people come together. |\n\n## 3. Selected work\n\n| Gathering | Our role | Scale |\n|---|---|---|\n| Generation Mental Health Conference | Hosted and delivered by The Gathering & Co. | 300+ participants · 25+ countries |\n| Africa Childcare Forum 2026 | Social media and live communications, Mombasa | 13–15 October 2026 |\n| TEDxRiaraUniversity | Organised by our founder in collaboration with Riara University | 105 attendees |\n| Gor Mahia Book Launch | Event management | 200+ guests |\n\n## 4. Leadership\n\n| Name | Role | Bio |\n|---|---|---|\n| Jack Sedah Jr. | Founder & Chief Executive Officer | Leads the company's vision, strategy and growth, client and partner relationships, and its original platforms. |\n| Marvin Dennis Omondi Oyoo | Director of Operations & Event Production | Turns plans into gatherings that run smoothly: suppliers, venues, logistics, run sheets, crews and the event day. |\n| Loraine (LoLo) Sagini | Head of Partnerships & Sponsorships | Builds and looks after the sponsors, institutions and partners that help our gatherings happen. |\n\nLonger bios and approved headshots are available from the communications lead.\n\n## 5. Approved quotes\n\n> \"[Quote from the Founder & CEO about why gatherings matter. Approve before use.]\" — Jack Sedah Jr., Founder & CEO\n\n> \"[Quote about the event, approved for this release.]\" — [Name, role]\n\n## 6. Brand usage\n\n- Use the logo files from the Brand centre only. Don't stretch, recolour or add effects.\n- Navy #1F3954 and green #33CC7A; Montserrat typeface.\n- Use the full name, \"The Gathering & Co.\", on first mention.\n- Licensed formats: \"FuckUp Nights Nairobi\" and the approved TEDx event name, used according to those brands' rules. TEDx events are independently organised under licence from TED.\n\n## 7. Images available\n\n| Image | Credit | Use |\n|---|---|---|\n| Logo pack (horizontal, circular, light and dark) | The Gathering & Co. | Editorial and partner use |\n| Leadership headshots | [Photographer] | Editorial |\n| Event photos (selected) | [Photographer] / The Gathering & Co. | Editorial, with credit; only images with consent |\n\n## 8. Press release template\n\n**FOR IMMEDIATE RELEASE** · [Date] · Nairobi, Kenya\n\n### [Headline: what is happening, in plain words]\n\n**[Sub-headline with the key detail]**\n\n**Nairobi, [date]:** [First paragraph: who, what, when, where, why, in two or three sentences.]\n\n[Second paragraph: what makes it important or new; audience; partners.]\n\n\"[Quote],\" said [Name, title].\n\n[Third paragraph: practical details: date, venue, how to register, accessibility.]\n\n[Partner quote, if any.]\n\n**Ends**\n\n**Notes to editors**\n- [Boilerplate (short)]\n- [Partner boilerplate]\n- Media contact: [Name, email, phone]\n- Images: [Link]\n\n## 9. Media contacts\n\n| For | Contact |\n|---|---|\n| Media enquiries and interviews | [Communications lead, email, phone] |\n| Partnerships | partnerships@thegatheringandco.online |\n| General | info@thegatheringandco.online |\n\n## 10. Rules for the team\n\nMedia enquiries go to the communications lead. Only the Founder & CEO or someone they approve speaks on the record (Media and Communications Policy, TGC-POL-011).\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/com-006-media-and-press-kit.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/com-006-media-and-press-kit.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.4"
  },
  {
   "ref": "TGC-CON-005",
@@ -111,7 +141,8 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/con-005-independent-contractor-agreement.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
  },
  {
   "ref": "TGC-CON-006",
@@ -137,7 +168,8 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/con-006-consultancy-and-advisory-engagement-letter.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
  },
  {
   "ref": "TGC-CON-007",
@@ -163,7 +195,8 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/con-007-event-management-agreement.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
  },
  {
   "ref": "TGC-CON-008",
@@ -189,7 +222,8 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/con-008-sponsorship-agreement-with-benefits-schedule.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
  },
  {
   "ref": "TGC-CON-009",
@@ -215,7 +249,8 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/con-009-memorandum-of-understanding.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
  },
  {
   "ref": "TGC-CON-010",
@@ -241,7 +276,8 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/con-010-supplier-and-vendor-agreement.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
  },
  {
   "ref": "TGC-CON-011",
@@ -267,7 +303,8 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/con-011-speaker-engagement-agreement.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
  },
  {
   "ref": "TGC-CON-012",
@@ -293,7 +330,8 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/con-012-statement-of-work.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
  },
  {
   "ref": "TGC-EVT-007",
@@ -319,7 +357,8 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/evt-007-event-personnel-briefing-pack.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
  },
  {
   "ref": "TGC-EVT-008",
@@ -345,7 +384,8 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/evt-008-licensed-event-brands-guide.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
  },
  {
   "ref": "TGC-EVT-009",
@@ -371,7 +411,170 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/evt-009-client-brief-form.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
+ },
+ {
+  "ref": "TGC-EVT-010",
+  "title": "Event Risk Assessment Template",
+  "category": "events",
+  "folder": "12",
+  "owner": "Director of Operations & Event Production",
+  "department": "Operations",
+  "classification": "internal",
+  "approvalAuthority": "Director of Operations & Event Production",
+  "requiresAck": false,
+  "description": "The risk assessment completed for every event: hazards, who may be harmed, controls, residual risk, owners, emergency arrangements and sign-off.",
+  "content": "# Event Risk Assessment Template\n\n**Complete for every event at least [14] days before it (flagship events: [30] days). Use the scoring from the Risk Register (TGC-GOV-015): likelihood 1–5 × impact 1–5.**\n\n## 1. Event details\n\n| Field | Detail |\n|---|---|\n| Event | [Event name] |\n| Date, times (incl. set-up and tear-down) | [Details] |\n| Venue and address | [Venue] |\n| Expected attendance (peak) | [Number] (venue capacity [number]) |\n| Audience profile | [Adults / includes children / VIPs / people with access needs] |\n| Activities | [Talks, panels, music, catering, alcohol, exhibition, outdoor elements, filming] |\n| Assessed by | [Name, role, date] |\n\n## 2. Risk assessment\n\n| # | Hazard | Who could be harmed and how | L | I | Score | Controls | Residual score | Owner |\n|---|---|---|---|---|---|---|---|---|\n| 1 | Overcrowding at entry or in rooms | Guests, crush or panic | [ ] | [ ] | [ ] | Capacity limit; registration cut-off; ushers; clear queues | [ ] | Registration lead |\n| 2 | Fire | Everyone | [ ] | [ ] | [ ] | Venue fire plan; exits clear; extinguishers; briefing | [ ] | Event lead |\n| 3 | Slips, trips, cables | Guests, crew | [ ] | [ ] | [ ] | Cable covers; tidy walkways; spill response | [ ] | Production |\n| 4 | Electrical equipment | Crew | [ ] | [ ] | [ ] | Qualified AV supplier; tested equipment; no overloading | [ ] | Production |\n| 5 | Staging, rigging, structures | Crew, guests | [ ] | [ ] | [ ] | Supplier method statement; inspection before doors | [ ] | Production |\n| 6 | Medical emergency | Anyone | [ ] | [ ] | [ ] | First aider on site; ambulance route; hospital listed | [ ] | Event lead |\n| 7 | Food safety and allergies | Guests | [ ] | [ ] | [ ] | Licensed caterer; allergen labels; dietary list | [ ] | Logistics |\n| 8 | Alcohol | Guests, under-18s | [ ] | [ ] | [ ] | Licensed service; ID checks; water; no service to under-18s | [ ] | Event lead |\n| 9 | Safeguarding (children, adults at risk) | Children, vulnerable adults | [ ] | [ ] | [ ] | Designated lead; consent forms; supervision; briefing | [ ] | Safeguarding lead |\n| 10 | Harassment or aggressive behaviour | Guests, team | [ ] | [ ] | [ ] | Code of conduct; security; reporting point | [ ] | Event lead |\n| 11 | Theft or loss | Guests, company | [ ] | [ ] | [ ] | Secure storage; cloakroom; lost property | [ ] | Logistics |\n| 12 | Security threat or unrest | Everyone | [ ] | [ ] | [ ] | Security provider; venue plan; monitor advisories | [ ] | Event lead |\n| 13 | Severe weather (outdoor parts) | Guests, crew | [ ] | [ ] | [ ] | Indoor fallback; forecast check | [ ] | Event lead |\n| 14 | Late-night travel | Team, volunteers | [ ] | [ ] | [ ] | Transport arranged or reimbursed | [ ] | Volunteer coordinator |\n| 15 | Fatigue and heat | Team | [ ] | [ ] | [ ] | Shift limits; breaks; water | [ ] | Team leads |\n| 16 | Data and photography consent | Guests | [ ] | [ ] | [ ] | Opt-out lanyards; consent forms; secure lists | [ ] | Communications lead |\n| 17 | [Event-specific hazard] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |\n\n## 3. Emergency arrangements\n\n| Item | Detail |\n|---|---|\n| Assembly point | [Location] |\n| First aid point and provider | [Location, provider, phone] |\n| Nearest hospital | [Name, address, phone, route] |\n| Security contact | [Name, phone] |\n| Venue duty manager | [Name, phone] |\n| Emergency services | 999 / 112 |\n| Evacuation lead | [Name] |\n| Lost child point | [Location] |\n\n## 4. Accessibility\n\n| Check | Yes / No / Action |\n|---|---|\n| Step-free access to entrance, main room and toilets | [ ] |\n| Accessible seating reserved | [ ] |\n| Evacuation plan for people with mobility needs | [ ] |\n| Quiet space available | [ ] |\n\n## 5. Sign-off\n\n| Role | Name | Signature | Date |\n|---|---|---|---|\n| Assessed by | [Name] | [Signature] | [Date] |\n| Approved by (Director of Operations) | [Name] | [Signature] | [Date] |\n| Venue consulted | [Name] | [Signature] | [Date] |\n\nReview on the day before doors open and record any changes.\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/evt-010-event-risk-assessment-template.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/evt-010-event-risk-assessment-template.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.4"
+ },
+ {
+  "ref": "TGC-EVT-011",
+  "title": "Run Sheet Template",
+  "category": "events",
+  "folder": "06",
+  "owner": "Director of Operations & Event Production",
+  "department": "Operations",
+  "classification": "internal",
+  "approvalAuthority": "Director of Operations & Event Production",
+  "requiresAck": false,
+  "description": "The minute-by-minute run of show for an event day, with contacts, cues, deputies, technical needs and fallbacks.",
+  "content": "# Run Sheet Template\n\n**Final run sheet shared with the team [48] hours before the event. Printed copies at the production desk and registration.**\n\n## 1. Event summary\n\n| Field | Detail |\n|---|---|\n| Event | [Event name] |\n| Date | [Date] |\n| Venue | [Venue, room] |\n| Doors / start / end | [00:00] / [00:00] / [00:00] |\n| Event lead (incident lead) | [Name, phone] |\n| Deputy | [Name, phone] |\n| Stage manager | [Name, phone] |\n| Host / MC | [Name, phone] |\n| Version | [v1.0, date] |\n\n## 2. Key contacts\n\n| Role | Name | Phone | Radio channel |\n|---|---|---|---|\n| Venue duty manager | [Name] | [Phone] | [ ] |\n| AV / technical | [Name] | [Phone] | [ ] |\n| Catering | [Name] | [Phone] | [ ] |\n| Security | [Name] | [Phone] | [ ] |\n| First aid | [Name] | [Phone] | [ ] |\n| Safeguarding lead | [Name] | [Phone] | [ ] |\n| Photographer / video | [Name] | [Phone] | [ ] |\n| Volunteer coordinator | [Name] | [Phone] | [ ] |\n\n## 3. Run of show\n\n| Time | Duration | Item | Who | Location | Cue / technical | Notes and fallback |\n|---|---|---|---|---|---|---|\n| [07:00] | 60 | Crew call; deliveries; AV set-up | Production | Main room | Power on; sound check | Backup AV supplier: [name] |\n| [08:00] | 30 | Volunteer call; sign-in; briefing | Volunteer coordinator | Briefing room | — | Printed briefing pack |\n| [08:30] | 30 | Final checks: exits, signage, registration | Event lead | All | — | Risk assessment check |\n| [09:00] | 30 | Doors open; registration | Registration team | Entrance | Walk-in music | Manual list if scanner fails |\n| [09:30] | 5 | Welcome and housekeeping | Host | Stage | Mic 1; slide 1 | Housekeeping script ready |\n| [09:35] | 20 | Opening address | [Name] | Stage | Mic 1; slides | — |\n| [09:55] | 45 | [Session / panel] | [Names] | Stage | Mics 1–4; panel slides | Moderator has questions |\n| [10:40] | 20 | Break | — | Foyer | Break music | Catering ready by 10:35 |\n| [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |\n| [17:00] | 10 | Close and thank-yous | Host | Stage | Sponsor loop | — |\n| [17:10] | 50 | Networking | — | Foyer | — | — |\n| [18:00] | 90 | Tear-down; debrief; sign-out | All | All | — | Lost property to registration |\n\n## 4. Technical requirements\n\n| Item | Quantity | Supplier | Confirmed |\n|---|---|---|---|\n| Microphones (handheld / lapel) | [ ] | [ ] | [ ] |\n| Screen and projector | [ ] | [ ] | [ ] |\n| Laptop with slides and clicker | [ ] | [ ] | [ ] |\n| Livestream / recording | [ ] | [ ] | [ ] |\n| Lighting | [ ] | [ ] | [ ] |\n\n## 5. Speaker and session sheet\n\n| Session | Speaker | Arrival time | Slides received | Mic | Green room host |\n|---|---|---|---|---|---|\n| [Session] | [Name] | [00:00] | [Y/N] | [ ] | [Name] |\n\n## 6. Housekeeping script (host)\n\n\"Good morning and welcome to [event]. Before we begin: the fire exits are [locations]; if the alarm sounds, please leave by the nearest exit and gather at [assembly point]. Toilets are [location]. Today is photographed and filmed; if you'd rather not appear, please pick up a [colour] lanyard at registration. Our team in [colour] badges can help with anything you need. Please be kind to one another: our code of conduct applies to everyone here. Let's begin.\"\n\n## 7. Fallbacks\n\n| If… | Then… |\n|---|---|\n| Speaker late | Swap sessions; host fills with audience Q&A |\n| Projector fails | Speaker continues without slides; AV swaps unit |\n| Running over | Cut Q&A first; never cut breaks entirely |\n| Power fails | Acoustic announcements; follow venue instructions |\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/evt-011-run-sheet-template.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/evt-011-run-sheet-template.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.4"
+ },
+ {
+  "ref": "TGC-EVT-012",
+  "title": "Venue Site-Visit and Production Checklists",
+  "category": "events",
+  "folder": "06",
+  "owner": "Director of Operations & Event Production",
+  "department": "Operations",
+  "classification": "internal",
+  "approvalAuthority": "Director of Operations & Event Production",
+  "requiresAck": false,
+  "description": "The checklist for assessing a venue on a site visit, and the production checklist from planning to tear-down.",
+  "content": "# Venue Site-Visit and Production Checklists\n\n## Part A: Venue site-visit checklist\n\n| Field | Detail |\n|---|---|\n| Venue | [Name, address] |\n| Visited by | [Names, date] |\n| Venue contact | [Name, phone, email] |\n| Event and date(s) | [Event, dates] |\n\n### Capacity and spaces\n\n- [ ] Capacity for our format (theatre / cabaret / standing): [numbers]\n- [ ] Main room dimensions, ceiling height, sight lines\n- [ ] Breakout rooms, green room, storage, production office\n- [ ] Registration area with queue space\n- [ ] Catering and networking space\n- [ ] Quiet room / prayer room / nursing space\n\n### Access and accessibility\n\n- [ ] Step-free entrance, lifts, ramps\n- [ ] Accessible toilets\n- [ ] Accessible seating positions\n- [ ] Parking, drop-off, public transport, ride-hailing pick-up point\n- [ ] Loading bay and access times for suppliers\n\n### Technical\n\n- [ ] Power: sockets, capacity, generator backup\n- [ ] In-house AV: sound, screens, projector, mics, lighting\n- [ ] Internet: speed test result [ ] Mbps; dedicated line for streaming\n- [ ] Rigging points and stage\n- [ ] Acoustics and noise restrictions\n\n### Safety and security\n\n- [ ] Fire exits, alarms, extinguishers, evacuation plan\n- [ ] First aid room / provider\n- [ ] Security staff, CCTV, bag checks\n- [ ] Insurance requirements and certificates requested\n- [ ] Permits the venue holds (liquor, noise, public health)\n\n### Catering\n\n- [ ] In-house or external caterer allowed\n- [ ] Menus and dietary options; allergen labelling\n- [ ] Corkage, minimum spend\n\n### Commercial terms\n\n- [ ] Hire fee and what's included: [ ]\n- [ ] Deposit and payment schedule\n- [ ] Cancellation terms\n- [ ] Branding and signage rules\n- [ ] Photography and filming rules\n- [ ] Curfew and overtime charges\n\n### Overall assessment\n\n| Criterion | Score (1–5) | Notes |\n|---|---|---|\n| Fit with the event's purpose and audience | [ ] | [ ] |\n| Accessibility | [ ] | [ ] |\n| Technical | [ ] | [ ] |\n| Safety | [ ] | [ ] |\n| Value for money | [ ] | [ ] |\n| **Recommendation** | | [Book / shortlist / reject] |\n\n## Part B: Production checklist\n\n### 8–12 weeks before\n\n- [ ] Purpose, audience, format and budget approved\n- [ ] Venue booked and agreement signed\n- [ ] Event risk assessment started\n- [ ] Key suppliers quoted (AV, catering, photography, printing, security)\n- [ ] Licence requirements checked (TEDx / FuckUp Nights)\n- [ ] Sponsors and partners approached\n- [ ] Event page and registration live\n\n### 4–6 weeks before\n\n- [ ] Speakers confirmed with agreements; briefing pack sent\n- [ ] Supplier agreements signed; deposits paid\n- [ ] Volunteer roles planned and recruited\n- [ ] Insurance and permits confirmed\n- [ ] Branding, signage, badges designed\n- [ ] Communications plan running\n\n### 1–2 weeks before\n\n- [ ] Run sheet v1 shared\n- [ ] Risk assessment approved\n- [ ] Volunteer and crew briefing scheduled\n- [ ] Final numbers to caterer\n- [ ] Slides collected and tested\n- [ ] Printing delivered\n- [ ] Contact sheet and fallback list complete\n\n### Day before\n\n- [ ] Final run sheet printed\n- [ ] Guest list and badges ready\n- [ ] Kit packed: lanyards, signage, extension leads, tape, first aid kit, chargers, stationery\n- [ ] Weather and security check\n- [ ] Team reminder sent\n\n### Event day\n\n- [ ] Venue walk-through and safety check before doors\n- [ ] Sound and slide checks\n- [ ] Volunteer briefing and sign-in\n- [ ] Incident log open\n- [ ] Sponsor benefits delivered and photographed\n\n### After\n\n- [ ] Tear-down and venue handover\n- [ ] Thank-you messages within [48] hours\n- [ ] Debrief within [10] days\n- [ ] Closeout report within [30] days\n- [ ] Files archived in the Knowledge Hub\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/evt-012-venue-site-visit-and-production-checklists.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/evt-012-venue-site-visit-and-production-checklists.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.4"
+ },
+ {
+  "ref": "TGC-EVT-013",
+  "title": "Parent or Guardian Consent Form",
+  "category": "events",
+  "folder": "12",
+  "owner": "Designated Safeguarding Lead",
+  "department": "Operations",
+  "classification": "confidential",
+  "approvalAuthority": "Director of Operations & Event Production",
+  "requiresAck": false,
+  "description": "Consent from a parent or guardian for a child under 18 to attend or take part in an event, including supervision, medical information, emergency contact, photography and data.",
+  "content": "# Parent or Guardian Consent Form\n\n**For children and young people under 18 attending or taking part in an event organised by The Gathering & Co. One form per child.**\n\n## 1. Event\n\n| Field | Detail |\n|---|---|\n| Event | [Event name] |\n| Date(s), times and venue | [Details] |\n| Activity | [Attending / speaking / performing / volunteering / workshop] |\n| Our contact | [Name, phone] |\n| Designated safeguarding lead | [Name, phone] |\n\n## 2. The child\n\n| Field | Detail |\n|---|---|\n| Full name | [Name] |\n| Age | [Age] |\n| School or group (optional) | [ ] |\n\n## 3. Parent or guardian\n\n| Field | Detail |\n|---|---|\n| Full name | [Name] |\n| Relationship to the child | [Relationship] |\n| Phone (reachable during the event) | [Phone] |\n| Email | [Email] |\n\n## 4. Supervision\n\n- [ ] I will stay with my child throughout the event.\n- [ ] My child will be supervised by: [Name, relationship, phone], who is 18 or over.\n- [ ] My child is taking part in a supervised activity run by The Gathering & Co. I will drop off at [time] and collect at [time] from [place].\n\nOnly the people named below may collect my child:\n\n| Name | Relationship | Phone |\n|---|---|---|\n| [Name] | [ ] | [ ] |\n\n## 5. Health and support\n\n| Question | Answer |\n|---|---|\n| Medical conditions, allergies or medication we should know about | [Answer] |\n| Access or support needs | [Answer] |\n| Dietary needs | [Answer] |\n\n- [ ] I consent to first aid being given and, in an emergency, to my child receiving medical treatment if I cannot be reached.\n\n## 6. Photography and filming\n\nOur events are photographed and filmed. We never publish a child's full name, school or location with their image.\n\n- [ ] I consent to my child appearing in photos and videos used to report on and promote the event.\n- [ ] I do **not** consent. (My child will wear an opt-out lanyard and photographers will avoid them.)\n\n## 7. Personal data\n\nWe use this information only to keep your child safe at this event, in line with the Kenya Data Protection Act, 2019. It is seen only by the event and safeguarding leads, kept securely, and deleted [3] months after the event unless needed for a safeguarding or incident record.\n\n## 8. Declaration\n\nI am the parent or legal guardian of the child named above. I have read this form and give consent as indicated.\n\n| Signature | Date |\n|---|---|\n| [Signature] | [Date] |\n\nThe child's agreement (for children who can understand): I know about the event and I'm happy to take part.\n\n| Child's name | Signature (optional) |\n|---|---|\n| [Name] | [ ] |\n\n## For office use\n\n| Received by | Date | Stored at | Delete by |\n|---|---|---|---|\n| [Name] | [Date] | [Restricted record] | [Date] |\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/evt-013-parent-or-guardian-consent-form.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/evt-013-parent-or-guardian-consent-form.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.4"
+ },
+ {
+  "ref": "TGC-EVT-014",
+  "title": "FuckUp Nights Storyteller Consent Form",
+  "category": "events",
+  "folder": "06",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "confidential",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "Consent and agreement for storytellers at FuckUp Nights Nairobi: the story, care for third parties, recording and publication choices, withdrawal and aftercare.",
+  "content": "# FuckUp Nights Storyteller Consent Form\n\nThank you for sharing your story at FuckUp Nights Nairobi. Telling a story of failure takes courage. This form records what you're comfortable with, so we can look after you and the people in your story.\n\n## 1. Your details\n\n| Field | Detail |\n|---|---|\n| Name (as you'd like it shown) | [Name] |\n| Title / organisation (optional) | [ ] |\n| Phone and email | [ ] |\n| Event | FuckUp Nights Nairobi Vol. [n], [date], [venue] |\n\n## 2. Your story\n\n| Field | Detail |\n|---|---|\n| Working title | [Title] |\n| In one or two lines | [Summary] |\n| Format | About [7] minutes with up to [10] images, followed by Q&A |\n\n## 3. Telling it fairly\n\nI confirm that:\n\n- [ ] The story is true and my own experience.\n- [ ] I will not name or identify other people or organisations in a way that is defamatory, or that shares their private information without their consent.\n- [ ] I will not share confidential information I'm bound to keep (for example, under an NDA or court order).\n- [ ] My images are mine or I have the right to use them.\n- [ ] I will not use my talk to sell a product or service.\n\n## 4. Recording and publication\n\nChoose what you're comfortable with. You can change your mind up to [7] days after the event by emailing us.\n\n| Use | Yes | No |\n|---|---|---|\n| Photos of me on stage for FuckUp Nights Nairobi and The Gathering & Co. channels | [ ] | [ ] |\n| Video or audio recording of my story | [ ] | [ ] |\n| Publishing the recording online (our channels and FuckUp Nights platforms) | [ ] | [ ] |\n| Short quotes from my story in posts and reports | [ ] | [ ] |\n| My name shown with the content | [ ] | [ ] |\n\nIf you'd like part of your story left out of any recording, tell us before the event: [details].\n\n## 5. Our commitments\n\n- We'll help you prepare: a call before the event, and a rehearsal if you'd like one.\n- The host will protect you during Q&A and can end a question that crosses a line.\n- We'll respect your choices above. If you withdraw consent, we'll remove content we control within [7] days.\n- We'll check in with you after the event. If telling your story stirs up difficult feelings, let us know and we'll point you to support.\n- Your story belongs to you. You grant FuckUp Nights Nairobi (The Gathering & Co.) and FuckUp Nights a non-exclusive licence to use the recording and photos as chosen above.\n\n## 6. Data\n\nYour details are used only to manage your participation and publication choices, in line with the Kenya Data Protection Act, 2019.\n\n## 7. Signatures\n\n| Storyteller | For FuckUp Nights Nairobi |\n|---|---|\n| [Signature] | [Name, signature] |\n| [Date] | [Date] |\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/evt-014-fuckup-nights-storyteller-consent-form.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/evt-014-fuckup-nights-storyteller-consent-form.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.4"
+ },
+ {
+  "ref": "TGC-EVT-015",
+  "title": "Speaker Briefing Pack",
+  "category": "events",
+  "folder": "06",
+  "owner": "Director of Operations & Event Production",
+  "department": "Operations",
+  "classification": "internal",
+  "approvalAuthority": "Director of Operations & Event Production",
+  "requiresAck": false,
+  "description": "What every speaker, panellist, storyteller and moderator needs: event and audience, timings, preparing content and slides, on the day, licensed-format rules, access needs and contacts.",
+  "content": "# Speaker Briefing Pack\n\n**Send with the Speaker Engagement Agreement at least [3] weeks before the event. Complete the bracketed fields.**\n\n## Thank you\n\nThank you for joining us at **[Event name]**. You are a big part of why people will come. This pack has everything you need. If anything is unclear, contact **[Speaker care lead, phone, email]**.\n\n## 1. The event\n\n| Field | Detail |\n|---|---|\n| Event | [Event name] |\n| Purpose | [Why we're gathering] |\n| Date and venue | [Date, venue, address, map link] |\n| Audience | [Who will be in the room, how many] |\n| Theme | [Theme] |\n\n## 2. Your session\n\n| Field | Detail |\n|---|---|\n| Session | [Talk / panel / story / fireside / moderation] |\n| Title | [Title] |\n| Time on stage | [Time] for [minutes] |\n| Arrive by | [Time], at [entrance], ask for [name] |\n| Fellow speakers / moderator | [Names] |\n| Rehearsal or tech check | [Date, time, online / venue] |\n\n## 3. What we need from you, and when\n\n| Item | Due |\n|---|---|\n| Signed agreement | [Date] |\n| Bio (up to 100 words) and headshot | [Date] |\n| Session description | [Date] |\n| Slides (16:9, PowerPoint or PDF) | [Date] |\n| Access, dietary and technical needs | [Date] |\n| Travel details (if we're booking) | [Date] |\n\n## 4. Preparing a great session\n\n- **Know your one idea.** What should people remember tomorrow?\n- **Tell stories.** Real examples beat abstract points.\n- **Keep slides simple:** one idea per slide, large text (at least 24 pt), high contrast, few words. Describe key visuals aloud for anyone who can't see them.\n- **Time it.** Rehearse aloud; plan to finish a minute early.\n- **Panels:** the moderator will share questions [5] days before; keep answers to about [2] minutes so everyone is heard.\n- **Make it inclusive:** plain language, explain acronyms, no jokes at anyone's expense.\n- **No sales pitches.** Mention your organisation once; your ideas speak for themselves.\n\n## 5. Licensed formats\n\n**TEDx Countdown:** follow the TEDx content guidelines: an idea worth spreading, not a pitch; no commercial, political or religious agendas; evidence-based claims; no longer than 18 minutes; focused on climate solutions (energy, transport, materials, food, nature). You'll sign TED's speaker release.\n\n**FuckUp Nights:** a true story of failure and what you learned, about [7] minutes with up to [10] images, followed by Q&A. See the Storyteller Consent Form.\n\n## 6. On the day\n\n1. Arrive at [time] and check in at the speaker desk.\n2. Our speaker care volunteer will take you to the green room and do a mic and slide check.\n3. Refreshments are in the green room. Tell us about any needs.\n4. The stage manager cues you [5] minutes before.\n5. A timer will be visible: green (on time), amber ([2] minutes left), red (time's up).\n6. After your session, the photographer may ask for a quick photo.\n\n## 7. Recording and photos\n\nSessions are photographed and [recorded / live-streamed]. If there's anything you don't want recorded, tell us before the event.\n\n## 8. Travel and expenses\n\n[Details of booked travel, accommodation and how to claim agreed expenses.]\n\n## 9. Conduct and safety\n\nOur code of conduct applies to everyone. The host will manage Q&A and can stop any inappropriate question. In an emergency, follow the venue team's instructions; the assembly point is [location].\n\n## 10. Contacts\n\n| For | Name | Phone |\n|---|---|---|\n| Speaker care | [Name] | [Phone] |\n| Technical / slides | [Name] | [Phone] |\n| On the day (event lead) | [Name] | [Phone] |\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/evt-015-speaker-briefing-pack.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/evt-015-speaker-briefing-pack.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.4"
  },
  {
   "ref": "TGC-FIN-004",
@@ -397,7 +600,8 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/fin-004-funding-allocation-and-use-schedule.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
  },
  {
   "ref": "TGC-FIN-005",
@@ -423,7 +627,8 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/fin-005-event-financial-closeout-report.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
  },
  {
   "ref": "TGC-FIN-006",
@@ -444,7 +649,8 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/fin-006-annual-operating-budget-and-finance-registers.xlsx",
     "format": "XLSX"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
  },
  {
   "ref": "TGC-FIN-007",
@@ -470,7 +676,35 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/fin-007-monthly-finance-and-expense-report.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
+ },
+ {
+  "ref": "TGC-FIN-008",
+  "title": "Quotation, Invoice and Receipt Templates",
+  "category": "finance",
+  "folder": "07",
+  "owner": "Finance Lead",
+  "department": "Finance",
+  "classification": "internal",
+  "approvalAuthority": "Finance Lead",
+  "requiresAck": false,
+  "description": "Branded templates for a client quotation, a tax invoice, a sponsorship invoice and a payment receipt, with numbering rules and payment details.",
+  "content": "# Quotation, Invoice and Receipt Templates\n\n## Numbering and rules\n\n| Document | Number format | Rule |\n|---|---|---|\n| Quotation | Q-[YY]-[NNN] | Valid for [30] days; reviewed by the Founder & CEO above KES [250,000] |\n| Invoice | INV-[YY]-[NNN] | Issued against a signed agreement; one sequence for all invoices |\n| Sponsorship invoice | INV-[YY]-[NNN] (same sequence) | Issued per the Sponsorship Agreement payment schedule |\n| Receipt | RCT-[YY]-[NNN] | Issued for every payment received |\n\nAll amounts in KES unless agreed. Show VAT only once the company is VAT-registered. Record every document in the Income & Expenditure register.\n\n---\n\n## A. Quotation\n\n| | |\n|---|---|\n| **Quotation no.** | Q-[YY]-[NNN] |\n| **Date** | [Date] |\n| **Valid until** | [Date] |\n| **Prepared for** | [Client name, organisation, address] |\n| **Prepared by** | [Name, title], The Gathering & Co. |\n| **Project** | [Event / engagement, date, venue] |\n\n### Scope\n\n[Short description of the services and deliverables, referring to the proposal.]\n\n| # | Item | Description | Qty | Unit price (KES) | Amount (KES) |\n|---|---|---|---|---|---|\n| 1 | [Event strategy and concept] | [Detail] | [1] | [0] | [0] |\n| 2 | [Event management fee] | [Detail] | [1] | [0] | [0] |\n| 3 | [Communications package] | [Detail] | [1] | [0] | [0] |\n| | | | | **Subtotal** | **[0]** |\n| | | | | Discount | [0] |\n| | | | | VAT (if applicable) | [0] |\n| | | | | **Total** | **[0]** |\n\n**Third-party costs** (venue, catering, AV, printing and similar) are [quoted separately / contracted by the client directly / charged at cost plus [10]%] and paid in advance.\n\n**Payment terms:** [50%] on signature, [30%] [30] days before the event, [20%] within [14] days of the event report.\n\n**Exclusions:** [List]\n\nAccepted by the client: [Name, signature, date]\n\n---\n\n## B. Invoice\n\n| | |\n|---|---|\n| **Invoice no.** | INV-[YY]-[NNN] |\n| **Invoice date** | [Date] |\n| **Due date** | [Date] |\n| **Bill to** | [Client name, organisation, address, KRA PIN if required] |\n| **Reference** | [Agreement / PO number, project name] |\n| **From** | The Gathering & Co., [registered name], [address], Nairobi, Kenya · KRA PIN [PIN] |\n\n| # | Description | Qty | Unit price (KES) | Amount (KES) |\n|---|---|---|---|---|\n| 1 | [e.g. Event management fee: first instalment (50%)] | [1] | [0] | [0] |\n| 2 | [ ] | [ ] | [0] | [0] |\n| | | | **Subtotal** | **[0]** |\n| | | | VAT (if applicable) | [0] |\n| | | | **Total due** | **[0]** |\n\n### How to pay\n\n| Method | Details |\n|---|---|\n| Bank transfer | [Bank, branch, account name, account number, SWIFT] |\n| M-Pesa | Paybill [number], account [invoice number] |\n\nPlease quote **INV-[YY]-[NNN]** as the payment reference. Questions: [finance email].\n\n---\n\n## C. Sponsorship invoice\n\n| | |\n|---|---|\n| **Invoice no.** | INV-[YY]-[NNN] |\n| **Invoice date** | [Date] |\n| **Due date** | [Date, per the Sponsorship Agreement] |\n| **Sponsor** | [Organisation, address, KRA PIN if required] |\n| **Event** | [Event name, date] |\n| **Sponsorship level** | [Tier] |\n| **Agreement** | Sponsorship Agreement dated [date] |\n\n| # | Description | Amount (KES) |\n|---|---|---|\n| 1 | Sponsorship of [event]: [first / second] instalment ([50]%) | [0] |\n| | VAT (if applicable) | [0] |\n| | **Total due** | **[0]** |\n\nIn-kind contributions valued at KES [amount] are acknowledged in the agreement and are not invoiced.\n\nPayment details as in section B. Thank you for helping bring people together.\n\n---\n\n## D. Receipt\n\n| | |\n|---|---|\n| **Receipt no.** | RCT-[YY]-[NNN] |\n| **Date** | [Date] |\n| **Received from** | [Name / organisation] |\n| **Amount** | KES [0] ([amount in words]) |\n| **For** | [Invoice INV-[YY]-[NNN] / ticket / other] |\n| **Payment method** | [Bank / M-Pesa / card / cash] |\n| **Transaction reference** | [Reference] |\n| **Balance outstanding** | KES [0] |\n| **Received by** | [Name, title, signature] |\n\nThank you. Good things happen when people come together.\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/fin-008-quotation-invoice-and-receipt-templates.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/fin-008-quotation-invoice-and-receipt-templates.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.4"
  },
  {
   "ref": "TGC-FUN-001",
@@ -496,7 +730,8 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/fun-001-resource-mobilisation-strategy.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
  },
  {
   "ref": "TGC-FUN-002",
@@ -522,7 +757,8 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/fun-002-funding-readiness-checklist-and-bid-no-bid-framework.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
  },
  {
   "ref": "TGC-FUN-003",
@@ -548,7 +784,35 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/fun-003-funding-and-investment-deck.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
+ },
+ {
+  "ref": "TGC-FUN-004",
+  "title": "Grant Proposal Template with Budget Narrative",
+  "category": "partnerships",
+  "folder": "08",
+  "owner": "Head of Partnerships & Sponsorships",
+  "department": "Partnerships",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "A complete grant proposal structure with guidance in each section, a logical framework, workplan, risk table, budget table and budget narrative.",
+  "content": "# Grant Proposal Template with Budget Narrative\n\n**Before writing, score the opportunity with the Funding Readiness Checklist and Bid / No-Bid Framework (TGC-FUN-002). Replace every bracketed item. Follow the funder's own template where they provide one, using this as the source of content.**\n\n## Cover page\n\n| Field | Detail |\n|---|---|\n| Project title | [Title] |\n| Submitted to | [Funder, programme, call reference] |\n| Submitted by | The Gathering & Co., Nairobi, Kenya |\n| Contact | [Name, title, email, phone] |\n| Amount requested | [Currency, amount] |\n| Total project cost | [Currency, amount] |\n| Duration | [Start] to [End] |\n| Location(s) | [Locations] |\n\n## 1. Summary (up to [250] words)\n\n[What the problem is, what we will do, who benefits, what will change, how much it costs. Write this last.]\n\n## 2. About The Gathering & Co.\n\nThe Gathering & Co. is an event strategy and experiences company based in Nairobi, Kenya. We create conferences, convenings, brand experiences and community gatherings that bring people, ideas and opportunities into the same room. Our gatherings have reached more than 600 attendees, with 70+ volunteers recruited and managed and people from 25+ countries represented. [Add the most relevant past work, e.g. the Generation Mental Health Conference (300+ participants from 25+ countries).]\n\n## 3. The need\n\n[Evidence of the problem, with sources. Why now. Who is affected. Gaps in current responses.]\n\n## 4. Our approach\n\n[What we will do and why it will work. How participants are reached, selected and supported. Partners and their roles.]\n\n## 5. Objectives and results\n\n| Level | Statement | Indicator | Baseline | Target | Source of evidence |\n|---|---|---|---|---|---|\n| Goal | [Long-term change] | [ ] | [ ] | [ ] | [ ] |\n| Outcome 1 | [Change for participants] | [ ] | [ ] | [ ] | [Survey / follow-up] |\n| Outcome 2 | [ ] | [ ] | [ ] | [ ] | [ ] |\n| Output 1.1 | [Events delivered, people reached] | [ ] | 0 | [ ] | [Attendance records] |\n| Output 1.2 | [ ] | [ ] | [ ] | [ ] | [ ] |\n\n## 6. Workplan\n\n| Activity | Q1 | Q2 | Q3 | Q4 | Responsible |\n|---|---|---|---|---|---|\n| [Activity] | [x] | | | | [Name] |\n| [Activity] | | [x] | [x] | | [Name] |\n| Monitoring and reporting | [x] | [x] | [x] | [x] | [Name] |\n\n## 7. Monitoring, evaluation and learning\n\n[How data is collected (Monitoring, Evaluation and Impact Framework, TGC-MEL-001), who analyses it, how learning is used and shared.]\n\n## 8. Inclusion, safeguarding and sustainability\n\n[Accessibility and inclusion measures (TGC-POL-033); safeguarding arrangements (TGC-POL-007, TGC-POL-016); environmental measures (TGC-POL-034).]\n\n## 9. Risks\n\n| Risk | Likelihood | Impact | Mitigation |\n|---|---|---|---|\n| [Risk] | [L/M/H] | [L/M/H] | [Mitigation] |\n\n## 10. Sustainability beyond the grant\n\n[How results continue: partnerships, income from platforms, community ownership.]\n\n## 11. Team\n\n| Name | Role in the project | Relevant experience | Time (%) |\n|---|---|---|---|\n| [Name] | [Role] | [Experience] | [ ] |\n\n## 12. Budget\n\n| # | Budget line | Unit | Qty | Unit cost | Total | Requested from funder | Other sources |\n|---|---|---|---|---|---|---|---|\n| 1 | Venue hire | Event | [ ] | [ ] | [ ] | [ ] | [ ] |\n| 2 | Catering | Person | [ ] | [ ] | [ ] | [ ] | [ ] |\n| 3 | Production and AV | Event | [ ] | [ ] | [ ] | [ ] | [ ] |\n| 4 | Speaker and facilitator fees | Day | [ ] | [ ] | [ ] | [ ] | [ ] |\n| 5 | Participant travel support | Person | [ ] | [ ] | [ ] | [ ] | [ ] |\n| 6 | Accessibility (interpretation, captioning) | Event | [ ] | [ ] | [ ] | [ ] | [ ] |\n| 7 | Communications and documentation | Lump sum | [ ] | [ ] | [ ] | [ ] | [ ] |\n| 8 | Project coordination | Month | [ ] | [ ] | [ ] | [ ] | [ ] |\n| 9 | Volunteer support (meals, transport, training) | Person-day | [ ] | [ ] | [ ] | [ ] | [ ] |\n| 10 | Monitoring and evaluation | Lump sum | [ ] | [ ] | [ ] | [ ] | [ ] |\n| 11 | Indirect costs ([ ]% if allowed) | % | | | [ ] | [ ] | [ ] |\n| | **Total** | | | | **[ ]** | **[ ]** | **[ ]** |\n\n## 13. Budget narrative\n\nExplain each line so a reviewer can see why it's needed and how it was costed. Use quotes, rate cards or past closeout reports as the basis.\n\n| Line | Justification and basis of cost |\n|---|---|\n| 1. Venue hire | [n] events × KES [x], based on [venue quote / previous event cost]. Venues chosen for accessibility and public transport links. |\n| 2. Catering | [n] participants × [n] days × KES [x] per person, based on caterer quotes; includes vegetarian and dietary options. |\n| 3. Production and AV | Sound, screens and lighting for [n] events, based on supplier quotes. |\n| 4. Speaker and facilitator fees | [n] facilitators × [n] days at KES [x], in line with our Rate Card. Many speakers contribute pro bono; this line covers specialist facilitation. |\n| 5. Participant travel support | Enables [n] participants from outside Nairobi to attend; reimbursed against receipts. |\n| 6. Accessibility | Sign language interpretation and captioning so that deaf and hard-of-hearing participants can take part fully. |\n| 7. Communications and documentation | Photography, video and the outcome report shared with participants and partners. |\n| 8. Project coordination | [ ]% of a coordinator's time for [n] months, at KES [x] per month, to plan, manage partners and report. |\n| 9. Volunteer support | Meals, transport and training for [n] volunteers over [n] days, under our Volunteer Expense Reimbursement Policy limits. Volunteers' time is contributed, not paid. |\n| 10. Monitoring and evaluation | Surveys, follow-ups at [3] and [6] months, and analysis. |\n| 11. Indirect costs | Share of systems, compliance, insurance and finance administration, at the funder's allowed rate. |\n\n**Co-funding and in-kind:** [Partner contributions, e.g. venue in kind valued at KES [x]; volunteer time estimated at [n] hours.]\n\n**Value for money:** [Cost per participant; how we keep costs low through in-kind partnerships and volunteers.]\n\n## 14. Annexes checklist\n\n- [ ] Registration certificate and KRA PIN\n- [ ] Tax compliance certificate\n- [ ] Latest financial statements\n- [ ] Safeguarding and data protection policies\n- [ ] Letters of support from partners\n- [ ] CVs of key team members\n- [ ] Previous event reports\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/fun-004-grant-proposal-template-with-budget-narrative.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/fun-004-grant-proposal-template-with-budget-narrative.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.4"
  },
  {
   "ref": "TGC-GOV-010",
@@ -574,7 +838,8 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/gov-010-company-operating-model.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
  },
  {
   "ref": "TGC-GOV-011",
@@ -600,7 +865,143 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/gov-011-roles-responsibilities-and-delegation-of-authority-matrix.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
+ },
+ {
+  "ref": "TGC-GOV-012",
+  "title": "Strategic Plan 2027–2029",
+  "category": "governance",
+  "folder": "01",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "Our three-year direction: purpose, vision, the strategic goals for 2027–2029, priorities by year, how we will measure progress and the risks to the plan.",
+  "content": "# Strategic Plan 2027–2029\n\n## 1. Why this plan\n\nThe Gathering & Co. has proved it can deliver gatherings people remember: more than 600 attendees across our gatherings, 70+ volunteers recruited and managed, people from 25+ countries and 10+ international organisations involved. This plan sets out how we turn that start into a sustainable company over three years, without losing what makes us different: purpose first, people at the centre, and care in the details.\n\n## 2. Purpose, vision and values\n\n| | |\n|---|---|\n| **Purpose** | To bring people, ideas and opportunities into the same room, so that good things happen. |\n| **Vision for 2029** | The most trusted name in East Africa for gatherings that have a clear reason, a real community and lasting results. |\n| **Tagline** | Good things happen when people come together. |\n\n**Our principles**\n\n1. Purpose before production.\n2. People make the experience.\n3. The details matter.\n4. Different perspectives make better conversations.\n5. A gathering should leave something behind.\n\n## 3. Where we start (2026)\n\n| Strengths | Gaps |\n|---|---|\n| Delivery record with institutions, communities and international partners | Income is event-by-event, with few recurring partners |\n| A trained volunteer base and leadership team | Small team; key-person dependency on the founder |\n| Our own systems: Knowledge Hub, GatherOS, website and CMS | No operating reserve yet |\n| Platforms in development: The Gathering Summit, FuckUp Nights Nairobi, TEDx Countdown | Impact data not yet collected consistently |\n| Low fixed costs (remote-first) | Brand awareness still building |\n\n| Opportunities | Threats |\n|---|---|\n| Growing demand for purposeful convenings from development partners and companies | Economic pressure on sponsorship budgets |\n| Licensed global formats bring credibility and networks | Licence conditions and costs (insurance, frequency) |\n| Climate, youth, mental health and entrepreneurship agendas | Competition from larger agencies |\n| Universities and hubs as venue and volunteer partners | Venue, permit and security disruptions |\n\n## 4. Strategic goals\n\n| # | Goal | What success looks like by 2029 |\n|---|---|---|\n| 1 | **Signature platforms** | The Gathering Summit runs annually; FuckUp Nights Nairobi runs at least four editions a year; one licensed climate event a year (subject to licence) |\n| 2 | **Sustainable income** | Fixed costs covered by recurring income; three months' reserve; no single source above 30% of income |\n| 3 | **A thriving volunteer community** | A clear pathway from volunteer to leader; first paid roles filled from the community |\n| 4 | **Excellent, safe delivery** | Satisfaction of 4.2/5 or above; zero unresolved safeguarding incidents; every event closed out within 30 days |\n| 5 | **Proven impact** | An Annual Impact Report each year based on real data |\n| 6 | **Strong institution** | Advisory board in place; policies reviewed on time; clean financial records and compliance |\n\n## 5. Priorities by year\n\n### 2027: Establish\n\n- Launch FuckUp Nights Nairobi (four editions) and the first Gathering Summit.\n- Apply for a TEDx Countdown licence once insurance is costed and a partner secured.\n- Win three client engagements at target margin.\n- Build the reserve and keep fixed costs at the levels in the budget workbook.\n- Appoint the advisory board.\n- Collect impact data at every event.\n\n### 2028: Grow\n\n- Season sponsorship for each platform.\n- First part-time paid coordination roles (operations, partnerships, communications).\n- Grow the volunteer community and run the Volunteer Leadership track.\n- Expand client work with institutions and development partners.\n- Publish the first Annual Impact Report.\n\n### 2029: Lead\n\n- The Gathering Summit recognised as a regional convening.\n- Multi-year partnerships with two or more institutions.\n- Core paid team in place; volunteers focused on community and events.\n- Review the operating model for the next stage (Company Operating Model, stage 3).\n\n## 6. Measures\n\n| Measure | 2027 target | 2028 target | 2029 target |\n|---|---|---|---|\n| Events delivered (own and client) | [8] | [12] | [16] |\n| Total attendance | [1,200] | [2,000] | [3,000] |\n| Active volunteers | [80] | [120] | [150] |\n| Income vs budget | 100% | 100% | 100% |\n| Reserve (months of fixed costs) | [1] | [2] | [3] |\n| Largest income source share | < 45% | < 35% | < 30% |\n| Attendee satisfaction | 4.0 | 4.2 | 4.3 |\n| Policies reviewed on time | 90% | 100% | 100% |\n\nTargets in brackets are proposals for approval and are confirmed each year in the Annual Operating Plan.\n\n## 7. Risks to the plan\n\n| Risk | Response |\n|---|---|\n| Sponsorship slower than planned | Diversify income; prioritise client work; scale event costs to confirmed income |\n| Founder dependency | Delegation of authority, documented processes, leadership development |\n| Licence conditions not met | Plan dates and budgets for licence minimums early |\n| Volunteer burnout | Fair scheduling, recognition, rest, clear roles |\n| Reputational incident | Safeguarding, health and safety and crisis communications plans |\n\nThe live risk register (TGC-GOV-015) tracks these and other risks.\n\n## 8. How this plan is used\n\n- Each year's Annual Operating Plan (TGC-GOV-013) turns this plan into actions, owners, dates and a budget.\n- Progress is reviewed quarterly by the leadership team and annually with the advisory board.\n- The plan is refreshed at the end of 2029, or sooner if the company's situation changes significantly.\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/gov-012-strategic-plan-2027-2029.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/gov-012-strategic-plan-2027-2029.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.4"
+ },
+ {
+  "ref": "TGC-GOV-013",
+  "title": "Annual Operating Plan 2027",
+  "category": "governance",
+  "folder": "01",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "The 2027 plan of action: objectives, quarterly milestones, owners, events calendar, budget summary, people plan and the reporting rhythm that tracks it.",
+  "content": "# Annual Operating Plan 2027\n\n## 1. Purpose\n\nThis plan turns the Strategic Plan 2027–2029 (TGC-GOV-012) into what we will do in 2027: who does what, by when, with what money. The budget is in the Annual Operating Budget workbook (TGC-FIN-006).\n\n## 2. 2027 objectives\n\n| # | Objective | Owner | Measure |\n|---|---|---|---|\n| 1 | Launch FuckUp Nights Nairobi: four editions | Founder & CEO | 4 events; average attendance [100]+ |\n| 2 | Deliver the first Gathering Summit | Founder & CEO | Summit held; [250] attendees; net result ≥ 0 |\n| 3 | Prepare and apply for TEDx Countdown | Founder & CEO | Insurance quote, partner and application by [month] |\n| 4 | Win three client engagements | Head of Partnerships | 3 signed agreements at target margin |\n| 5 | Secure season sponsorship | Head of Partnerships | [2] season sponsors |\n| 6 | Build the reserve | Finance lead | [1] month of fixed costs by December |\n| 7 | Grow and support volunteers | Volunteer coordinator | 80 active volunteers; induction for all |\n| 8 | Strengthen governance | Founder & CEO | Advisory board appointed; all policies approved |\n| 9 | Measure impact | Communications lead | Survey at every event; data for the 2027 report |\n\n## 3. Events calendar (planning)\n\n| Month | Event | Lead |\n|---|---|---|\n| March | FuckUp Nights Nairobi Vol. 1 | [Name] |\n| April | Client engagement 1 | [Name] |\n| June | FuckUp Nights Nairobi Vol. 2 | [Name] |\n| July | Client engagement 2 | [Name] |\n| September | FuckUp Nights Nairobi Vol. 3 | [Name] |\n| October | TEDx Countdown (subject to licence) · Client engagement 3 | [Name] |\n| November | The Gathering Summit | Founder & CEO |\n| December | FuckUp Nights Nairobi Vol. 4 · Volunteer awards | [Name] |\n\n## 4. Quarterly milestones\n\n| Quarter | Milestones |\n|---|---|\n| Q1 | Library approved in the Knowledge Hub; FuckUp Nights licence active; season sponsorship prospectus; Vol. 1 delivered; advisory board invitations sent |\n| Q2 | Client engagement 1; Vol. 2; Summit concept and partners; TEDx insurance quotes; first quarterly review |\n| Q3 | Client engagement 2; Vol. 3; Summit sponsorship at 50% (go/no-go); TEDx application |\n| Q4 | Summit; TEDx Countdown (if licensed); client engagement 3; Vol. 4; volunteer awards; 2028 plan and budget |\n\n## 5. Budget summary\n\nThe budget, cash flow and events plan are in the workbook. Key rules for 2027:\n\n- No supplier booking without confirmed income or written approval of the risk.\n- Deposits before client delivery.\n- Surplus allocated under the Funding Allocation and Use Schedule (TGC-FIN-004).\n- Fixed costs reviewed every quarter.\n\n## 6. People plan\n\n| Area | 2027 action |\n|---|---|\n| Leadership | Confirm roles and delegation; appoint Finance, Communications and Volunteer coordinator leads (volunteer or paid as budget allows) |\n| Volunteers | Induction for every new volunteer; team leads for each platform; recognition programme |\n| Interns and fellows | [2] placements with learning plans |\n| Specialists | Pool of photographers, designers, AV and production contractors under the contractor agreement |\n\n## 7. Reporting rhythm\n\n| Report | Frequency | To |\n|---|---|---|\n| Leadership check-in | Weekly | Leadership team |\n| Monthly Finance and Expense Report | Monthly | Founder & CEO |\n| Quarterly review (budget, risks, objectives) | Quarterly | Leadership team, advisory board |\n| Event closeout and debrief | After each event | Leadership team |\n| Annual review | December | Leadership team, advisory board |\n\n## 8. Approval\n\n| Role | Name | Date |\n|---|---|---|\n| Founder & CEO | [Name] | [Date] |\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/gov-013-annual-operating-plan-2027.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/gov-013-annual-operating-plan-2027.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.4"
+ },
+ {
+  "ref": "TGC-GOV-014",
+  "title": "Advisory Board Terms of Reference and Adviser Code",
+  "category": "governance",
+  "folder": "01",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": true,
+  "description": "The purpose, membership, meetings and limits of the advisory board, and the code of conduct every adviser signs.",
+  "content": "# Advisory Board Terms of Reference and Adviser Code\n\n## Part A: Terms of reference\n\n### 1. Purpose\n\nThe advisory board gives The Gathering & Co. independent advice, challenge, introductions and support as it grows. It does not manage the company or make decisions for it.\n\n### 2. Role\n\nThe board will:\n\n- advise on strategy, the Annual Operating Plan and new platforms;\n- review progress, risks and impact at least twice a year;\n- open doors to partners, sponsors, funders and speakers;\n- act as ambassadors where they are comfortable doing so;\n- offer expertise in their field when asked;\n- support the leadership team's development.\n\n### 3. What the board does not do\n\n- It has no legal authority, fiduciary duty or power to bind the company.\n- It does not approve budgets, contracts or appointments. Those follow the Delegation of Authority Matrix (TGC-GOV-011).\n- Advisers do not direct staff, volunteers or contractors.\n\n### 4. Membership\n\n| Item | Detail |\n|---|---|\n| Size | [3–7] advisers |\n| Mix | Events and hospitality; partnerships and sponsorship; finance and governance; communications; law; sector expertise (climate, youth, mental health, entrepreneurship); community |\n| Diversity | We aim for a balance of gender, age, background and perspective |\n| Appointment | Invited by the Founder & CEO; confirmed by an engagement letter (TGC-CON-006) |\n| Term | [2] years, renewable once |\n| Chair | An adviser chosen by the board with the Founder & CEO's agreement, or the Founder & CEO convenes |\n| Remuneration | Pro bono unless agreed otherwise; approved expenses reimbursed; complimentary access to our events |\n\n### 5. Meetings\n\n- [Four] meetings a year, mostly online; one in person around a flagship event.\n- Papers sent at least [5] days before.\n- Short notes of advice and actions are kept in the Decision Log (TGC-GOV-016).\n- Quorum is not required, because the board advises rather than decides.\n\n### 6. Information and confidentiality\n\nAdvisers receive information marked internal or confidential as needed. They keep it confidential under their engagement letter and the Confidentiality Policy (TGC-POL-006).\n\n### 7. Conflicts of interest\n\nAdvisers declare interests on appointment and when they arise, and step back from discussion where a conflict exists (Conflict of Interest Policy, TGC-POL-009).\n\n### 8. Review\n\nThe board and the Founder & CEO review how well the board is working once a year.\n\n## Part B: Adviser Code\n\nAs an adviser to The Gathering & Co., I will:\n\n1. Act in good faith and in the best interests of the company and the communities it serves.\n2. Give honest, independent advice, including when it is difficult to hear.\n3. Keep confidential information confidential, during and after my term.\n4. Declare any conflict of interest promptly and step back where needed.\n5. Not use my role for personal gain, or accept gifts or benefits connected to the company beyond modest hospitality.\n6. Represent the company accurately and only as agreed; I will not speak on its behalf without approval.\n7. Treat everyone with respect and follow the Code of Conduct and Safeguarding Policy at company events.\n8. Attend meetings regularly and prepare for them.\n9. Tell the Founder & CEO if I can no longer meet these commitments.\n\n| Name | Signature | Date |\n|---|---|---|\n| [Name] | [Signature] | [Date] |\n\n## Annex: Declaration of interests\n\n| Organisation | Role or interest | Relevance to The Gathering & Co. |\n|---|---|---|\n| [Organisation] | [Role] | [Relevance] |\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/gov-014-advisory-board-terms-of-reference-and-adviser-code.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/gov-014-advisory-board-terms-of-reference-and-adviser-code.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.4"
+ },
+ {
+  "ref": "TGC-GOV-015",
+  "title": "Risk Register",
+  "category": "governance",
+  "folder": "12",
+  "owner": "Director of Operations & Event Production",
+  "department": "Operations",
+  "classification": "confidential",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "How we score and track risks, and the starting register of organisational and event risks. The live register is kept in Registers → Risks in the Knowledge Hub.",
+  "content": "# Risk Register\n\n## 1. How to use this register\n\nThe live register is in the Knowledge Hub under **Registers → Risks**, where anyone with access can add a risk and owners update it. This document explains the scoring and holds the starting set of risks, under the Risk Management Policy (TGC-POL-020).\n\n- **Review:** every risk owner monthly; the leadership team quarterly; every event has its own Event Risk Assessment (TGC-EVT-010).\n- **Escalate** any risk scoring 15 or more to the Founder & CEO immediately.\n\n## 2. Scoring\n\n**Likelihood (L):** 1 Rare · 2 Unlikely · 3 Possible · 4 Likely · 5 Almost certain\n**Impact (I):** 1 Minimal · 2 Minor · 3 Moderate · 4 Major · 5 Severe\n**Score = L × I**\n\n| Score | Rating | Response |\n|---|---|---|\n| 1–4 | Low | Accept and monitor |\n| 5–9 | Medium | Reduce; owner reviews monthly |\n| 10–14 | High | Active treatment plan; leadership review |\n| 15–25 | Critical | Immediate action; Founder & CEO decides |\n\n## 3. Starting register\n\n| ID | Risk | Category | L | I | Score | Controls in place | Further action | Owner | Status |\n|---|---|---|---|---|---|---|---|---|---|\n| R01 | Sponsorship income below plan | Financial | 4 | 4 | 16 | Diversified income targets; go/no-go points | Season packages; client pipeline; scale costs to confirmed income | Head of Partnerships | Open |\n| R02 | Cash shortfall before events | Financial | 4 | 4 | 16 | Deposits before delivery; cash flow sheet | Build reserve; stage supplier payments | Finance lead | Open |\n| R03 | Key-person dependency on the founder | Organisational | 4 | 4 | 16 | Delegation of authority; documented processes | Appoint function leads; advisory board | Founder & CEO | Open |\n| R04 | Venue cancels or becomes unusable | Operational | 2 | 5 | 10 | Venue agreements with cancellation terms | Backup venue list per event (Business Continuity Plan) | Director of Operations | Open |\n| R05 | Safeguarding incident at an event | Safeguarding | 2 | 5 | 10 | Safeguarding policy; designated lead; briefing pack | Training for leads; consent forms for children | Designated safeguarding lead | Open |\n| R06 | Injury or medical emergency | Health & safety | 3 | 4 | 12 | First aid at events; risk assessments | Venue checks; emergency plans in run sheets | Director of Operations | Open |\n| R07 | Personal data breach | Data / legal | 3 | 4 | 12 | Data protection policy; access controls; breach procedure | Two-step sign-in; staff awareness; data minimisation | Knowledge Hub administrator | Open |\n| R08 | Licence breach (TEDx, FuckUp Nights) | Legal / reputational | 2 | 4 | 8 | Licensed Event Brands Guide; brand manuals | Pre-event licence checklist | Founder & CEO | Open |\n| R09 | Licence minimum frequency missed (FuckUp Nights) | Legal | 3 | 3 | 9 | Four dates planned | Speaker pipeline; venue partner | Founder & CEO | Open |\n| R10 | Payment provider or ticketing failure | Operational | 2 | 3 | 6 | Two payment options | Manual registration fallback | Finance lead | Open |\n| R11 | Volunteer no-shows or burnout | People | 3 | 3 | 9 | Rotas, recognition, reserves list | Over-recruit by [15%]; shift limits | Volunteer coordinator | Open |\n| R12 | Reputational damage from a sponsor | Reputational | 2 | 4 | 8 | Sponsorship policy; due diligence | Enhanced checks for case-by-case sectors | Head of Partnerships | Open |\n| R13 | Fraud or misuse of funds | Financial | 2 | 4 | 8 | Two-person approval; receipts | Anti-Fraud and Anti-Bribery Policy; monthly reconciliation | Finance lead | Open |\n| R14 | Systems outage or account takeover | Technology | 2 | 4 | 8 | Two-step verification; backups | Library export; access reviews | Knowledge Hub administrator | Open |\n| R15 | Security incident or civil unrest on event day | External | 2 | 5 | 10 | Security provider; venue plan | Monitor advisories; postponement plan | Director of Operations | Open |\n| R16 | Extreme weather affecting outdoor elements | External | 3 | 3 | 9 | Indoor fallback | Weather check 72 hours before | Director of Operations | Open |\n| R17 | Non-compliance with tax or statutory filings | Legal | 2 | 4 | 8 | Accountant; compliance calendar | Licences & Subscriptions sheet reminders | Finance lead | Open |\n| R18 | Misrepresenting volunteers as unpaid workers | Legal / people | 2 | 4 | 8 | Operating model; engagement types | Engagement check for every role | Volunteer coordinator | Open |\n\n## 4. Closing a risk\n\nA risk is closed when it no longer applies (for example, the event has ended). Closed risks stay in the register for the record.\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/gov-015-risk-register.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/gov-015-risk-register.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.4"
+ },
+ {
+  "ref": "TGC-GOV-016",
+  "title": "Decision Log and Leadership Meeting Minutes Template",
+  "category": "governance",
+  "folder": "01",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "confidential",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "How significant decisions are recorded, the decision log format, and the template for leadership meeting minutes with actions.",
+  "content": "# Decision Log and Leadership Meeting Minutes Template\n\n## 1. Why we keep a decision log\n\nIn a remote-first team, decisions made on calls can be forgotten or misremembered. The decision log records every significant decision, who made it, why, and what it commits us to, so anyone can see what was decided and auditors, partners and future team members can follow the reasoning.\n\n## 2. What must be logged\n\n- Approvals above the limits in the Delegation of Authority Matrix (TGC-GOV-011)\n- Starting, cancelling or postponing an event or platform\n- Accepting a sponsor, partner or funder under enhanced due diligence\n- Applying for or renewing a licence\n- Allocating surplus or using the reserve\n- Policy approvals and exceptions to policy\n- Responses to serious incidents, complaints or breaches\n- Advice from the advisory board that we act on\n\n## 3. Decision log\n\n| Ref | Date | Decision | Options considered | Reason | Decided by | Cost / commitment | Linked records | Review date |\n|---|---|---|---|---|---|---|---|---|\n| D-27-001 | [Date] | [What was decided] | [Options] | [Why] | [Name, role] | KES [amount] | [Document refs, project] | [Date] |\n| D-27-002 | [Date] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |\n\n## 4. Leadership meeting minutes template\n\n| Field | Detail |\n|---|---|\n| Meeting | [Leadership check-in / quarterly review / advisory board] |\n| Date and time | [Date, time] |\n| Where | [Video call / venue] |\n| Chair | [Name] |\n| Notes by | [Name] |\n| Present | [Names] |\n| Apologies | [Names] |\n\n### Agenda\n\n1. Actions from the last meeting\n2. Pipeline: clients, sponsors, partners\n3. Events: status, risks, decisions needed\n4. Money: cash, budget vs actual, approvals\n5. People: volunteers, contractors, welfare\n6. Governance: policies, compliance, incidents\n7. Any other business\n\n### Notes\n\n| Item | Discussion (key points only) |\n|---|---|\n| 1 | [ ] |\n| 2 | [ ] |\n\n### Decisions\n\n| # | Decision | Decided by | Logged as |\n|---|---|---|---|\n| 1 | [Decision] | [Name] | D-[YY]-[NNN] |\n\n### Actions\n\n| # | Action | Owner | Due | Status |\n|---|---|---|---|---|\n| 1 | [Action] | [Name] | [Date] | [Open / done] |\n\n### Next meeting\n\n[Date, time]\n\nMinutes are approved at the next meeting and filed in the Knowledge Hub (folder 01).\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/gov-016-decision-log-and-leadership-meeting-minutes-template.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/gov-016-decision-log-and-leadership-meeting-minutes-template.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.4"
  },
  {
   "ref": "TGC-MEL-001",
@@ -626,7 +1027,8 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/mel-001-monitoring-evaluation-and-impact-framework.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
  },
  {
   "ref": "TGC-OPS-019",
@@ -652,7 +1054,89 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/ops-019-data-breach-response-procedure.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
+ },
+ {
+  "ref": "TGC-OPS-020",
+  "title": "Business Continuity Plan for Events",
+  "category": "operations",
+  "folder": "12",
+  "owner": "Director of Operations & Event Production",
+  "department": "Operations",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": true,
+  "description": "What we do when something important fails: venue loss, key person unavailable, supplier no-show, payment or ticketing outage, power or internet failure, systems outage, severe weather, security incidents and postponement.",
+  "content": "# Business Continuity Plan for Events\n\n## 1. Purpose\n\nEvents have fixed dates and many dependencies. This plan sets out how we keep a gathering going, or postpone it safely, when something important fails. It applies the Business Continuity Guidelines (TGC-POL-022) to event delivery.\n\n## 2. Roles in a disruption\n\n| Role | Who | Responsibility |\n|---|---|---|\n| Incident lead | Event lead (or Director of Operations) | Decides on the day, coordinates the response |\n| Deputy | Named in each run sheet | Takes over if the incident lead is unavailable |\n| Communications | Communications lead | Messages to guests, partners and social media, approved by the Founder & CEO |\n| Finance | Finance lead | Emergency spending within limits; refunds |\n| Decision on cancellation or postponement | Founder & CEO | With the incident lead and partners |\n\n## 3. Before every event\n\n- Name a deputy for every critical role in the run sheet.\n- Keep a contact sheet (offline copy on phones) with all suppliers, venue duty manager, security, first aid and partners.\n- List a backup venue, a backup AV supplier and a backup caterer for flagship events.\n- Keep printed copies of the run sheet, guest list and registration list.\n- Agree a messaging template for delays, changes and cancellation.\n- Confirm the emergency spending limit for the event day: up to KES [50,000] by the incident lead, reported the same day.\n\n## 4. Scenarios and responses\n\n| Scenario | Immediate response | Recovery |\n|---|---|---|\n| **Venue becomes unavailable** (before the day) | Confirm in writing; check the agreement's terms; contact backup venues | Move or postpone; notify guests within [24] hours; reissue tickets |\n| **Venue unusable on the day** (power, flood, safety) | Evacuate if needed; hold guests safely; assess with the venue | Move to a nearby fallback space or postpone; refunds per Event Terms |\n| **Key person unavailable** (host, lead, speaker) | Deputy steps in; use the briefing notes | Reschedule a speaker slot; host script ready for a stand-in |\n| **Supplier no-show** (AV, catering, transport) | Call the supplier and backup; adjust the run sheet | Recover costs under the supplier agreement |\n| **Ticketing or payment provider down** | Switch to the backup method (M-Pesa till / manual list) | Reconcile afterwards; record manual payments with receipts |\n| **Registration system or internet down** | Use printed lists and manual badges | Upload attendance afterwards |\n| **Power failure** | Venue generator; acoustic fallback for short sessions | Adjust programme |\n| **Systems outage** (Hub, GatherOS, email) | Use offline copies; phone tree | Restore from the library export; record a decision log entry |\n| **Severe weather** | Check forecast 72 hours ahead; activate indoor plan | Adjust times; inform guests |\n| **Security incident or unrest** | Follow security and police advice; keep guests inside or evacuate | Postpone if advised; welfare check for team and guests |\n| **Public health measures** | Follow official directions | Hybrid or postpone |\n| **Data breach** | Follow the Data Breach Response Procedure (TGC-OPS-019) | Notify where required within 72 hours |\n| **Reputational crisis** | Pause scheduled posts; holding statement within [2] hours | Crisis communications per the Social Media Policy |\n\n## 5. Postponement and cancellation\n\n1. The Founder & CEO decides, consulting the incident lead and key partners.\n2. Communications lead notifies guests, speakers, partners and suppliers, in that order, by email and on our channels.\n3. Refunds and transfers follow the Event Terms, Ticketing, Refund and Cancellation Policy (TGC-POL-029).\n4. Sponsor benefits follow the Sponsorship Agreement.\n5. Record the decision in the Decision Log (TGC-GOV-016).\n\n## 6. After a disruption\n\n- Debrief within [5] working days.\n- Update the risk register and this plan.\n- Settle costs and recover what we can under contracts and insurance.\n- Thank the team and look after anyone affected.\n\n## 7. Testing\n\nThe plan is walked through with the event team before every flagship event and reviewed every 12 months.\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/ops-020-business-continuity-plan-for-events.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/ops-020-business-continuity-plan-for-events.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.4"
+ },
+ {
+  "ref": "TGC-OPS-021",
+  "title": "Public Complaints Form and Handling Procedure",
+  "category": "operations",
+  "folder": "12",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "The public complaints form for attendees, partners and members of the public, and the steps, timelines and records for handling complaints fairly.",
+  "content": "# Public Complaints Form and Handling Procedure\n\n## Part A: Complaints form (public)\n\nWe want every gathering to be a good experience. If something went wrong, please tell us. We'll listen, look into it and reply.\n\n| Field | Your answer |\n|---|---|\n| Your name | [Name] (you may complain anonymously, but we can't reply without contact details) |\n| Email or phone | [Contact] |\n| Your connection to us | [ ] Attendee [ ] Speaker [ ] Partner or sponsor [ ] Supplier [ ] Volunteer [ ] Member of the public [ ] Other |\n| Event or service (if any) | [Event name, date] |\n| What happened? | [Please describe, including dates, places and people if known] |\n| What would you like us to do? | [Answer] |\n| Have you raised this with anyone already? | [Who and when] |\n\n- [ ] I agree that The Gathering & Co. may use this information to investigate and respond to my complaint.\n\n**Safeguarding or safety concerns:** if anyone is at risk, please contact [safeguarding lead, phone] straight away. In an emergency, call 999 or 112.\n\nSend to: complaints@thegatheringandco.online [or use the form on our website].\n\n## Part B: Handling procedure (internal)\n\n### 1. Principles\n\nFair, prompt, confidential, and focused on putting things right and learning. Complaints never lead to anyone being treated worse.\n\n### 2. Steps and timelines\n\n| Step | What happens | Timeline | Who |\n|---|---|---|---|\n| 1. Receive | Log in the complaints register; acknowledge | Within [2] working days | Communications lead |\n| 2. Assess | Decide the route: service complaint, conduct, safeguarding, data protection, financial | Within [3] working days | Founder & CEO or delegate |\n| 3. Investigate | Gather facts; talk to those involved | Within [15] working days | Assigned investigator (not involved in the matter) |\n| 4. Respond | Written response with findings and any remedy | Within [20] working days of receipt | Founder & CEO or delegate |\n| 5. Review (if asked) | Second look by someone not involved, or an adviser | Within [15] working days of request | Founder & CEO / advisory board member |\n| 6. Learn | Actions recorded; trends reviewed quarterly | Ongoing | Leadership team |\n\nIf more time is needed, we tell the complainant why and when to expect a reply.\n\n### 3. Special routes\n\n| Type | Route |\n|---|---|\n| Safeguarding | Safeguarding Policy and Child Protection Guidelines: immediate referral to the designated safeguarding lead |\n| Harassment or discrimination | Anti-Harassment and Non-Discrimination Policy |\n| Personal data | Data Subject Request Procedure (TGC-OPS-022) and Data Breach Response Procedure (TGC-OPS-019) |\n| Fraud or bribery | Anti-Fraud and Anti-Bribery Policy; Whistleblowing Procedure |\n| Refunds | Event Terms, Ticketing, Refund and Cancellation Policy |\n\n### 4. Complaints register\n\n| Ref | Date received | Channel | Type | Summary | Assigned to | Acknowledged | Responded | Outcome | Actions | Closed |\n|---|---|---|---|---|---|---|---|---|---|---|\n| C-[YY]-001 | [Date] | [Email / form / in person] | [ ] | [ ] | [Name] | [Date] | [Date] | [Upheld / partly / not upheld] | [ ] | [Date] |\n\nThe register is a confidential record, kept for [3] years after closure.\n\n### 5. Related\n\nComplaints and Incident Reporting Procedure (TGC-POL-013) covers internal incidents and complaints by team members.\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/ops-021-public-complaints-form-and-handling-procedure.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/ops-021-public-complaints-form-and-handling-procedure.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.4"
+ },
+ {
+  "ref": "TGC-OPS-022",
+  "title": "Data Subject Request Procedure and Tracker",
+  "category": "operations",
+  "folder": "10",
+  "owner": "Knowledge Hub Administrator",
+  "department": "Knowledge & Systems",
+  "classification": "confidential",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "How we handle requests from people to access, correct, delete, object to or move their personal data under the Kenya Data Protection Act, 2019, with the request form and the tracker (live in Registers → Data requests).",
+  "content": "# Data Subject Request Procedure and Tracker\n\n## 1. Purpose\n\nUnder the Kenya Data Protection Act, 2019, people can ask us to access, correct or delete their personal data, object to its use, or move it. This procedure makes sure every request is recognised, verified, answered on time and recorded. The live tracker is in the Knowledge Hub under **Registers → Data requests**.\n\n## 2. Recognising a request\n\nA request can arrive in any form: email, social media message, a conversation at an event, or the website form. It doesn't need to mention the law. Anyone who receives one passes it to the data protection lead (Knowledge Hub administrator) **the same day**.\n\n## 3. Types of request\n\n| Right | What the person asks | What we do |\n|---|---|---|\n| Access | \"What data do you hold about me?\" | Provide a copy of their data and how it's used |\n| Correction | \"My details are wrong.\" | Correct or complete them |\n| Deletion | \"Delete my data.\" | Delete unless we must keep it by law (e.g. financial records) or for a legal claim; explain any data we keep |\n| Objection | \"Stop using my data for X.\" | Stop, unless we have compelling legitimate grounds; always stop direct marketing |\n| Portability | \"Send my data to me / another organisation.\" | Provide it in a common electronic format where applicable |\n| Withdraw consent | \"I no longer consent.\" | Stop processing that relied on consent |\n\n## 4. Steps\n\n| Step | Action | Timeline |\n|---|---|---|\n| 1 | Log the request in the tracker | Same day |\n| 2 | Acknowledge receipt | Within [3] working days |\n| 3 | Verify identity proportionately (e.g. reply from the same email; ask one confirming detail). Never ask for more than needed | Before releasing data |\n| 4 | Search all systems: Knowledge Hub, GatherOS, website CMS and registrations, email, ticketing, shared drives, spreadsheets, suppliers who hold data for us | Within [10] working days |\n| 5 | Prepare the response; remove other people's personal data | — |\n| 6 | Founder & CEO approves responses that refuse or limit a request | — |\n| 7 | Respond in writing | Within the period required by the Act and regulations (aim: [14] days; never beyond the legal deadline) |\n| 8 | Record the outcome and close | Same day as response |\n\n## 5. Refusals\n\nWe may refuse or limit a request only where the law allows (for example, where it would reveal another person's data, or we must keep the data by law). We explain why and tell the person they can complain to the Office of the Data Protection Commissioner.\n\n## 6. Request form (for the website)\n\n| Field | Answer |\n|---|---|\n| Name | [Name] |\n| Email and phone | [Contact] |\n| Your connection to us | [Attendee / volunteer / partner / website user / other] |\n| What would you like us to do? | [ ] See my data [ ] Correct it [ ] Delete it [ ] Stop using it for: [ ] [ ] Send it to me / another organisation [ ] Withdraw consent |\n| Details | [Which events, dates or accounts, to help us find your data] |\n\n## 7. Tracker\n\n| Ref | Date received | Requester | Type | Channel | Identity verified | Systems searched | Due date | Response date | Outcome | Handled by |\n|---|---|---|---|---|---|---|---|---|---|---|\n| DSR-[YY]-001 | [Date] | [Name] | [Access] | [Email] | [Y/N, date] | [List] | [Date] | [Date] | [Completed / partly / refused (reason)] | [Name] |\n\nTracker entries are kept for [3] years after closure.\n\n## 8. Related\n\nPrivacy Notice (TGC-POL-037) · Data Protection and Privacy Policy (TGC-POL-005) · Data Breach Response Procedure (TGC-OPS-019) · Records Retention and Disposal Schedule (TGC-POL-014)\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/ops-022-data-subject-request-procedure-and-tracker.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/ops-022-data-subject-request-procedure-and-tracker.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.4"
  },
  {
   "ref": "TGC-PAR-004",
@@ -678,7 +1162,8 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/par-004-partnership-and-sponsor-due-diligence-checklist.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
  },
  {
   "ref": "TGC-PAR-005",
@@ -691,7 +1176,7 @@ export const ADDITIONS: AdditionDocument[] = [
   "approvalAuthority": "Founder & Chief Executive Officer",
   "requiresAck": false,
   "description": "General introduction to The Gathering & Co. for clients, partners and anyone we work with: who we are, track record, services, how we work, our work, platforms, leadership and how a project starts.",
-  "content": "# Organisation Pitch Deck\n\nGeneral introduction to The Gathering & Co. for clients, partners and anyone we work with: who we are, track record, services, how we work, our work, platforms, leadership and how a project starts.\n\nThe designed deck is attached as PowerPoint and PDF. The slide text is below so it can be searched, reviewed and edited here before the deck is updated.\n\n## Slide 1: Good things happen when people come together.\n\n- An event strategy and experiences company based in Nairobi, Kenya. We create conferences, convenings, brand experiences and community gatherings that bring people, ideas and opportunities into the same room.\n\n## Slide 2: Gatherings with a reason\n\n- The Gathering & Co. is an event strategy and experiences company based in Nairobi, Kenya. We create and deliver conferences, convenings, brand experiences and community gatherings that bring people, ideas and opportunities into the same room.\n- Purpose first\n- Every project starts with why people are gathering\n- People-centred\n- The people in the room give a gathering its meaning\n- We work with institutions, companies and communities from the first idea to the day itself and what follows. Every project starts with the reason people are gathering; the programme, the experience and the operations are designed around it.\n- Detail-driven\n- Calm, careful delivery on the day\n- Lasting value\n- Relationships and action that outlive the event\n\n## Slide 3: What we have delivered so far\n\n- 600+\n- 70+\n- 25+\n- 10+\n- attendees across our gatherings\n- volunteers recruited and managed\n- countries represented\n- international organisations involved\n- Figures across gatherings hosted, delivered or supported by The Gathering & Co. and its founder.\n\n## Slide 4: Seven services, from idea to impact\n\n- And: Moderation, Speaking & Panels. Our leadership team moderates panels, hosts programmes and speaks at events run by others.\n- Event Strategy & Concept Development\n- Conferences & Convenings\n- Event Management & Production\n- Find the reason before choosing the room. Concept, positioning, audience, format and programme architecture.\n- Conferences, summits, policy dialogues, roundtables and consultations with substance and good conversation.\n- Venues, suppliers, budgets, run sheets, crews and calm delivery on the day.\n- Brand Experiences & Activations\n- Partnerships & Community Engagement\n- Event Communications & Content\n- Launches, activations and corporate experiences that connect organisations with people.\n- Sponsorship, institutional engagement and community relationships around each gathering.\n- Campaigns, live coverage, documentation and reporting before, during and after.\n\n## Slide 5: From the first conversation to what comes after\n\n- 2\n- 4\n- 6\n- Discover\n- Conceptualise\n- Design\n- Coordinate\n- Produce\n- Extend\n- Objective, audience, context and what success looks like.\n- The idea, format, programme and experience.\n- The environment, guest journey and creative direction.\n- People, partners, suppliers and operations in one plan.\n- Calm, experienced delivery with a clear run of show.\n- Capture what happened, report back and build on it.\n\n## Slide 6: Selected gatherings\n\n\n\n| Gathering | Our role | Scale |\n| --- | --- | --- |\n| Generation Mental Health Conference | Hosted and delivered by The Gathering & Co. | 300+ participants · 25+ countries |\n| Africa Childcare Forum 2026 | Social media and live communications, Mombasa | 13–15 October 2026 |\n| TEDxRiaraUniversity | Organised by our founder in collaboration with Riara University | 105 attendees |\n| Gor Mahia Book Launch | Event management by The Gathering & Co. | 200+ guests |\n\n## Slide 7: Gatherings we create and host\n\n- The Gathering Summit\n- FuckUp Nights Nairobi\n- TEDx Countdown\n- In development. Our flagship convening for people shaping institutions, enterprise, leadership and the future.\n- In development. Honest stories of failure, resilience and learning from entrepreneurs, professionals and creatives.\n- Proposed. A climate-focused event on innovation, policy, sustainability and the future.\n\n## Slide 8: What partners and clients get\n\n- With The Gathering & Co.\n- How we keep standards\n- A clear reason and design for every gathering\n- One team from concept to closeout report\n- A trained volunteer and crew base of 70+ people\n- Strong partner, sponsor and community networks\n- Written policies for safety, safeguarding and data\n- Approved budgets before commitments\n- Signed agreements for every partner and supplier\n- Safeguarding and health and safety plans for every event\n- Data handled under the Kenya Data Protection Act, 2019\n- Reports with evidence within 21 days\n\n## Slide 9: The people who lead our gatherings\n\n- JS\n- MO\n- LS\n- Jack Sedah Jr.\n- Marvin Dennis Omondi Oyoo\n- Loraine (LoLo) Sagini\n- Founder & Chief Executive Officer\n- Director of Operations & Event Production\n- Head of Partnerships & Sponsorships\n- Leads the company's vision, strategy and growth, client and partner relationships, and its original platforms.\n- Turns plans into gatherings that run smoothly: suppliers, venues, logistics, run sheets, crews and the event day.\n- Builds and looks after the sponsors, institutions and partners that help our gatherings happen.\n\n## Slide 10: How a project starts\n\n- 2\n- 4\n- Brief\n- Discovery\n- Proposal\n- Agreement\n- Delivery\n- Share your goals using our client brief\n- A call to understand purpose, audience and budget\n- Concept, scope, timeline and fees\n- Signed agreement and deposit\n- Planning, production and reporting\n\n## Slide 11: Let's bring people together.\n\n- info@thegatheringandco.online · partnerships@thegatheringandco.online · thegatheringandco.online · cal.com/thegathering-co\n\n",
+  "content": "# Organisation Pitch Deck\n\nGeneral introduction to The Gathering & Co. for clients, partners and anyone we work with: who we are, track record, services, how we work, our work, platforms, leadership and how a project starts.\n\nThe designed deck is attached as PowerPoint and PDF. The slide text is below so it can be searched, reviewed and edited here before the deck is updated.\n\n## Slide 1: Good things happen when people come together.\n\n- An event strategy and experiences company based in Nairobi, Kenya. We create conferences, convenings, brand experiences and community gatherings that bring people, ideas and opportunities into the same room.\n\n## Slide 2: Gatherings with a reason\n\n- The Gathering & Co. is an event strategy and experiences company based in Nairobi, Kenya. We create and deliver conferences, convenings, brand experiences and community gatherings that bring people, ideas and opportunities into the same room.\n- Purpose first\n- Every project starts with why people are gathering\n- People-centred\n- The people in the room give a gathering its meaning\n- We work with institutions, companies and communities from the first idea to the day itself and what follows. Every project starts with the reason people are gathering; the programme, the experience and the operations are designed around it.\n- Detail-driven\n- Calm, careful delivery on the day\n- Lasting value\n- Relationships and action that outlive the event\n\n## Slide 3: What we have delivered so far\n\n- 600+\n- 70+\n- 25+\n- 10+\n- attendees across our gatherings\n- volunteers recruited and managed\n- countries represented\n- international organisations involved\n- Figures across gatherings hosted, delivered or supported by The Gathering & Co. and its founder.\n\n## Slide 4: Seven services, from idea to impact\n\n- And: Moderation, Speaking & Panels. Our leadership team moderates panels, hosts programmes and speaks at events run by others.\n- Event Strategy & Concept Development\n- Conferences & Convenings\n- Event Management & Production\n- Find the reason before choosing the room. Concept, positioning, audience, format and programme architecture.\n- Conferences, summits, policy dialogues, roundtables and consultations with substance and good conversation.\n- Venues, suppliers, budgets, run sheets, crews and calm delivery on the day.\n- Brand Experiences & Activations\n- Partnerships & Community Engagement\n- Event Communications & Content\n- Launches, activations and corporate experiences that connect organisations with people.\n- Sponsorship, institutional engagement and community relationships around each gathering.\n- Campaigns, live coverage, documentation and reporting before, during and after.\n\n## Slide 5: From the first conversation to what comes after\n\n- Discover\n- Conceptualise\n- Design\n- Coordinate\n- Produce\n- Extend\n- Objective, audience, context and what success looks like.\n- The idea, format, programme and experience.\n- The environment, guest journey and creative direction.\n- People, partners, suppliers and operations in one plan.\n- Calm, experienced delivery with a clear run of show.\n- Capture what happened, report back and build on it.\n\n## Slide 6: Selected gatherings\n\n\n\n| Gathering | Our role | Scale |\n| --- | --- | --- |\n| Generation Mental Health Conference | Hosted and delivered by The Gathering & Co. | 300+ participants · 25+ countries |\n| Africa Childcare Forum 2026 | Social media and live communications, Mombasa | 13–15 October 2026 |\n| TEDxRiaraUniversity | Organised by our founder in collaboration with Riara University | 105 attendees |\n| Gor Mahia Book Launch | Event management by The Gathering & Co. | 200+ guests |\n\n## Slide 7: Gatherings we create and host\n\n- The Gathering Summit\n- FuckUp Nights Nairobi\n- TEDx Countdown\n- In development. Our flagship convening for people shaping institutions, enterprise, leadership and the future.\n- In development. Honest stories of failure, resilience and learning from entrepreneurs, professionals and creatives.\n- Proposed. A climate-focused event on innovation, policy, sustainability and the future.\n\n## Slide 8: What partners and clients get\n\n- With The Gathering & Co.\n- How we keep standards\n- A clear reason and design for every gathering\n- One team from concept to closeout report\n- A trained volunteer and crew base of 70+ people\n- Strong partner, sponsor and community networks\n- Written policies for safety, safeguarding and data\n- Approved budgets before commitments\n- Signed agreements for every partner and supplier\n- Safeguarding and health and safety plans for every event\n- Data handled under the Kenya Data Protection Act, 2019\n- Reports with evidence within 21 days\n\n## Slide 9: The people who lead our gatherings\n\n- JS\n- MO\n- LS\n- Jack Sedah Jr.\n- Marvin Dennis Omondi Oyoo\n- Loraine (LoLo) Sagini\n- Founder & Chief Executive Officer\n- Director of Operations & Event Production\n- Head of Partnerships & Sponsorships\n- Leads the company's vision, strategy and growth, client and partner relationships, and its original platforms.\n- Turns plans into gatherings that run smoothly: suppliers, venues, logistics, run sheets, crews and the event day.\n- Builds and looks after the sponsors, institutions and partners that help our gatherings happen.\n\n## Slide 10: How a project starts\n\n- Brief\n- Discovery\n- Proposal\n- Agreement\n- Delivery\n- Share your goals using our client brief\n- A call to understand purpose, audience and budget\n- Concept, scope, timeline and fees\n- Signed agreement and deposit\n- Planning, production and reporting\n\n## Slide 11: Let's bring people together.\n\n- info@thegatheringandco.online · partnerships@thegatheringandco.online · thegatheringandco.online · cal.com/thegathering-co\n\n",
   "fileFormat": "PPTX",
   "files": [
    {
@@ -704,7 +1189,8 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/par-005-organisation-pitch-deck.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
  },
  {
   "ref": "TGC-PAR-006",
@@ -717,7 +1203,7 @@ export const ADDITIONS: AdditionDocument[] = [
   "approvalAuthority": "Founder & Chief Executive Officer",
   "requiresAck": false,
   "description": "For prospective sponsors and partners: the opportunity, our reach, our three platforms, what the licensed brands (FuckUp Nights, TEDx Countdown) offer, sponsorship tiers, benefits menu and our commitments.",
-  "content": "# Partner and Sponsor Pitch Deck\n\nFor prospective sponsors and partners: the opportunity, our reach, our three platforms, what the licensed brands (FuckUp Nights, TEDx Countdown) offer, sponsorship tiers, benefits menu and our commitments.\n\nThe designed deck is attached as PowerPoint and PDF. The slide text is below so it can be searched, reviewed and edited here before the deck is updated.\n\n## Slide 1: Partner with gatherings people remember.\n\n- Sponsorship and partnership opportunities across The Gathering & Co.'s platforms and events in Nairobi.\n\n## Slide 2: Meet the people shaping what comes next\n\n- Our gatherings bring together entrepreneurs, professionals, young leaders, institutions and communities, in rooms designed for real conversation.\n- Engaged audiences\n- Curated rooms, not passive crowds\n- Real association\n- Platforms with purpose and credibility\n- Partners reach engaged audiences, show what they stand for, and help make gatherings better and more accessible. We deliver every benefit we promise and report on it with evidence.\n- Evidence\n- A sponsor report within 21 days\n- Trust\n- Due diligence, data protection, written terms\n\n## Slide 3: A track record partners can build on\n\n- 600+\n- 70+\n- 25+\n- 10+\n- attendees across our gatherings\n- volunteers recruited and managed\n- countries represented\n- international organisations involved\n\n## Slide 4: Three platforms, three kinds of partnership\n\n\n\n|  | FuckUp Nights Nairobi | TEDx Countdown | The Gathering Summit |\n| --- | --- | --- | --- |\n| What it is | Honest stories of failure, resilience and learning | A climate-focused TEDx event: energy, transport, materials, food, nature | Our flagship convening on institutions, enterprise and leadership |\n| Format | Evening events, at least one every quarter | Up to one day, up to 100 attendees | Annual convening |\n| Audience | Entrepreneurs, professionals, creatives | Climate innovators, policy, young leaders | Leaders across sectors |\n| Status | In development (city licence) | Proposed (TEDx licence per event) | In development (our own) |\n| Partner role | Season or event sponsor; F&B, venue and media partners | Supporter within TEDx sponsor rules | Category, content and naming partners |\n\n## Slide 5: What the licensed brands offer partners\n\n- FuckUp Nights Nairobi\n- TEDx Countdown\n- A global movement in 65–70+ countries\n- At least four events a year: repeated visibility\n- Brand, format, manuals and designs from FuckUp Nights\n- Revenue from sponsors, tickets, F&B and merchandise\n- Stories stay authentic: sponsors never script them\n- TED's global climate initiative, run locally under licence\n- Recognition within TEDx sponsor rules\n- No sponsor speaking slots or influence on talks\n- No sponsor logos combined with the TEDx logo\n- Talks may reach a global audience online\n\n## Slide 6: Packages built around each event\n\n- Prices are set per event from its budget and audience. Licensed formats follow their licensor's rules.\n\n| Tier | Who it suits | Headline benefits |\n| --- | --- | --- |\n| Title / season partner | One lead partner per platform season | Category exclusivity, top logo placement, host thanks at every event, activation space, content series, first right of renewal |\n| Gold | Brands seeking strong visibility | Logo on stage loop and campaign, activation space, social posts, complimentary tickets |\n| Silver | Growing brands and institutions | Logo on stage loop and event page, social mention, tickets |\n| Supporter | Smaller organisations | Logo on event page, thank-you post, tickets |\n| In-kind partner | Venues, media, catering, production | Recognition matched to the value provided |\n\n## Slide 7: Before, during and after the event\n\n- Before\n- On the day\n- After\n- Event page and registration logo, announcement posts, campaign posters, newsletters, category exclusivity\n- Stage screen and backdrop, banners, activation or exhibition space, host thanks, sampling, complimentary tickets\n- Thank-you posts, highlights video, photo package, sponsor report with evidence, first right of renewal\n\n## Slide 8: How we look after partners\n\n- We will\n- We will not\n- Agree every benefit in a written agreement\n- Name one contact for your partnership\n- Deliver and evidence every benefit\n- Report within 21 days\n- Recognise in-kind support at fair value\n- Sell or share attendee personal data\n- Let sponsors control our programme\n- Promise benefits we cannot deliver\n- Combine logos where a licence forbids it\n- Accept sponsors that conflict with our values\n\n## Slide 9: From first call to report\n\n- 2\n- 4\n- Conversation\n- Proposal\n- Agreement\n- Delivery\n- Report\n- What you want to achieve\n- A package built for you\n- Signed terms and benefits schedule\n- Benefits delivered and evidenced\n- Results and renewal\n\n## Slide 10: Let's create something worth gathering for.\n\n- Partnerships: partnerships@thegatheringandco.online · thegatheringandco.online · cal.com/thegathering-co\n\n",
+  "content": "# Partner and Sponsor Pitch Deck\n\nFor prospective sponsors and partners: the opportunity, our reach, our three platforms, what the licensed brands (FuckUp Nights, TEDx Countdown) offer, sponsorship tiers, benefits menu and our commitments.\n\nThe designed deck is attached as PowerPoint and PDF. The slide text is below so it can be searched, reviewed and edited here before the deck is updated.\n\n## Slide 1: Partner with gatherings people remember.\n\n- Sponsorship and partnership opportunities across The Gathering & Co.'s platforms and events in Nairobi.\n\n## Slide 2: Meet the people shaping what comes next\n\n- Our gatherings bring together entrepreneurs, professionals, young leaders, institutions and communities, in rooms designed for real conversation.\n- Engaged audiences\n- Curated rooms, not passive crowds\n- Real association\n- Platforms with purpose and credibility\n- Partners reach engaged audiences, show what they stand for, and help make gatherings better and more accessible. We deliver every benefit we promise and report on it with evidence.\n- Evidence\n- A sponsor report within 21 days\n- Trust\n- Due diligence, data protection, written terms\n\n## Slide 3: A track record partners can build on\n\n- 600+\n- 70+\n- 25+\n- 10+\n- attendees across our gatherings\n- volunteers recruited and managed\n- countries represented\n- international organisations involved\n\n## Slide 4: Three platforms, three kinds of partnership\n\n\n\n|  | FuckUp Nights Nairobi | TEDx Countdown | The Gathering Summit |\n| --- | --- | --- | --- |\n| What it is | Honest stories of failure, resilience and learning | A climate-focused TEDx event: energy, transport, materials, food, nature | Our flagship convening on institutions, enterprise and leadership |\n| Format | Evening events, at least one every quarter | Up to one day, up to 100 attendees | Annual convening |\n| Audience | Entrepreneurs, professionals, creatives | Climate innovators, policy, young leaders | Leaders across sectors |\n| Status | In development (city licence) | Proposed (TEDx licence per event) | In development (our own) |\n| Partner role | Season or event sponsor; F&B, venue and media partners | Supporter within TEDx sponsor rules | Category, content and naming partners |\n\n## Slide 5: What the licensed brands offer partners\n\n- FuckUp Nights Nairobi\n- TEDx Countdown\n- A global movement in 65–70+ countries\n- At least four events a year: repeated visibility\n- Brand, format, manuals and designs from FuckUp Nights\n- Revenue from sponsors, tickets, F&B and merchandise\n- Stories stay authentic: sponsors never script them\n- TED's global climate initiative, run locally under licence\n- Recognition within TEDx sponsor rules\n- No sponsor speaking slots or influence on talks\n- No sponsor logos combined with the TEDx logo\n- Talks may reach a global audience online\n\n## Slide 6: Packages built around each event\n\n- Prices are set per event from its budget and audience. Licensed formats follow their licensor's rules.\n\n| Tier | Who it suits | Headline benefits |\n| --- | --- | --- |\n| Title / season partner | One lead partner per platform season | Category exclusivity, top logo placement, host thanks at every event, activation space, content series, first right of renewal |\n| Gold | Brands seeking strong visibility | Logo on stage loop and campaign, activation space, social posts, complimentary tickets |\n| Silver | Growing brands and institutions | Logo on stage loop and event page, social mention, tickets |\n| Supporter | Smaller organisations | Logo on event page, thank-you post, tickets |\n| In-kind partner | Venues, media, catering, production | Recognition matched to the value provided |\n\n## Slide 7: Before, during and after the event\n\n- Before\n- On the day\n- After\n- Event page and registration logo, announcement posts, campaign posters, newsletters, category exclusivity\n- Stage screen and backdrop, banners, activation or exhibition space, host thanks, sampling, complimentary tickets\n- Thank-you posts, highlights video, photo package, sponsor report with evidence, first right of renewal\n\n## Slide 8: How we look after partners\n\n- We will\n- We will not\n- Agree every benefit in a written agreement\n- Name one contact for your partnership\n- Deliver and evidence every benefit\n- Report within 21 days\n- Recognise in-kind support at fair value\n- Sell or share attendee personal data\n- Let sponsors control our programme\n- Promise benefits we cannot deliver\n- Combine logos where a licence forbids it\n- Accept sponsors that conflict with our values\n\n## Slide 9: From first call to report\n\n- Conversation\n- Proposal\n- Agreement\n- Delivery\n- Report\n- What you want to achieve\n- A package built for you\n- Signed terms and benefits schedule\n- Benefits delivered and evidenced\n- Results and renewal\n\n## Slide 10: Let's create something worth gathering for.\n\n- Partnerships: partnerships@thegatheringandco.online · thegatheringandco.online · cal.com/thegathering-co\n\n",
   "fileFormat": "PPTX",
   "files": [
    {
@@ -730,7 +1216,35 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/par-006-partner-and-sponsor-pitch-deck.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
+ },
+ {
+  "ref": "TGC-PAR-007",
+  "title": "Sponsorship Prospectus Template",
+  "category": "partnerships",
+  "folder": "05",
+  "owner": "Head of Partnerships & Sponsorships",
+  "department": "Partnerships",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "The prospectus prepared for each event or platform season: the event, audience, why partner, tiers and prices, benefits matrix, custom options, timeline, licensed-format rules and how to confirm.",
+  "content": "# Sponsorship Prospectus Template\n\n**Prepare one prospectus per event or platform season, using the event budget to set prices. Replace every bracketed item. The Partner and Sponsor Pitch Deck (TGC-PAR-006) is the visual companion.**\n\n## 1. Cover\n\n**[Event name]** · [Date(s)] · [Venue / city]\nPartnership and sponsorship opportunities\nThe Gathering & Co. · partnerships@thegatheringandco.online\n\n## 2. The event\n\n[Two short paragraphs: what the event is, its purpose, the format and what makes it different.]\n\n| Fact | Detail |\n|---|---|\n| Format | [Evening event / conference / summit / series] |\n| Expected audience | [Number] |\n| Editions | [One / season of n] |\n| Theme | [Theme] |\n\n## 3. Who will be in the room\n\n| Audience | Share |\n|---|---|\n| [e.g. Entrepreneurs and founders] | [ ]% |\n| [Professionals] | [ ]% |\n| [Students and young leaders] | [ ]% |\n| [Institutions and partners] | [ ]% |\n\nReach beyond the room: [social following, newsletter, media partners]. Use verified figures only.\n\n## 4. Why partner with us\n\n- [Benefit linked to the audience]\n- [Benefit linked to purpose and brand association]\n- [Benefit linked to content and visibility]\n- Every benefit is in a written agreement and reported with evidence within 21 days.\n\n## 5. Packages\n\n| Tier | Investment (KES) | Available |\n|---|---|---|\n| Title / season partner | [ ] | 1 |\n| Gold | [ ] | [ ] |\n| Silver | [ ] | [ ] |\n| Supporter | [ ] | [ ] |\n| In-kind partner | Value-matched | [ ] |\n\n## 6. Benefits matrix\n\n| Benefit | Title | Gold | Silver | Supporter |\n|---|---|---|---|---|\n| Category exclusivity | ✓ | | | |\n| Logo on event page and registration | Top | ✓ | ✓ | ✓ |\n| Logo on stage screen and backdrop | Top | ✓ | ✓ | |\n| Announcement posts | [3] | [2] | [1] | |\n| Activation or exhibition space | Premium | Standard | | |\n| Host thanks on stage | Every session | Opening and close | Close | |\n| Complimentary tickets | [10] | [6] | [4] | [2] |\n| Highlights video logo | ✓ | ✓ | | |\n| Photo package | ✓ | ✓ | | |\n| Sponsor report | ✓ | ✓ | ✓ | ✓ |\n| First right of renewal | ✓ | ✓ | | |\n\n## 7. Custom and in-kind options\n\n[Naming of a space or session, content series, scholarships for community tickets, venue, media, catering, production or equipment partnerships.]\n\n## 8. Licensed-format rules (where applicable)\n\n- **TEDx events:** no sponsor speaking slots or influence on talks; no sponsor logos combined with the TEDx logo; recognition within TEDx rules.\n- **FuckUp Nights:** branding follows the FuckUp Nights brand manual; sponsors never select or script stories.\n\n## 9. Our commitments\n\nWe never sell or share attendee personal data; lead capture is opt-in only. We keep editorial control of the programme. We follow our Sponsorship Policy and complete due diligence on all partners.\n\n## 10. Timeline\n\n| Step | Date |\n|---|---|\n| Confirm interest | [Date] |\n| Agreement signed and first payment | [Date] |\n| Logo and materials due | [Date] |\n| Event | [Date] |\n| Sponsor report | [Date] |\n\n## 11. Next step\n\nContact [Name, title] at partnerships@thegatheringandco.online or [phone] to arrange a conversation.\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/par-007-sponsorship-prospectus-template.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/par-007-sponsorship-prospectus-template.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.4"
  },
  {
   "ref": "TGC-POL-025",
@@ -756,7 +1270,8 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/pol-025-internal-communication-and-collaboration-policy.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
  },
  {
   "ref": "TGC-POL-026",
@@ -782,7 +1297,8 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/pol-026-sponsorship-policy.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
  },
  {
   "ref": "TGC-POL-027",
@@ -808,7 +1324,8 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/pol-027-social-media-policy.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
  },
  {
   "ref": "TGC-POL-028",
@@ -834,7 +1351,8 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/pol-028-ai-usage-and-responsible-ai-policy.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
  },
  {
   "ref": "TGC-POL-029",
@@ -860,7 +1378,8 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/pol-029-event-terms-ticketing-refund-and-cancellation-policy.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
  },
  {
   "ref": "TGC-POL-030",
@@ -886,7 +1405,8 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/pol-030-short-term-paid-engagement-policy.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
  },
  {
   "ref": "TGC-POL-031",
@@ -912,7 +1432,170 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/pol-031-volunteer-expense-reimbursement-policy-and-claim-form.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
+ },
+ {
+  "ref": "TGC-POL-033",
+  "title": "Accessibility and Inclusion Policy for Events",
+  "category": "policies",
+  "folder": "06",
+  "owner": "Director of Operations & Event Production",
+  "department": "Operations",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "How we make our gatherings accessible and inclusive: venues, registration, programme and speakers, communication, pricing, on-the-day support and feedback.",
+  "content": "# Accessibility and Inclusion Policy for Events\n\n## 1. Commitment\n\nOur principle is that different perspectives make better conversations. That only works if people can get into the room, take part fully and feel they belong. We will plan every gathering so that disabled people, people of different ages, genders, backgrounds, faiths, languages and incomes can take part.\n\nThis policy works alongside the Anti-Harassment and Non-Discrimination Policy (TGC-POL-015) and applies to all our events and platforms, and to client events where we control the arrangements.\n\n## 2. Standards for every event\n\n### Venues\n\n- Step-free access to the entrance, main room, catering area and at least one accessible toilet. If a venue can't meet this, we choose another venue unless the Founder & CEO approves an exception with alternative arrangements.\n- Reserved accessible seating with good sight lines to the stage and interpreters.\n- A quiet space where possible.\n- Clear signage in plain language and large type.\n- Accessible routes in the evacuation plan.\n\n### Registration\n\n- Every registration form asks: \"Is there anything we can do to make this event accessible for you?\" (optional).\n- Personal assistants and carers attend free.\n- Information about access, transport and the venue on the event page.\n\n### Programme and speakers\n\n- Diverse speaker line-ups: we aim for gender balance and a range of backgrounds; all-male panels are not accepted on our own platforms.\n- Speakers are asked to describe key visuals, use readable slides (large text, high contrast) and avoid jargon.\n- Breaks at least every [90] minutes.\n\n### Communication\n\n- Plain English; translation or Kiswahili where useful for the audience.\n- Captions on our videos; alt text on images.\n- Sign language interpretation for flagship events, and for any event on request with [14] days' notice, within budget.\n- Documents available in accessible formats on request.\n\n### Pricing\n\n- Student and community tickets at every paid event, and a number of free places for people who could not otherwise attend, where the budget and licence allow.\n\n### On the day\n\n- A named access contact on the team.\n- Volunteers briefed on assisting guests with access needs, respectfully and without assumptions.\n- Dietary needs (including faith-based) catered for when told in advance.\n\n## 3. Inclusion and conduct\n\n- Everyone at our events follows our code of conduct. Harassment and discrimination are not tolerated.\n- We use people's chosen names and pronouns.\n- Prayer and nursing spaces are offered where possible.\n- Imagery and communications reflect the diversity of our communities.\n\n## 4. Responsibilities\n\n| Who | Responsibility |\n|---|---|\n| Project lead | Plans access arrangements; completes the accessibility section of the risk assessment |\n| Director of Operations | Checks venues against this policy |\n| Communications lead | Accessible content and event information |\n| Volunteer coordinator | Briefs volunteers |\n| Everyone | Treats guests with dignity and asks how to help |\n\n## 5. Feedback\n\nEvery post-event survey asks about accessibility. We act on feedback and report what we changed in the Annual Impact Report.\n\n## 6. Review\n\nReviewed every 12 months with input from people with lived experience of disability.\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/pol-033-accessibility-and-inclusion-policy-for-events.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/pol-033-accessibility-and-inclusion-policy-for-events.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.4"
+ },
+ {
+  "ref": "TGC-POL-034",
+  "title": "Sustainability Policy",
+  "category": "policies",
+  "folder": "06",
+  "owner": "Director of Operations & Event Production",
+  "department": "Operations",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "How we reduce the environmental impact of our gatherings: venues, travel, food, waste, materials, energy, suppliers, digital, and how we measure and report it.",
+  "content": "# Sustainability Policy\n\n## 1. Commitment\n\nGatherings use energy, food, materials and travel. We want ours to leave something good behind and as little waste as possible. As organisers of TEDx Countdown, which focuses on climate solutions, we hold ourselves to the standards we ask others to meet.\n\nThis policy applies to all our events and operations, and we encourage clients and suppliers to follow it.\n\n## 2. Principles\n\n1. **Avoid** what isn't needed.\n2. **Reduce** what is needed.\n3. **Reuse** what we can.\n4. **Recycle or compost** what's left.\n5. **Measure and report** honestly. No green claims we can't back up.\n\n## 3. Practices\n\n### Venues and energy\n\n- Prefer venues reachable by public transport, with natural light and energy-saving practices.\n- Switch off equipment when not in use; avoid generators where grid power is reliable.\n\n### Travel\n\n- Encourage public transport, walking, cycling and shared rides; publish transport options on event pages.\n- Use online participation where it serves the purpose as well as travel would.\n- Speakers' flights only where needed; economy class.\n\n### Food and drink\n\n- Plan numbers carefully to avoid waste; confirm final numbers with caterers.\n- Prefer local, seasonal food and offer vegetarian options as standard.\n- Water stations and reusable cups and glasses; no single-use plastic bottles where alternatives exist.\n- Arrange donation of surplus safe food where possible.\n\n### Materials and waste\n\n- Digital tickets, programmes and signage by default; print only what is needed.\n- Reusable signage and backdrops without dates where possible.\n- Branded items only if useful and durable; no single-use giveaways.\n- Separate waste streams with the venue; record waste where possible.\n- Sponsors' activations follow this policy.\n\n### Suppliers\n\n- Ask suppliers about their environmental practices and prefer those that reduce waste and emissions.\n- Include this policy in supplier briefings.\n\n### Digital\n\n- Keep files organised and delete what we don't need; stream only when it adds value.\n\n## 4. Measuring and reporting\n\nFor each flagship event we record, where possible:\n\n| Measure | Source |\n|---|---|\n| Share of attendees using public or shared transport | Registration or survey question |\n| Printed materials (count) | Production |\n| Single-use plastics avoided | Catering |\n| Food waste and donations | Caterer |\n| Waste separated and recycled | Venue |\n\nResults are summarised in the Annual Impact Report. We do not claim to be \"carbon neutral\" unless we can prove it.\n\n## 5. Responsibilities\n\n| Who | Responsibility |\n|---|---|\n| Director of Operations | Owns this policy; venue and supplier choices |\n| Project leads | Apply it to each event; record measures |\n| Communications lead | Honest communication; digital-first materials |\n| Everyone | Practise it day to day |\n\n## 6. Review\n\nReviewed every 12 months, and before each TEDx Countdown event.\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/pol-034-sustainability-policy.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/pol-034-sustainability-policy.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.4"
+ },
+ {
+  "ref": "TGC-POL-035",
+  "title": "Travel and Per Diem Policy",
+  "category": "policies",
+  "folder": "07",
+  "owner": "Finance Lead",
+  "department": "Finance",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "When travel is approved, how it is booked, transport and accommodation standards, per diems for leadership and contractors, volunteer travel, safety, advances and claims.",
+  "content": "# Travel and Per Diem Policy\n\n## 1. Purpose and scope\n\nThis policy covers travel for our work outside a person's normal area: event delivery in other towns (for example, Mombasa), site visits, partner meetings and international travel. It applies to the leadership team, contractors whose agreement includes travel, interns and volunteers travelling at our request. Local transport for volunteers is covered by the Volunteer Expense Reimbursement Policy (TGC-POL-031).\n\n## 2. Principles\n\n- Travel only when meeting online won't achieve the purpose.\n- Safe, sensible and economical choices.\n- Approved in advance and booked by us where possible.\n- No personal gain: travel is not a perk.\n\n## 3. Approval\n\n| Travel | Approved by |\n|---|---|\n| Within Kenya, within an approved event budget | Director of Operations |\n| Within Kenya, outside a budget | Founder & CEO |\n| International | Founder & CEO, in writing |\n| Travel by the Founder & CEO | Recorded in the decision log; reviewed by the Finance lead |\n\nThe request states purpose, dates, estimated cost and budget line.\n\n## 4. Transport\n\n| Mode | Standard |\n|---|---|\n| Road within Kenya | Licensed bus/shuttle or shared vehicle; private hire only if safer or cheaper overall |\n| Rail | Standard class (e.g. SGR economy) unless travelling with equipment or for safety |\n| Air (domestic) | Economy, booked early; only if it saves significant time or for safety |\n| Air (international) | Economy, lowest reasonable fare |\n| Own vehicle | Reimbursed at KES [rate] per km with prior approval; insurance is the owner's responsibility |\n| Night travel by road | Avoided unless unavoidable and approved |\n\n## 5. Accommodation\n\n- Safe, clean, convenient for the venue; booked by us.\n- Up to KES [amount] per night in Nairobi and Mombasa; KES [amount] elsewhere in Kenya; international per the approval.\n- Shared rooms only by choice.\n\n## 6. Per diem\n\nA per diem covers meals and incidental costs when travelling overnight, so travellers don't need receipts for each meal.\n\n| Location | Full day (KES) | Travel day (KES) |\n|---|---|---|\n| Within Kenya | [amount] | [amount] (50%) |\n| International | Per the approval, in USD | — |\n\n- Reduced by [30%] for each meal provided by us or the host.\n- Not paid for day trips; claim actual meal costs within the volunteer or expense limits instead.\n- Volunteers receive actual meal and incidental costs reimbursed (or meals provided), not a per diem, to protect the voluntary nature of the role.\n- The rates are set by the Founder & CEO in the Rate Card and reviewed annually.\n\n## 7. Advances and claims\n\n- Advances may be given for travel costs, signed for, and accounted for within [7] days of return with receipts.\n- Unspent advances are returned.\n- Claims within [14] days using the expense claim form.\n\n## 8. Safety and wellbeing\n\n- Share your itinerary with the event lead; check in on arrival.\n- Follow official travel advisories.\n- Don't drive tired; no driving between [22:00] and [05:00] unless approved.\n- Report incidents immediately. Travel insurance for international trips is arranged by us.\n\n## 9. Sustainability\n\nPrefer lower-carbon options where reasonable (Sustainability Policy, TGC-POL-034).\n\n## 10. Review\n\nReviewed every 12 months.\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/pol-035-travel-and-per-diem-policy.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/pol-035-travel-and-per-diem-policy.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.4"
+ },
+ {
+  "ref": "TGC-POL-036",
+  "title": "Anti-Fraud and Anti-Bribery Policy",
+  "category": "policies",
+  "folder": "07",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": true,
+  "description": "Zero tolerance of fraud, bribery and corruption: what is prohibited, red flags, controls, facilitation payments, third parties, reporting, investigation and consequences, in line with Kenyan law.",
+  "content": "# Anti-Fraud and Anti-Bribery Policy\n\n## 1. Commitment\n\nThe Gathering & Co. has zero tolerance for fraud, bribery and corruption. We win work and partnerships on merit, and we look after every shilling entrusted to us by clients, sponsors, partners and funders. This policy reflects the Bribery Act, 2016 and the Anti-Corruption and Economic Crimes Act, 2003 of Kenya.\n\nIt applies to everyone who works with us: leadership, volunteers, interns, contractors, consultants and suppliers acting on our behalf.\n\n## 2. What is prohibited\n\n| Conduct | Examples |\n|---|---|\n| **Bribery** | Offering, giving, asking for or accepting anything of value to influence a decision: winning a venue booking, a permit, a contract or a sponsorship |\n| **Facilitation payments** | Small unofficial payments to speed up a routine official action (permits, inspections, clearances). Not allowed, even if \"customary\" |\n| **Kickbacks** | A supplier paying someone at the company for choosing them |\n| **Fraud** | Inflated or false expense claims; fake invoices or receipts; ticket income not recorded; misusing restricted funds; false attendance figures in reports |\n| **Theft and misuse** | Taking cash, equipment, merchandise or event stock; personal use of company accounts |\n| **Conflicts hidden** | Not declaring an interest in a supplier, sponsor or client (Conflict of Interest Policy, TGC-POL-009) |\n\n## 3. Gifts and hospitality\n\nFollow the Gifts and Hospitality Policy (TGC-POL-017). Modest, occasional hospitality is fine if declared; cash or cash-equivalents are never acceptable.\n\n## 4. Red flags\n\n- A supplier asks for payment to a personal or third-party account.\n- An official asks for a \"fee\" without an official receipt.\n- Invoices for round amounts without detail, or duplicate invoices.\n- Pressure to approve quickly and skip quotes.\n- Expense claims without evidence or above limits repeatedly.\n- Unexplained cash shortfalls at events.\n\n## 5. Controls\n\n- Two people for every payment: requester and a different approver (Delegation of Authority Matrix).\n- Two quotes for purchases over KES [amount] (Procurement Policy, TGC-POL-019).\n- Payments only to verified business accounts in the supplier's name.\n- Cash limited and receipted; cash counted by two people at events.\n- Monthly bank and M-Pesa reconciliation.\n- Restricted funds tracked separately (Funding Allocation and Use Schedule).\n- Due diligence on sponsors, partners and major suppliers.\n- Anti-bribery terms in contractor, supplier and sponsorship agreements.\n\n## 6. If you are asked for a bribe\n\n1. Refuse politely and do not pay.\n2. Ask for an official receipt or written requirement.\n3. Tell the Founder & CEO the same day.\n4. If there is a threat to your safety, put your safety first, then report immediately.\n\n## 7. Reporting\n\nReport suspicions to the Founder & CEO, or, if they are involved, to the advisory board chair, using the Whistleblowing and Reporting Concerns Procedure (TGC-POL-021). Reports can be made confidentially. Anyone who reports in good faith is protected from retaliation.\n\n## 8. Investigation and consequences\n\n- Concerns are investigated promptly and fairly; evidence is preserved.\n- Proven fraud or bribery ends the engagement and may be reported to the police or the Ethics and Anti-Corruption Commission.\n- We recover losses where possible and tell affected funders or partners as our agreements require.\n\n## 9. Records\n\nAll payments, approvals, gifts and conflicts are recorded. Records are kept for at least [7] years.\n\n## 10. Review\n\nReviewed every 12 months, or after any incident.\n\n## 11. Declaration\n\nI have read and will follow this policy.\n\n| Name | Role | Signature | Date |\n|---|---|---|---|\n| [Name] | [Role] | [Signature] | [Date] |\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/pol-036-anti-fraud-and-anti-bribery-policy.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/pol-036-anti-fraud-and-anti-bribery-policy.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.4"
+ },
+ {
+  "ref": "TGC-POL-037",
+  "title": "Privacy Notice for Attendees and Website Users",
+  "category": "policies",
+  "folder": "10",
+  "owner": "Knowledge Hub Administrator",
+  "department": "Knowledge & Systems",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "The public privacy notice required under the Kenya Data Protection Act, 2019: what we collect, why, legal bases, sharing, transfers, retention, security, rights and how to contact us or the ODPC.",
+  "content": "# Privacy Notice\n\n**For attendees, website users, applicants, partners and everyone who contacts The Gathering & Co. Publish on the website and link it from every registration and application form. Last updated: [date].**\n\n## 1. Who we are\n\nThe Gathering & Co. (\"we\", \"us\") is an event strategy and experiences company based in Nairobi, Kenya. We are the data controller for the personal data described in this notice. Contact: [privacy email, e.g. privacy@thegatheringandco.online] · [postal address].\n\nWe process personal data in line with the Kenya Data Protection Act, 2019.\n\n## 2. What we collect\n\n| When | What |\n|---|---|\n| You register for or attend an event | Name, email, phone, organisation, role; ticket and payment details (handled by our payment provider); dietary and access needs you choose to share; check-in records |\n| You visit our website | Pages visited, device and browser information, approximate location from your IP address, cookies (see section 9) |\n| You contact us or sign up for news | Name, contact details, your message, preferences |\n| You apply to volunteer, intern or work with us | Application details, experience, availability, emergency contact, and any checks a role requires |\n| You speak, tell a story or perform | Bio, photo, session content, recording and consent choices |\n| You partner or sponsor | Contact details of your representatives, agreement and payment information |\n| At events | Photos and video of the event, which may include you (see section 5) |\n| Children | Only with a parent or guardian's consent (see section 6) |\n\nWe only collect what we need. Sensitive data (such as health information for access or medical needs) is collected only with your consent and only when necessary.\n\n## 3. Why we use it and our legal basis\n\n| Purpose | Legal basis |\n|---|---|\n| Managing registration, tickets, entry and your experience | Performance of a contract with you |\n| Keeping people safe (safeguarding, health and safety, incidents) | Legal obligation and legitimate interests; vital interests in emergencies |\n| Sending you updates about events you asked about | Consent (you can withdraw at any time) |\n| Improving our events through surveys | Legitimate interests |\n| Recruiting and managing volunteers, interns and contractors | Contract and legitimate interests |\n| Photography and filming for reporting and promotion | Legitimate interests, with an easy opt-out; consent for children and featured individuals |\n| Accounting, tax and legal requirements | Legal obligation |\n\n## 4. Who we share it with\n\n- **Service providers** who help us run events and our systems (ticketing, payment, email, hosting, cloud storage), under contracts that protect your data.\n- **Venues and security** where needed for entry and safety.\n- **Partners and co-hosts** of a specific event, only where you have been told at registration.\n- **Sponsors:** we **never** sell or share your data with sponsors. If you choose to share your details with a sponsor at an event (for example, by scanning their code), that sharing is your choice.\n- **Licensors:** for licensed events (such as TEDx or FuckUp Nights), limited information may be shared as their licence requires, never sold.\n- **Authorities**, where the law requires it.\n\n## 5. Photos and video\n\nOur events are photographed and filmed. You can opt out at registration or on the day (ask for an opt-out lanyard). If you appear in content and want it removed, contact us and we will remove it from our channels within [48 hours] where we can.\n\n## 6. Children\n\nChildren under 18 attend only with a parent or guardian's consent. We never publish a child's full name, school or location with their image.\n\n## 7. International transfers\n\nSome of our service providers store data outside Kenya. Where that happens, we make sure there are appropriate safeguards as required by the Act.\n\n## 8. How long we keep it\n\n| Data | Kept for |\n|---|---|\n| Event registration and attendance | [2] years after the event, then deleted or anonymised |\n| Marketing preferences | Until you unsubscribe |\n| Volunteer and applicant records | [2] years after your last engagement |\n| Financial records | [7] years (legal requirement) |\n| Safeguarding and incident records | As required by law and good practice |\n| Website analytics | [26] months |\n\n## 9. Cookies\n\nOur website uses essential cookies to work, and [analytics cookies] to understand how it's used. You can manage cookies in your browser settings [and in our cookie banner].\n\n## 10. Security\n\nWe use access controls, two-step verification, encryption in transit and staff training to protect your data. If a breach is likely to put you at risk, we will tell you and the Office of the Data Protection Commissioner as the law requires.\n\n## 11. Your rights\n\nYou have the right to:\n\n- be told how your data is used (this notice);\n- access your personal data;\n- object to processing, including direct marketing;\n- correct false or misleading data;\n- have your data deleted where it is no longer needed or was processed unlawfully;\n- data portability, where applicable;\n- withdraw consent at any time.\n\nTo make a request, email [privacy email] or use the request form on our website. We will respond within the time the law requires and may ask you to confirm your identity. There is no fee for most requests.\n\n## 12. Complaints\n\nIf you are unhappy with how we handle your data, contact us first. You can also complain to the **Office of the Data Protection Commissioner (ODPC)**, Kenya: www.odpc.go.ke.\n\n## 13. Changes\n\nWe may update this notice. The latest version is always on our website, with the date it was updated.\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/pol-037-privacy-notice-for-attendees-and-website-users.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/pol-037-privacy-notice-for-attendees-and-website-users.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.4"
+ },
+ {
+  "ref": "TGC-POL-038",
+  "title": "Website Terms of Use",
+  "category": "policies",
+  "folder": "10",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "The public terms for using thegatheringandco.online: acceptable use, content and intellectual property, registrations and payments, third-party links, liability, privacy and governing law.",
+  "content": "# Website Terms of Use\n\n**Publish at thegatheringandco.online/terms. Last updated: [date].**\n\n## 1. About these terms\n\nThese terms apply to your use of thegatheringandco.online and any page we run under that domain (\"the website\"), operated by The Gathering & Co. of Nairobi, Kenya (\"we\", \"us\"). By using the website you agree to these terms. If you don't agree, please don't use the website.\n\n## 2. Using the website\n\nYou agree not to:\n\n- break any law or anyone's rights;\n- try to gain unauthorised access to the website, our systems or other people's accounts;\n- upload viruses or harmful code, or disrupt the website;\n- scrape, copy or harvest content or personal data in bulk;\n- submit false information in forms or applications;\n- use the website to send spam or harassment.\n\nWe may suspend access or remove content that breaks these terms.\n\n## 3. Our content and intellectual property\n\nThe website's content (text, images, logos, designs and videos) belongs to us or our licensors. You may view, share links to and print pages for personal, non-commercial use. You may not reuse our logos, branding or content commercially without written permission. Licensed brands (such as TEDx and FuckUp Nights) belong to their owners and are used under licence.\n\n## 4. Content you send us\n\nWhen you submit an application, enquiry or content, you confirm it is accurate and that you have the right to share it. You keep ownership of what you send; you allow us to use it to respond and, where you have agreed, to feature it.\n\n## 5. Events, registrations and payments\n\nEvent registrations and tickets are subject to our Event Terms (ticketing, refund and cancellation), shown on each event page. Payments are processed by third-party providers under their terms.\n\n## 6. Accuracy and availability\n\nWe work to keep information accurate and up to date, but event details can change. We'll correct errors when we find them. We don't guarantee the website will always be available or error-free.\n\n## 7. Links to other websites\n\nWe may link to other websites. We're not responsible for their content or privacy practices.\n\n## 8. Liability\n\nThe website is provided \"as is\". To the extent allowed by law, we are not liable for indirect or consequential loss from using the website. Nothing in these terms limits liability that cannot be limited by law.\n\n## 9. Privacy\n\nOur Privacy Notice explains how we handle personal data: [link].\n\n## 10. Changes\n\nWe may update these terms. The latest version is always on this page.\n\n## 11. Law\n\nThese terms are governed by the laws of Kenya, and the courts of Kenya have jurisdiction.\n\n## 12. Contact\n\ninfo@thegatheringandco.online\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/pol-038-website-terms-of-use.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/pol-038-website-terms-of-use.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.4"
  },
  {
   "ref": "TGC-PPL-005",
@@ -938,7 +1621,8 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/ppl-005-volunteer-recognition-and-contribution-framework.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
  },
  {
   "ref": "TGC-PPL-006",
@@ -964,7 +1648,8 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/ppl-006-volunteer-application-form.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
  },
  {
   "ref": "TGC-PPL-007",
@@ -990,6 +1675,115 @@ export const ADDITIONS: AdditionDocument[] = [
     "url": "/library/additions/ppl-007-volunteer-administration-forms.pdf",
     "format": "PDF"
    }
-  ]
+  ],
+  "edition": "2026.11.3"
+ },
+ {
+  "ref": "TGC-PPL-008",
+  "title": "Intern and Fellowship Placement Agreement with Learning Plan",
+  "category": "people",
+  "folder": "02",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "confidential",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "Agreement for interns and fellows on a structured learning placement: purpose, duration, supervision, learning plan, stipend and expenses, conduct, confidentiality, IP, assessment and ending.",
+  "content": "# Intern and Fellowship Placement Agreement\n\n**This Agreement** is made on **[date]** between **The Gathering & Co.** (\"the Company\") and **[Full name]** (\"the Placement Holder\"), [institution and programme, if applicable].\n\n## 1. The placement\n\n| Field | Detail |\n|---|---|\n| Type | [Internship / Fellowship] |\n| Title | [e.g. Events and Partnerships Intern] |\n| Start and end dates | [Start] to [End] ([n] weeks) |\n| Time commitment | [n] days or hours per week, [remote / in person / hybrid] |\n| Supervisor | [Name, title] |\n| Academic institution and liaison (if any) | [Institution, contact] |\n\n## 2. Purpose\n\nThe placement is first a structured learning experience. The Placement Holder will gain practical experience in event strategy and delivery, partnerships, communications or operations, guided by a learning plan and regular supervision. The Company will not use the placement to replace a paid role.\n\n## 3. What the Company provides\n\n- A named supervisor and a fortnightly one-to-one.\n- Induction (Volunteer Induction Guide, TGC-PPL-009, and the policies that apply).\n- Meaningful tasks linked to the learning plan.\n- Access to the systems needed, under the Systems and Acceptable Use Policy.\n- [A stipend of KES [amount] per month, paid by [date] each month] / [No stipend; approved expenses reimbursed].\n- Reimbursement of approved expenses (Volunteer Expense Reimbursement Policy, TGC-POL-031).\n- A certificate and a reference at the end, and support with any academic assessment.\n\n## 4. What the Placement Holder agrees to\n\n- Attend as agreed and tell the supervisor in advance about absences.\n- Follow the Rules of Engagement, Code of Conduct, Safeguarding Policy, Data Protection and Confidentiality policies.\n- Complete tasks with care and ask for help when needed.\n- Keep a short learning log and take part in reviews.\n\n## 5. Stipend, tax and status\n\nA stipend, if paid, supports living and learning costs during the placement; it is not a salary. Any tax treatment is confirmed by the Finance lead before the placement starts. The placement does not create an employment relationship.\n\n## 6. Confidentiality, data and intellectual property\n\nThe Placement Holder keeps Company, client, partner and personal information confidential during and after the placement. Work created for the Company belongs to the Company; the Placement Holder may describe it in a portfolio or academic submission with the supervisor's agreement and without confidential details.\n\n## 7. Health, safety and wellbeing\n\nThe Company provides a safe environment, a briefing for event work, and access to the safeguarding lead. The Placement Holder reports any concern or incident. Working hours and breaks follow the Company's guidance; no one is expected to work beyond the agreed time without agreement.\n\n## 8. Ending the placement\n\nThe placement ends on the end date, or earlier by either party with [one week's] written notice. The Company may end it immediately for serious misconduct. Access is removed and equipment returned on the last day.\n\n## 9. Signatures\n\n| For the Company | Placement Holder | Institution (if required) |\n|---|---|---|\n| [Name, title] | [Name] | [Name, title] |\n| [Signature] | [Signature] | [Signature] |\n| [Date] | [Date] | [Date] |\n\n---\n\n## Learning Plan\n\n| Field | Detail |\n|---|---|\n| Placement Holder | [Name] |\n| Supervisor | [Name] |\n| Period | [Dates] |\n\n### Learning goals\n\n| # | Goal | Activities | Evidence | Target date |\n|---|---|---|---|---|\n| 1 | [e.g. Plan and deliver a community event] | [Shadow the producer; own the run sheet for one event] | [Run sheet; debrief notes] | [Date] |\n| 2 | [e.g. Write a sponsorship proposal] | [Research prospects; draft a proposal with the partnerships lead] | [Proposal draft] | [Date] |\n| 3 | [e.g. Manage social media coverage] | [Plan posts; cover one event live] | [Content calendar; analytics] | [Date] |\n\n### Skills to develop\n\n- [ ] Event planning and production\n- [ ] Partnerships and sponsorship\n- [ ] Communications and content\n- [ ] Data, finance and reporting\n- [ ] Leadership and teamwork\n- [ ] [Other]\n\n### Reviews\n\n| Review | Date | Progress | Next steps | Supervisor initials |\n|---|---|---|---|---|\n| Start | [Date] | [ ] | [ ] | [ ] |\n| Mid-point | [Date] | [ ] | [ ] | [ ] |\n| Final | [Date] | [ ] | [ ] | [ ] |\n\n### Final assessment\n\n| Area | Rating (1–5) | Comment |\n|---|---|---|\n| Reliability | [ ] | [ ] |\n| Quality of work | [ ] | [ ] |\n| Initiative | [ ] | [ ] |\n| Teamwork | [ ] | [ ] |\n| Learning achieved | [ ] | [ ] |\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/ppl-008-intern-and-fellowship-placement-agreement-with-learning-plan.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/ppl-008-intern-and-fellowship-placement-agreement-with-learning-plan.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.4"
+ },
+ {
+  "ref": "TGC-PPL-009",
+  "title": "Volunteer Induction Guide",
+  "category": "people",
+  "folder": "02",
+  "owner": "Volunteer Coordinator",
+  "department": "People & Volunteers",
+  "classification": "internal",
+  "approvalAuthority": "Volunteer Coordinator",
+  "requiresAck": true,
+  "description": "A short, friendly guide for new volunteers: who we are, how volunteering works, what we expect, how we look after you, safety and safeguarding, data and photos, expenses, recognition and who to ask.",
+  "content": "# Volunteer Induction Guide\n\n## Welcome!\n\nThank you for joining The Gathering & Co. We create conferences, convenings, brand experiences and community gatherings, and none of it happens without volunteers. More than 70 people have volunteered with us so far. This guide tells you what you need to know, in plain words. The full policies are in the Knowledge Hub if you want the detail.\n\n> Good things happen when people come together. You are one of the people who make that happen.\n\n## 1. Who we are\n\nWe are an event strategy and experiences company based in Nairobi. We work remotely most of the time and meet in person for events, planning and team gatherings. Our platforms include The Gathering Summit, FuckUp Nights Nairobi and TEDx Countdown.\n\n## 2. How volunteering works\n\n- **It's your choice.** You volunteer when you can. Tell your lead early if plans change.\n- **It's unpaid.** We never ask volunteers to do paid work for free. If a role becomes paid, we say so and use the right agreement.\n- **You won't be out of pocket.** Approved transport and meals are reimbursed (see section 7).\n- **You have a lead.** Your volunteer lead briefs you, supports you and is your first contact.\n- **You'll get a role description** telling you what you'll do, when and where.\n\n## 3. What we ask of you\n\n1. Be reliable: arrive on time, stay for your shift, and let us know early if you can't come.\n2. Be welcoming and respectful to everyone, whoever they are.\n3. Follow your briefing and the event lead's instructions.\n4. No alcohol or drugs while on duty.\n5. Keep guest and company information private.\n6. Wear your badge and represent us well.\n7. Ask when you're unsure. \"Let me find out\" is always a good answer.\n\n## 4. How we look after you\n\n- A briefing before every event and the Event Personnel Briefing Pack.\n- Meals and water on long duty days.\n- Breaks: please take them!\n- A safe way home after late finishes.\n- Someone to talk to if anything worries you.\n\n## 5. Safety\n\n- Know where the fire exits, assembly point and first aid are.\n- Keep exits and walkways clear.\n- Don't lift heavy items alone.\n- Report hazards and incidents to your lead straight away.\n- In an emergency, call **999 or 112** and tell the event lead.\n\n## 6. Safeguarding: keeping people safe\n\n- If someone tells you they are being harmed, **listen, stay calm, don't promise secrecy**, and tell the safeguarding lead immediately.\n- Never be alone with a child out of sight of others.\n- If something feels wrong, report it. You don't need proof.\n\n## 7. Expenses\n\nYou can claim approved costs such as local transport (up to KES 1,000 per trip) and a meal on long days if none is provided (up to KES 500). Keep your receipts or M-Pesa messages and use the claim form within 14 days. Details: Volunteer Expense Reimbursement Policy.\n\n## 8. Photos and personal data\n\n- Our events are photographed. If you'd rather not appear, tell us and we'll respect that.\n- Don't photograph guests wearing an opt-out lanyard.\n- Don't post about an event before it's announced, and never share guests' details.\n- Your own information is kept securely and used only to manage your volunteering.\n\n## 9. Social media\n\nYou're welcome to share your experience! Keep it positive and respectful, don't share confidential information, and leave official responses to our communications team.\n\n## 10. Recognition and growth\n\nEvery contribution is recorded. You'll get a certificate after events, and you can grow from volunteer to core volunteer, team lead and contributor. When paid opportunities come up, we offer them to our volunteer community first.\n\n## 11. If something goes wrong\n\nTalk to your lead or the volunteer coordinator. For anything serious, including harassment or safeguarding, you can go straight to the safeguarding lead or the Founder & CEO. Concerns are handled confidentially.\n\n## 12. Before your first event\n\n- [ ] Sign your Volunteer Agreement and Media Consent Form\n- [ ] Read this guide and the Code of Conduct\n- [ ] Join the onboarding session\n- [ ] Read the Event Personnel Briefing Pack for your event\n- [ ] Save your lead's number\n\n## Who to contact\n\n| For | Contact |\n|---|---|\n| Your shifts and role | [Volunteer coordinator, phone] |\n| Safeguarding concerns | [Safeguarding lead, phone] |\n| Expenses | [Finance lead, email] |\n| Anything else | info@thegatheringandco.online |\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/ppl-009-volunteer-induction-guide.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/ppl-009-volunteer-induction-guide.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.4"
+ },
+ {
+  "ref": "TGC-PPL-010",
+  "title": "Training Record and Skills Matrix",
+  "category": "people",
+  "folder": "02",
+  "owner": "Volunteer Coordinator",
+  "department": "People & Volunteers",
+  "classification": "confidential",
+  "approvalAuthority": "Volunteer Coordinator",
+  "requiresAck": false,
+  "description": "The required and recommended training by role, the training record for each person, and the skills matrix used to plan teams and development.",
+  "content": "# Training Record and Skills Matrix\n\n## 1. Purpose\n\nThis record shows who has completed which training and who has which skills, so we can staff events safely, plan development and show partners that our teams are prepared.\n\n## 2. Training by role\n\n| Training | Volunteers | Team leads | Leadership | Contractors | Refresh |\n|---|---|---|---|---|---|\n| Induction (Volunteer Induction Guide) | Required | Required | Required | Briefing only | Once |\n| Code of Conduct and Rules of Engagement | Required | Required | Required | Required | Annually |\n| Safeguarding awareness | Required | Required | Required | Required if working with children | Annually |\n| Designated safeguarding lead training | — | Recommended | Required (one per event) | — | Every 2 years |\n| Health and safety and emergency procedures | Required | Required | Required | Required | Annually |\n| First aid | Recommended | Recommended (one per event team) | Recommended | — | As certificate requires |\n| Data protection and confidentiality | Required | Required | Required | Required | Annually |\n| Systems (Knowledge Hub, GatherOS) | If given access | Required | Required | If given access | On change |\n| Event roles (registration, ushering, speaker care, stage) | By role | Required | — | — | Per event |\n| Leading a team | — | Required | Recommended | — | Once |\n| Licensed formats briefing (TEDx, FuckUp Nights) | For those events | For those events | Required | For those events | Per event |\n\n## 3. Training record\n\n| Name | Role | Training | Date completed | Delivered by | Certificate / evidence | Next due |\n|---|---|---|---|---|---|---|\n| [Name] | [Role] | [Training] | [Date] | [Name / provider] | [Link / ref] | [Date] |\n| [Name] | [Role] | [Training] | [Date] | [ ] | [ ] | [Date] |\n\n## 4. Skills matrix\n\nRate each skill: **0** none · **1** learning · **2** can do with support · **3** can do alone · **4** can lead and teach.\n\n| Name | Registration | Ushering & guest care | Speaker & VIP care | Stage & production | Logistics | Social media | Photography / video | Design | Partnerships | Finance & admin | First aid | Languages |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| [Name] | [0–4] | [0–4] | [0–4] | [0–4] | [0–4] | [0–4] | [0–4] | [0–4] | [0–4] | [0–4] | [Y/N] | [ ] |\n| [Name] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |\n\n## 5. Using the matrix\n\n- Each event team should have at least one person rated 3 or more in every role needed, plus a trained first aider and a safeguarding lead.\n- Gaps in the matrix guide the quarterly training plan.\n- People update their skills with the volunteer coordinator after each event.\n\n## 6. Data\n\nThe record holds only what is needed to plan training and teams. It is kept as a confidential record and deleted [2] years after a person's engagement ends, unless they ask us to keep it for references.\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/ppl-010-training-record-and-skills-matrix.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/ppl-010-training-record-and-skills-matrix.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.4"
+ },
+ {
+  "ref": "TGC-PPL-011",
+  "title": "Volunteer Onboarding Deck",
+  "category": "people",
+  "folder": "02",
+  "owner": "Volunteer Coordinator",
+  "department": "People & Volunteers",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "The onboarding session for new volunteers: who we are, the volunteer journey, roles, what we give and ask, safety, safeguarding, privacy, expenses, a typical event day, the pathway, recognition and a first-event checklist.",
+  "content": "# Volunteer Onboarding Deck\n\nThe onboarding session for new volunteers: who we are, the volunteer journey, roles, what we give and ask, safety, safeguarding, privacy, expenses, a typical event day, the pathway, recognition and a first-event checklist.\n\nThe designed deck is attached as PowerPoint and PDF. The slide text is below so it can be searched, reviewed and edited here before the deck is updated.\n\n## Slide 1: Welcome to the people who make it happen.\n\n- Everything you need to start volunteering with The Gathering & Co.: who we are, how volunteering works, what we ask, how we look after you, and your first event.\n\n## Slide 2: You are part of something good\n\n- You are now part of a community of 70+ volunteers who have helped bring more than 600 people together, from 25+ countries.\n- Your choice\n- You volunteer when you can\n- A real team\n- A lead who briefs and supports you\n- We create conferences, convenings, brand experiences and community gatherings from Nairobi. Volunteers are the reason they feel warm, organised and human. Thank you for giving your time.\n- Growth\n- Skills, recognition and new roles\n- Safe\n- Clear rules that protect everyone\n\n## Slide 3: What we create\n\n- The Gathering Summit\n- FuckUp Nights Nairobi\n- In development. Our flagship convening for people shaping institutions, enterprise, leadership and the future.\n- In development. Honest stories of failure, resilience and learning from entrepreneurs, professionals and creatives.\n- TEDx Countdown\n- Client and partner events\n- Proposed. A climate-focused event on innovation, policy, sustainability and the future.\n- Conferences, forums, launches and activations we deliver for institutions and companies.\n\n## Slide 4: From application to your first event\n\n- Apply\n- Chat\n- Sign\n- Induction\n- Brief\n- Volunteer\n- Tell us your interests and availability\n- A short conversation to match you to roles\n- Volunteer Agreement and Media Consent Form\n- This session and the induction guide\n- Event briefing and your role\n- Your first event, with a lead beside you\n\n## Slide 5: Where you could help\n\n- Registration\n- Ushering and guest care\n- Speaker and VIP care\n- Welcome guests, check tickets, issue badges\n- Guide, seat and help guests; keep exits clear\n- Meet speakers, green room, timing cues\n- Logistics and set-up\n- Social and content\n- Partner care\n- Signage, deliveries, set-up and tear-down\n- Live posts, photos and stories (with consent)\n- Sponsor set-up and benefits delivery\n\n## Slide 6: What volunteering with us means\n\n- We give you\n- We ask you to\n- A lead and a clear role description\n- A briefing before every event\n- Meals and water on long duty days\n- Approved transport and meals reimbursed\n- Certificates, references and recognition\n- First look at paid opportunities\n- Be reliable: arrive on time, tell us early if plans change\n- Welcome and respect everyone\n- Follow your briefing and the event lead\n- No alcohol or drugs on duty\n- Keep guest and company information private\n- Wear your badge and ask when unsure\n\n## Slide 7: Know these before every event\n\n- Exits and assembly point\n- First aid\n- Know where they are; keep walkways and exits clear\n- Know where it is; call it for any injury or illness\n- Hazards\n- Emergencies\n- Spills, cables, broken furniture: report straight away\n- Call 999 or 112 and tell the event lead\n\n## Slide 8: If someone tells you they are being harmed\n\n- Do\n- Don't\n- Listen and stay calm\n- Take it seriously\n- Tell the safeguarding lead immediately\n- Write down what was said, in their words\n- Report a worry even without proof\n- Promise to keep it secret\n- Investigate or question in detail\n- Confront anyone involved\n- Be alone with a child out of sight of others\n- Share it with anyone except the safeguarding lead\n\n## Slide 9: Respecting privacy\n\n- Opt-out lanyards\n- Guest information\n- Posting\n- Never photograph guests wearing one; tell the content team\n- Lists and details stay with the team; never shared or posted\n- Share your experience after the event is announced; keep it positive\n\n## Slide 10: You won't be out of pocket\n\n- Claim within 14 days using the claim form. Paid within 7 working days of approval. We reimburse costs; we never pay for time.\n\n| What | Limit | How |\n| --- | --- | --- |\n| Local transport to duty | Up to KES 1,000 per trip | Keep the receipt or M-Pesa message |\n| Meal on duty over 6 hours (if none provided) | Up to KES 500 | Receipt |\n| Late-night transport after 21:00 | Ride-hailing home | Approved by your shift supervisor |\n| Anything else | Approved in advance | Ask your lead first |\n\n## Slide 11: What a typical day looks like\n\n\n\n| When | What |\n| --- | --- |\n| Call time | Sign in, collect your badge and kit |\n| Briefing | Run of the day, your position, contacts, safety |\n| Doors open | Your role: welcome, guide, support |\n| Breaks | Staggered so everyone eats and rests |\n| Close | Help guests leave safely, tear-down |\n| Sign out | Return kit, say how it went |\n\n## Slide 12: Grow from volunteer to leader\n\n- Volunteer\n- Core volunteer\n- Team lead\n- Contributor\n- Alumni\n- Your first events\n- 3 events or 40 hours\n- Lead a team on the day\n- A recurring role\n- Mentor and stay connected\n\n## Slide 13: How we say thank you\n\n- Certificates\n- Spotlights\n- Annual awards\n- After every event, with your role and dates\n- Volunteer features on our channels (with consent)\n- Outstanding Volunteer, Rising Leader, Team Player\n- Learning\n- References\n- Opportunities\n- Workshops on events, production, comms and leadership\n- Letters and LinkedIn recommendations on request\n- Paid roles offered to our volunteer community first\n\n## Slide 14: Your checklist\n\n- Sign and read\n- Get set up\n- Volunteer Agreement\n- Media Consent Form\n- Volunteer Induction Guide\n- Code of Conduct and Rules of Engagement\n- Your event's Personnel Briefing Pack\n- Join the event channel\n- Save your lead's number\n- Tell us about access or dietary needs\n- Confirm your shift and call time\n- Know your route home\n\n## Slide 15: We're here for you\n\n\n\n| For | Contact |\n| --- | --- |\n| Your shifts and role | Volunteer coordinator · [phone] |\n| Safeguarding concerns | Designated safeguarding lead · [phone] |\n| Expenses | Finance lead · [email] |\n| Anything else | info@thegatheringandco.online |\n\n## Slide 16: Welcome to the team.\n\n- Good things happen when people come together. · thegatheringandco.online\n\n",
+  "fileFormat": "PPTX",
+  "files": [
+   {
+    "label": "PowerPoint deck",
+    "url": "/library/additions/ppl-011-volunteer-onboarding-deck.pptx",
+    "format": "PPTX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/ppl-011-volunteer-onboarding-deck.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.4"
  }
 ];

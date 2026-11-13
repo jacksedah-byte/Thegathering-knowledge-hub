@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { internalAction, internalQuery, mutation, query } from "./_generated/server";
 import { canReadDocument, getViewer, logAudit } from "./access";
+import { assertTwoStep } from "./mfa";
 import { brandedEmail, sendEmail, siteUrl } from "./emails";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -26,6 +27,7 @@ export const setEditors = mutation({
   handler: async (ctx, args) => {
     const viewer = await getViewer(ctx);
     if (!viewer || viewer.role !== "admin") throw new Error("Only a Super Administrator can choose who edits a document.");
+    await assertTwoStep(ctx, viewer.userId);
     const doc = await ctx.db.get(args.documentId);
     if (!doc) throw new Error("Document not found.");
     const editors = [...new Set(args.editors)];
@@ -109,6 +111,7 @@ export const share = mutation({
       targetId: doc.ref,
       detail: `${doc.title} v${doc.version} to ${to.join(", ")}${args.attachFiles ? " (files attached)" : ""}`,
     });
+    await ctx.db.insert("shareEvents", { documentId: doc._id, kind: "email", detail: `Emailed to ${to.join(", ")}${args.attachFiles ? " with files attached" : ""}`, by: viewer.name, at: Date.now() });
     return { sent: to.length };
   },
 });

@@ -2,6 +2,8 @@ import { mutation, query } from "./_generated/server";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
 import { getViewer, logAudit } from "./access";
+import { assertTwoStep } from "./mfa";
+import { STARTING_ENTRIES } from "../lib/registers";
 import { defined } from "./utils";
 import {
   EXPANDED_CONTENT,
@@ -71,6 +73,11 @@ async function plan(ctx: QueryCtx | MutationCtx) {
 
   const missingPack = PACK_DOCUMENTS.filter((p) => !byRef.has(packRecord(p).ref));
   const missingAdditions = ADDITIONS.filter((a) => !byRef.has(a.ref));
+  const emptyRegisters: string[] = [];
+  for (const key of Object.keys(STARTING_ENTRIES)) {
+    const one = await ctx.db.query("registerEntries").withIndex("by_register", (q) => q.eq("register", key)).first();
+    if (!one) emptyRegisters.push(key);
+  }
   const additionFiles = ADDITIONS.filter((a) => {
     const doc = byRef.get(a.ref);
     return doc && stable(doc.files ?? []) !== stable(a.files);
@@ -99,7 +106,7 @@ async function plan(ctx: QueryCtx | MutationCtx) {
     (s) => ["Campaign and Event Management Systems", "The Gathering & Co. Website", "Document Management & Knowledge Hub"].includes(s.name),
   );
 
-  return { upgrades, missingPack, packFiles, missingAdditions, additionFiles, templates, articles, systemChanges, retiredSystems, byRef };
+  return { upgrades, missingPack, packFiles, missingAdditions, additionFiles, emptyRegisters, templates, articles, systemChanges, retiredSystems, byRef };
 }
 
 /** What the library update would change. Administrators only. */
@@ -116,11 +123,12 @@ export const status = query({
       packFiles: p.packFiles.length,
       additions: p.missingAdditions.map((a) => a.ref),
       additionFiles: p.additionFiles.length,
+      registers: p.emptyRegisters.length,
       templates: p.templates.length,
       articles: p.articles.length,
       systems: p.systemChanges.length + p.retiredSystems.length,
       total:
-        p.upgrades.length + p.missingPack.length + p.packFiles.length + p.missingAdditions.length + p.additionFiles.length + p.templates.length +
+        p.upgrades.length + p.missingPack.length + p.packFiles.length + p.missingAdditions.length + p.additionFiles.length + p.emptyRegisters.length + p.templates.length +
         p.articles.length + p.systemChanges.length + p.retiredSystems.length,
     };
   },
@@ -132,6 +140,7 @@ export const apply = mutation({
   handler: async (ctx) => {
     const viewer = await getViewer(ctx);
     if (!viewer || viewer.role !== "admin") throw new Error("Administrator access is required.");
+    await assertTwoStep(ctx, viewer.userId);
     const p = await plan(ctx);
     const now = Date.now();
 
@@ -187,6 +196,12 @@ export const apply = mutation({
         createdAt: now - i * 1000,
         status: record.status,
       });
+    }
+
+    for (const key of p.emptyRegisters) {
+      for (const data of STARTING_ENTRIES[key]) {
+        await ctx.db.insert("registerEntries", { register: key, data, documentRefs: key === "risks" ? ["TGC-GOV-015"] : ["TGC-FIN-006"], createdBy: "Knowledge Hub Administration", createdAt: now, updatedAt: now, updatedBy: "Knowledge Hub Administration" });
+      }
     }
 
     for (const a of p.additionFiles) {
