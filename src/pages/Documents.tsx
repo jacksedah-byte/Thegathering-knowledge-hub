@@ -39,8 +39,8 @@ type SortKey = "modified" | "title" | "owner" | "status" | "category";
 export default function DocumentsPage() {
   const [params, setParams] = useSearchParams();
   const view = params.get("view") ?? "";
-  const [term, setTerm] = useState("");
-  const [debounced, setDebounced] = useState("");
+  const [term, setTerm] = useState(params.get("q") ?? "");
+  const [debounced, setDebounced] = useState(params.get("q") ?? "");
   const [category, setCategory] = useState(params.get("category") ?? "");
   const [folder, setFolder] = useState(params.get("folder") ?? "");
   const [status, setStatus] = useState("");
@@ -308,6 +308,12 @@ export default function DocumentsPage() {
         )}
       </div>
 
+      <FolderTree
+        counts={(documents ?? []).reduce<Record<string, number>>((acc, d) => { const k = folderOf(d); acc[k] = (acc[k] ?? 0) + 1; return acc; }, {})}
+        active={folder}
+        onPick={(k) => setFolder(k === folder ? "" : k)}
+      />
+
       <div className="mt-4 flex items-center justify-between">
         <p className="text-[0.7rem] text-muted-foreground">
           {documents === undefined
@@ -473,5 +479,35 @@ function DocumentRow({ doc }: { doc: DocumentItem }) {
         </span>
       </td>
     </tr>
+  );
+}
+
+/** The 15-folder architecture as a navigable tree with record counts. */
+function FolderTree({ counts, active, onPick }: { counts: Record<string, number>; active: string; onPick: (key: string) => void }) {
+  const [open, setOpen] = useState(true);
+  return (
+    <nav aria-label="Folders" className="mt-5 border border-border bg-card">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full cursor-pointer items-center justify-between px-4 py-2.5 text-left">
+        <span className="eyebrow text-navy/70">Folders {active ? `· ${FOLDERS.find((f) => f.key === active)?.label ?? ""}` : ""}</span>
+        <span className="font-display text-[0.62rem] font-semibold text-navy">{open ? "Hide" : "Show"}</span>
+      </button>
+      {open && (
+        <ul className="grid gap-px border-t border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
+          {FOLDERS.map((f) => {
+            const n = counts[f.key] ?? 0;
+            const on = active === f.key;
+            return (
+              <li key={f.key} className="bg-card">
+                <button type="button" onClick={() => onPick(f.key)} aria-pressed={on} className={`flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-[0.7rem] ${on ? "bg-navy text-paper" : "text-navy hover:bg-paper"}`}>
+                  <span className={`font-mono text-[0.62rem] ${on ? "text-green" : "text-muted-foreground"}`}>{f.key}</span>
+                  <span className="min-w-0 flex-1 truncate font-semibold">{f.label}</span>
+                  <span className={`px-1.5 text-[0.6rem] ${on ? "bg-green text-navy" : n ? "bg-sand" : "text-muted-foreground"}`}>{n}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </nav>
   );
 }

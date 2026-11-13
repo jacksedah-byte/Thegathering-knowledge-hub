@@ -32,6 +32,10 @@ const Signatures = lazy(() => import("./pages/Signatures.tsx"));
 const SignatureDetail = lazy(() => import("./pages/Signatures.tsx").then((m) => ({ default: m.SignatureDetailPage })));
 const Sign = lazy(() => import("./pages/Sign.tsx"));
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
+const SharedLinkPage = lazy(() => import("./pages/External.tsx").then((m) => ({ default: m.SharedLinkPage })));
+const PortalPage = lazy(() => import("./pages/External.tsx").then((m) => ({ default: m.PortalPage })));
+const EventDayPage = lazy(() => import("./pages/External.tsx").then((m) => ({ default: m.EventDayPage })));
+const RefRedirect = lazy(() => import("./components/role-home.tsx").then((m) => ({ default: m.RefRedirect })));
 
 // Simple loading fallback for route transitions
 function RouteLoading() {
@@ -109,6 +113,12 @@ function RouteSyncer() {
   return null;
 }
 
+
+if ("serviceWorker" in navigator && import.meta.env.PROD) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+  });
+}
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -234,6 +244,11 @@ createRoot(document.getElementById("root")!).render(
                 }
               />
               <Route path="/sign/:token" element={<Sign />} />
+              <Route path="/s/:token" element={<SharedLinkPage />} />
+              <Route path="/event-day" element={<EventDayPage />} />
+              <Route path="/ref/:ref" element={<RequireAuth><RefRedirect /></RequireAuth>} />
+              <Route path="/portal" element={<RequireAuth title="Sign in to the partner portal" description="Documents The Gathering & Co. has shared with your organisation."><PortalPage /></RequireAuth>} />
+              <Route path="/portal/:id" element={<RequireAuth title="Sign in to the partner portal" description="Documents The Gathering & Co. has shared with your organisation."><PortalPage /></RequireAuth>} />
               <Route
                 path="/signatures"
                 element={

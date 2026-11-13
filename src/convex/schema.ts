@@ -71,6 +71,7 @@ const schema = defineSchema(
       engagementEnd: v.optional(v.string()),
       accessRevoked: v.optional(v.boolean()),
       notificationMutes: v.optional(v.array(v.string())),
+      onboardedAt: v.optional(v.number()),
     }).index("email", ["email"]), // index for the email. do not remove or modify
 
     /** A document sent to one or more people to sign. The content is frozen when sent. */
@@ -150,6 +151,65 @@ const schema = defineSchema(
       cancelledAt: v.optional(v.number()),
     }).index("by_email", ["email"]),
 
+    /** Live registers kept in the Hub: risks, decisions, sponsorship, income and expenditure, claims, renewals, data requests, complaints. */
+    registerEntries: defineTable({
+      register: v.string(),
+      data: v.any(),
+      projectId: v.optional(v.id("projects")),
+      gatherosUrl: v.optional(v.string()),
+      documentRefs: v.optional(v.array(v.string())),
+      createdBy: v.string(),
+      createdById: v.optional(v.id("users")),
+      createdAt: v.number(),
+      updatedBy: v.optional(v.string()),
+      updatedAt: v.number(),
+    }).index("by_register", ["register"]),
+
+    /** Expiring links for people outside the team, with a log of opens. */
+    shareLinks: defineTable({
+      documentId: v.id("documents"),
+      token: v.string(),
+      label: v.optional(v.string()),
+      recipientEmail: v.optional(v.string()),
+      expiresAt: v.number(),
+      revoked: v.boolean(),
+      createdBy: v.string(),
+      createdById: v.id("users"),
+      createdAt: v.number(),
+      views: v.number(),
+      lastViewedAt: v.optional(v.number()),
+    })
+      .index("by_token", ["token"])
+      .index("by_document", ["documentId"]),
+    shareEvents: defineTable({
+      documentId: v.id("documents"),
+      kind: v.string(), // email · link_created · link_opened · link_revoked · portal_granted · portal_revoked
+      detail: v.string(),
+      by: v.optional(v.string()),
+      at: v.number(),
+    }).index("by_document", ["documentId"]),
+    /** Documents shared with a partner or sponsor account through the portal. */
+    portalAccess: defineTable({
+      userId: v.id("users"),
+      documentId: v.id("documents"),
+      grantedBy: v.string(),
+      grantedAt: v.number(),
+    })
+      .index("by_user", ["userId"])
+      .index("by_document", ["documentId"]),
+
+    favourites: defineTable({ userId: v.id("users"), documentId: v.id("documents"), at: v.number() })
+      .index("by_user", ["userId"])
+      .index("by_user_document", ["userId", "documentId"]),
+    recentViews: defineTable({ userId: v.id("users"), documentId: v.id("documents"), at: v.number() })
+      .index("by_user", ["userId"])
+      .index("by_user_document", ["userId", "documentId"]),
+    /** Reminders already sent, so the daily job never repeats one. */
+    reminderLog: defineTable({ key: v.string(), at: v.number() }).index("by_key", ["key"]),
+    /** Two-step sign-in (authenticator app) for administrators. */
+    mfa: defineTable({ userId: v.id("users"), secret: v.string(), enabled: v.boolean(), createdAt: v.number() }).index("by_user", ["userId"]),
+    mfaSessions: defineTable({ sessionId: v.string(), userId: v.id("users"), verifiedAt: v.number() }).index("by_session", ["sessionId"]),
+
     documents: defineTable({
       title: v.string(),
       ref: v.string(),
@@ -188,6 +248,8 @@ const schema = defineSchema(
       /** When true, only Super Administrators and the people in `editors` may edit. */
       editRestricted: v.optional(v.boolean()),
       editors: v.optional(v.array(v.id("users"))),
+      currentFile: v.optional(v.object({ storageId: v.id("_storage"), version: v.string(), generatedAt: v.number() })),
+      fileText: v.optional(v.string()),
       storageId: v.optional(v.id("_storage")),
       fileName: v.optional(v.string()),
       /** Original files published with the record (for example the information pack), served from /library. */

@@ -39,6 +39,16 @@ function inline(text: string, keyPrefix: string): ReactNode[] {
  * markdown used by the seeded corpus: headings, paragraphs, lists, tables,
  * blockquotes, emphasis, inline code and links.
  */
+/** Anchor id for a heading, shared with the contents panel. */
+export function headingId(text: string) {
+  return "h-" + text.toLowerCase().replace(/[*_`[\]]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+}
+
+/** The ## and ### headings of a document, for a contents panel. */
+export function outline(content: string) {
+  return content.split("\n").map((l) => /^(#{2,3})\s+(.*)$/.exec(l.trim())).filter((m): m is RegExpExecArray => Boolean(m)).map((m) => ({ level: m[1].length, text: m[2].replace(/\*\*/g, ""), id: headingId(m[2]) }));
+}
+
 export function DocMarkdown({
   content,
   className,
@@ -80,9 +90,10 @@ export function DocMarkdown({
     if (heading) {
       const level = heading[1].length;
       const text = heading[2];
-      if (level === 1) blocks.push(<h1 key={blockKey}>{inline(text, `h${blockKey}`)}</h1>);
-      else if (level === 2) blocks.push(<h2 key={blockKey}>{inline(text, `h${blockKey}`)}</h2>);
-      else blocks.push(<h3 key={blockKey}>{inline(text, `h${blockKey}`)}</h3>);
+      const id = headingId(text);
+      if (level === 1) blocks.push(<h1 key={blockKey} id={id}>{inline(text, `h${blockKey}`)}</h1>);
+      else if (level === 2) blocks.push(<h2 key={blockKey} id={id} className="scroll-mt-24">{inline(text, `h${blockKey}`)}</h2>);
+      else blocks.push(<h3 key={blockKey} id={id} className="scroll-mt-24">{inline(text, `h${blockKey}`)}</h3>);
       i++;
       continue;
     }

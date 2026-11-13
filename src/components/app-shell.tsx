@@ -1,3 +1,4 @@
+import { IdleTimeout, TwoStepGate } from "@/components/security";
 import { useEffect, useState } from "react";
 import { OpenChip, linkButtonClass } from "@/components/institutional";
 import { Link, NavLink, useLocation, useNavigate } from "react-router";
@@ -96,9 +97,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 
   const isAdmin = user?.role === "admin";
-  const navItems = isAdmin
-    ? [...NAV, { href: "/admin", label: "Administration" }]
-    : NAV;
+  const navItems = user?.role === "partner"
+    ? [{ href: "/portal", label: "Partner portal" }]
+    : isAdmin
+      ? [...NAV, { href: "/admin", label: "Administration" }]
+      : NAV;
 
   useEffect(() => {
     void initialise().catch(() => undefined);
@@ -172,6 +175,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col bg-paper">
+      <TwoStepGate />
+      <IdleTimeout />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-deep-navy focus:px-4 focus:py-2 focus:text-paper"
