@@ -75,7 +75,7 @@ export const create = mutation({
     if (!viewer) throw new Error("Not signed in.");
     const doc = await ctx.db.get(args.documentId);
     if (!doc) throw new Error("Document not found.");
-    if (!canEditDocument(viewer.role, doc, viewer.policy)) {
+    if (!canEditDocument(viewer.role, doc, viewer.policy, viewer.userId)) {
       throw new Error("Your role cannot send this document for signature.");
     }
     const content = (doc.content ?? "").trim();

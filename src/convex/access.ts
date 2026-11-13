@@ -92,10 +92,13 @@ export function canReadDocument(
 /** May this role change the document (new versions, files, submitting it)? */
 export function canEditDocument(
   role: string,
-  doc: { classification: string; category: string; accessRoles?: string[] },
+  doc: { classification: string; category: string; accessRoles?: string[]; editRestricted?: boolean; editors?: Id<"users">[] },
   policy?: Policy,
+  userId?: Id<"users">,
 ): boolean {
   if (role === "admin") return true;
+  // Editing limited to named people by the Super Administrator.
+  if (doc.editRestricted) return Boolean(userId && (doc.editors ?? []).includes(userId));
   if (!canReadDocument(role, doc, policy)) return false;
   const area = FUNCTION_AREAS[role];
   if (area && area.includes(doc.category)) return true;

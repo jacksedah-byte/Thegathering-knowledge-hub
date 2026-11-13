@@ -145,6 +145,7 @@ const itemShape = (doc: {
   publishedAt?: number;
   legalHold?: boolean;
   accessRoles?: string[];
+  folder?: string;
 }) => ({
   _id: doc._id,
   title: doc.title,
@@ -170,6 +171,7 @@ const itemShape = (doc: {
   publishedAt: doc.publishedAt ?? null,
   legalHold: doc.legalHold ?? false,
   accessRoles: doc.accessRoles ?? [],
+  folder: doc.folder ?? null,
 });
 
 export const list = query({
@@ -319,7 +321,7 @@ export const get = query({
     );
 
     const canEdit =
-      canEditDocument(viewer.role, doc, viewer.policy) &&
+      canEditDocument(viewer.role, doc, viewer.policy, viewer.userId) &&
       (isPrivileged(viewer.role) ||
         doc.status === "draft" ||
         doc.status === "revision_requested");
@@ -340,6 +342,15 @@ export const get = query({
         hasFile: Boolean(doc.storageId),
         files: doc.files ?? [],
         accessRoles: doc.accessRoles ?? [],
+        approvalAuthority: doc.approvalAuthority ?? null,
+        effectiveDate: doc.effectiveDate ?? null,
+        editRestricted: doc.editRestricted ?? false,
+        editors: viewer.role === "admin" || viewer.role === "ceo"
+          ? await Promise.all((doc.editors ?? []).map(async (id) => {
+              const u = await ctx.db.get(id);
+              return { _id: id, name: u?.name || u?.email || "Member" };
+            }))
+          : [],
       },
       versions: versions
         .sort((a, b) => b.createdAt - a.createdAt)
@@ -392,7 +403,7 @@ export const get = query({
         canArchive: canPublish(viewer.role),
         canRestore: isPrivileged(viewer.role),
         canDelete,
-        canSendForSignature: canEditDocument(viewer.role, doc, viewer.policy),
+        canSendForSignature: canEditDocument(viewer.role, doc, viewer.policy, viewer.userId),
       },
       viewer: { role: viewer.role, name: viewer.name },
     };
@@ -826,7 +837,7 @@ export const saveRevision = mutation({
         "This record is under review or approved. A revision must be authorised by a records administrator.",
       );
     }
-    if (!canEditDocument(viewer.role, doc, viewer.policy)) {
+    if (!canEditDocument(viewer.role, doc, viewer.policy, viewer.userId)) {
       throw new Error("Your role cannot edit documents at this access level.");
     }
     if (!args.notes.trim()) {
@@ -872,7 +883,7 @@ export const submit = mutation({
     const viewer = await requireViewer(ctx);
     const doc = await ctx.db.get(args.documentId);
     if (!doc) throw new Error("Document not found.");
-    if (!canEditDocument(viewer.role, doc, viewer.policy)) {
+    if (!canEditDocument(viewer.role, doc, viewer.policy, viewer.userId)) {
       throw new Error("Your role cannot edit documents at this access level.");
     }
     if (!["draft", "revision_requested"].includes(doc.status)) {
@@ -1343,7 +1354,7 @@ export const attachFile = mutation({
     if (!doc || !canReadDocument(viewer.role, doc, viewer.policy)) {
       throw new Error("You do not have access to this record.");
     }
-    if (!canEditDocument(viewer.role, doc, viewer.policy)) {
+    if (!canEditDocument(viewer.role, doc, viewer.policy, viewer.userId)) {
       throw new Error("Your role cannot edit documents at this access level.");
     }
     const ext = args.fileName.split(".").pop()?.toLowerCase() ?? "";
