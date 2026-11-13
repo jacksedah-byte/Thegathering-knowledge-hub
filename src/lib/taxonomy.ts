@@ -355,3 +355,48 @@ export function slugToTitle(slug: string) {
     .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
     .join(" ");
 }
+
+/** The library's fifteen folders (the organisational documentation structure). */
+export const FOLDERS = [
+  { key: "01", label: "Corporate Governance & Organisational Management" },
+  { key: "02", label: "People, Volunteers & Personnel" },
+  { key: "03", label: "Contractors, Freelancers & Consultants" },
+  { key: "04", label: "Clients, Commercial Agreements & Suppliers" },
+  { key: "05", label: "Institutional Partnerships & Sponsorships" },
+  { key: "06", label: "Events, Experiences & Programme Delivery" },
+  { key: "07", label: "Finance, Budgets & Resource Management" },
+  { key: "08", label: "Funding, Grants & Business Development" },
+  { key: "09", label: "Brand, Marketing & Communications" },
+  { key: "10", label: "Digital Systems, Technology & Information Security" },
+  { key: "11", label: "Intellectual Property & Confidentiality" },
+  { key: "12", label: "Risk, Safety, Welfare & Safeguarding" },
+  { key: "13", label: "Monitoring, Evaluation & Impact Reporting" },
+  { key: "14", label: "Templates, Forms & Standard Operating Procedures" },
+  { key: "15", label: "Archived & Superseded Documents" },
+] as const;
+
+const CATEGORY_FOLDER: Record<string, string> = {
+  governance: "01",
+  policies: "01",
+  onboarding: "02",
+  people: "02",
+  contracts: "04",
+  partnerships: "05",
+  events: "06",
+  finance: "07",
+  communications: "09",
+  ip: "11",
+  operations: "14",
+  templates: "14",
+};
+
+/** The folder a record sits in: its own setting, else its collection's, archived and superseded records in 15. */
+export function folderOf(doc: { folder?: string | null; category: string; status: string }) {
+  if (doc.status === "archived" || doc.status === "superseded") return "15";
+  return doc.folder || CATEGORY_FOLDER[doc.category] || "14";
+}
+
+export function folderLabel(key: string) {
+  const f = FOLDERS.find((x) => x.key === key);
+  return f ? `${f.key} · ${f.label}` : key;
+}

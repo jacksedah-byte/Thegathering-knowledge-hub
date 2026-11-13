@@ -181,6 +181,13 @@ const schema = defineSchema(
       archivedAt: v.optional(v.number()),
       legalHold: v.optional(v.boolean()),
       accessRoles: v.optional(v.array(v.string())),
+      /** One of the 15 library folders ("01".."15"); derived from the collection when absent. */
+      folder: v.optional(v.string()),
+      approvalAuthority: v.optional(v.string()),
+      effectiveDate: v.optional(v.string()),
+      /** When true, only Super Administrators and the people in `editors` may edit. */
+      editRestricted: v.optional(v.boolean()),
+      editors: v.optional(v.array(v.id("users"))),
       storageId: v.optional(v.id("_storage")),
       fileName: v.optional(v.string()),
       /** Original files published with the record (for example the information pack), served from /library. */
