@@ -163,8 +163,9 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                   Access the institutional repository
                 </h2>
                 <p className="mt-3 text-[0.82rem] leading-6 text-muted-foreground">
-                  Use the email associated with your work with The Gathering
-                  &amp; Co. A one-time code will be sent to verify your identity.
+                  The Knowledge Hub is open by invitation only. Use the email
+                  address your invitation was sent to, and we will email you a
+                  one-time code.
                 </p>
 
                 <form onSubmit={handleEmailSubmit} className="mt-7">
@@ -240,8 +241,12 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                   Check your email
                 </h2>
                 <p className="mt-3 text-[0.82rem] leading-6 text-muted-foreground">
-                  We sent a six-digit verification code to{" "}
-                  <span className="font-medium text-navy">{step.email}</span>.
+                  If{" "}
+                  <span className="font-medium text-navy">{step.email}</span>{" "}
+                  has been invited, a six-digit code is on its way. No email?
+                  The address hasn't been invited, or the invitation has
+                  expired: ask an administrator at The Gathering &amp; Co.
+                  to invite you.
                 </p>
 
                 <form onSubmit={handleOtpSubmit} className="mt-7">
