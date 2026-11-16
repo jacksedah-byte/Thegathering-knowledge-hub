@@ -76,6 +76,12 @@ const BY_REF: Record<string, string[]> = {
   "TGC-PPL-026": ["pre-engagement"],
   "TGC-PPL-027": ["pre-engagement"],
   "TGC-PPL-028": ["pre-engagement"],
+  "TGC-QMS-001": ["agreements"],
+  "TGC-QMS-002": ["pre-engagement", "internal"],
+  "TGC-QMS-004": ["agreements"],
+  "TGC-QMS-010": ["internal", "partners"],
+  "TGC-QMS-011": ["internal"],
+  "TGC-QMS-012": ["internal"],
   "TGC-GOV-017": ["onboarding", "internal"],
   "TGC-GOV-018": ["onboarding", "internal"],
   "TGC-GOV-019": ["pre-engagement", "internal"],
@@ -164,7 +170,7 @@ export function formatKey(format: string): string {
 const SIGNED = new Set([
   "TGC-PACK-005", "TGC-PACK-007", "TGC-PACK-008", "TGC-PACK-015", "TGC-PACK-016", "TGC-PACK-017",
   "TGC-CON-005", "TGC-CON-006", "TGC-CON-011", "TGC-EVT-013", "TGC-EVT-014",
-  "TGC-PPL-008", "TGC-PPL-012", "TGC-PPL-013", "TGC-PPL-014",
+  "TGC-PPL-008", "TGC-PPL-012", "TGC-PPL-013", "TGC-PPL-014", "TGC-QMS-001", "TGC-QMS-004",
 ]);
 export function needsSignature(doc: { ref: string; category: string; stages?: string[] }) {
   return SIGNED.has(doc.ref);

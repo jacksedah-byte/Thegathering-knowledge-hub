@@ -2244,5 +2244,545 @@ export const ADDITIONS: AdditionDocument[] = [
    }
   ],
   "edition": "2026.11.6"
+ },
+ {
+  "ref": "TGC-QMS-001",
+  "title": "Appointment Letter for Top Management and Special Groups",
+  "category": "governance",
+  "folder": "01",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "confidential",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "The letter appointing one person to top management or to a special group such as a task team, working group or panel: mandate, term, duties, authority and acceptance.",
+  "content": "# Appointment Letter for Top Management and Special Groups\n\n**Reference:** TGCO/QMS/APT/[YEAR]/[NUMBER]\n\n**Date:** [date]\n\n**To:** [Full name] · [Email address] · [Phone]\n\nDear [First name],\n\n## Appointment to [Top management / name of special group]\n\nOn behalf of The Gathering & Co., I appoint you as **[Position, e.g. Head of Department / Management Representative / Member of the Event Safety Panel]** in **[top management / name of special group]**. This letter sets out your mandate.\n\n## 1. Your appointment\n\n| Item | Detail |\n|---|---|\n| Position | [Position] |\n| Body | [Top management / name of special group] |\n| Type of group | [Top management / standing committee / task team / working group / panel] |\n| Reporting to | [Name, title] |\n| Start date | [Start date] |\n| Term | [e.g. 12 months, renewable / until the task is complete on or about [end date]] |\n| Time commitment | [e.g. about 6 hours a week] |\n\n## 2. Mandate\n\nYou are appointed to:\n\n- [Mandate 1]\n- [Mandate 2]\n- [Mandate 3]\n\n**Expected results:** [What the role or group must deliver, and by when.]\n\n## 3. Responsibilities for quality\n\nAs a member of top management or a special group, you also:\n\n- lead by example in following our policies and procedures;\n- make sure the objectives for your area are set, measured and reported (Quality Objectives, TGC-QMS-005);\n- identify and act on risks and opportunities (TGC-QMS-007);\n- take part in internal audits and management reviews, and close actions assigned to you;\n- report nonconformities and support continual improvement.\n\n## 4. Authority and limits\n\nYou may [decide / recommend] on the matters within your mandate. Spending, agreements and public statements stay within the limits of the Roles, Responsibilities and Delegation of Authority Matrix (TGC-GOV-011). Anything beyond your mandate goes to [Name, title].\n\n## 5. Basis of engagement\n\nThe Gathering & Co. is primarily volunteer-based at present. Unless we agree otherwise with you in writing, this appointment is voluntary and unpaid. Any fees, stipends or other financial arrangements will be discussed and agreed in writing when we reach that stage.\n\nReasonable expenses approved in advance are reimbursed against receipts. This appointment is not a contract of employment and does not create a partnership or a share in ownership.\n\n## 6. Conditions\n\nThis appointment takes effect once you have signed the Confidentiality and Non-Disclosure Agreement, returned the acceptance below and declared your interests. You will follow the Rules of Engagement, the Code of Conduct and Safeguarding Policy and the other policies that apply.\n\n## 7. Ending the appointment\n\nThe appointment ends at the end of the term, when the task is complete, on [14] days' written notice from either of us, or at once for a serious breach of our policies. Your duty of confidentiality continues.\n\nYours sincerely,\n\n**[Name]**\n\nFounder & Chief Executive Officer, The Gathering & Co.\n\n## Acceptance\n\nI accept this appointment on the terms set out above.\n\n| Appointee | For The Gathering & Co. |\n|---|---|\n| Full name: [ ] | Name: [ ] |\n| Signature: [ ] | Signature: [ ] |\n| Date: [ ] | Date: [ ] |\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/qms-001-appointment-letter-for-top-management-and-special-groups.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/qms-001-appointment-letter-for-top-management-and-special-groups.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.7"
+ },
+ {
+  "ref": "TGC-QMS-002",
+  "title": "Steering Committee Roles and Responsibilities",
+  "category": "governance",
+  "folder": "01",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": true,
+  "description": "The responsibilities of the Steering Committee as a whole and of each office: Chairperson, Secretary, members and the Founder & CEO, with a responsibility matrix.",
+  "content": "# Steering Committee Roles and Responsibilities\n\n## 1. Purpose\n\nThis document sets out who does what on the Steering Committee. It is read with the Constitution (TGC-GOV-017) and the Steering Committee Terms of Reference (TGC-GOV-019).\n\n## 2. Responsibilities of the Committee as a whole\n\n1. Review and recommend the strategy, the annual objectives and plan, and the budget.\n2. Review performance against the quality objectives at least quarterly.\n3. Review the Risk and Opportunity Register and challenge how risks are treated.\n4. Receive internal audit results and the outputs of management reviews, and follow up significant actions.\n5. Advise the Founder & Chief Executive Officer on reserved matters.\n6. Consider new platforms, licences and major partnerships before commitment.\n7. Uphold the Constitution, values and policies.\n8. Review its own effectiveness once a year.\n\n## 3. Responsibilities by office\n\n### 3.1 Chairperson\n\n- Sets the agenda with the Secretary and the Founder & Chief Executive Officer.\n- Chairs meetings so that every member is heard and decisions are clear.\n- Makes sure conflicts of interest are declared and managed.\n- Speaks for the Committee to the leadership team.\n- Leads the annual review of the Committee's effectiveness.\n\n### 3.2 Secretary\n\n- Sends notices, agendas and papers at least [seven] days before each meeting.\n- Keeps minutes, the action log, the attendance record and the register of interests.\n- Circulates minutes within [seven] days and tracks actions to closure.\n- Keeps Committee records under the Document Control Procedure (TGC-QMS-003).\n\n### 3.3 Founder & Chief Executive Officer\n\n- Reports on performance, finances, risks and significant events.\n- Brings reserved matters to the Committee before deciding them.\n- Makes sure the Committee has the information it needs.\n- Acts on the Committee's recommendations or explains in writing why not.\n\n### 3.4 Heads of department (members by role)\n\n- Report on their department's objectives, risks and resources.\n- Give an honest account of what is and is not working.\n- Carry Committee decisions back to their teams.\n\n### 3.5 Independent members\n\n- Bring outside experience and independent challenge.\n- Test assumptions in plans, budgets and risk assessments.\n- Act as a confidential sounding board where asked.\n\n### 3.6 Every member\n\nPrepares for and attends meetings; acts in good faith; keeps confidences; declares interests; follows the member's code.\n\n## 4. Responsibility matrix\n\nR = responsible, A = accountable, C = consulted, I = informed.\n\n| Activity | Chairperson | Secretary | Founder & CEO | Heads of department | Independent members |\n|---|---|---|---|---|---|\n| Setting the agenda | A | R | C | C | I |\n| Papers and notices | I | A/R | C | R | I |\n| Strategy and annual plan recommendation | A | I | R | R | C |\n| Budget recommendation | A | I | R | C | C |\n| Quality objectives review | A | I | R | R | C |\n| Risk and opportunity review | A | I | R | R | C |\n| Internal audit and management review follow-up | A | R | R | R | C |\n| Minutes and action log | C | A/R | I | I | I |\n| Register of interests | A | R | I | I | I |\n| Annual effectiveness review | A/R | R | C | C | C |\n\n## 5. What the Committee does not do\n\nIt does not manage day-to-day work, direct team members, sign agreements, commit money or speak for the organisation, unless a task is delegated in writing.\n\n## 6. Review\n\nReviewed every 12 months with the Terms of Reference.\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/qms-002-steering-committee-roles-and-responsibilities.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/qms-002-steering-committee-roles-and-responsibilities.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.7"
+ },
+ {
+  "ref": "TGC-QMS-003",
+  "title": "Document Control Procedure",
+  "category": "operations",
+  "folder": "01",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "How documents and records are created, numbered, reviewed, approved, issued, changed, protected, retained and withdrawn.",
+  "content": "# Document Control Procedure\n\n## 1. Purpose and scope\n\nThis procedure makes sure that everyone works from the current, approved version of a document, and that records are kept safely. It applies to all policies, procedures, forms, templates, plans, agreements and records of The Gathering & Co.\n\n## 2. Definitions\n\n| Term | Meaning |\n|---|---|\n| Document | Information that tells people what to do or how: a policy, procedure, form, template or plan |\n| Record | Evidence of what was done: a signed agreement, completed form, minutes, a report |\n| Controlled document | A document issued through this procedure, with a reference, version and owner |\n| Owner | The role accountable for a document's content and review |\n| Document Controller | The Systems and Records Administrator, who runs this procedure |\n\n## 3. Responsibilities\n\n| Role | Responsibility |\n|---|---|\n| Founder & Chief Executive Officer | Approves controlled documents; decides access to restricted documents |\n| Document Controller | Issues references, maintains the Document Log, publishes, archives and withdraws documents |\n| Document owner | Writes, keeps current and reviews the document on time |\n| Heads of department | Make sure their teams use current documents |\n| Everyone | Uses only approved documents from the document library and reports errors |\n\n## 4. Identification\n\nEvery controlled document carries: a title; a reference in the form **TGC-[area]-[number]**, for example TGC-QMS-003; a version number; its status; owner; approval authority; effective date; review date; and classification.\n\n**Versions.** Drafts are numbered 0.1, 0.2 and so on. The first approved issue is 1.0. Minor changes that do not alter meaning move to 1.1, 1.2; changes that alter requirements move to 2.0.\n\n**Classification.** Internal; Confidential; Restricted. Classification decides who may read and edit.\n\n## 5. Life cycle\n\n| Step | What happens | Who |\n|---|---|---|\n| 1. Request | A new document or change is requested, with the reason | Anyone, through the owner |\n| 2. Draft | The owner drafts in the house template and style | Owner |\n| 3. Review | The draft is reviewed for accuracy, clarity, consistency and legal or safeguarding impact | Reviewer named by the owner |\n| 4. Approve | The approval authority approves or returns it with reasons | Founder & CEO or delegate |\n| 5. Issue | The approved version is published in the document library and recorded in the Document Log; the earlier version is superseded | Document Controller |\n| 6. Communicate | People affected are told; acknowledgement is collected where required | Owner |\n| 7. Review | The document is reviewed by its review date, at least every [12] months for policies and [24] months for others | Owner |\n| 8. Withdraw | Obsolete documents are marked superseded or archived and removed from use | Document Controller |\n\n## 6. Changes\n\nChanges follow the same review and approval as the original. Each change is recorded with the version, date, a summary of what changed and who approved it. Handwritten changes to controlled documents are not valid.\n\n## 7. Distribution and use\n\nThe document library holds the only current version. Printed and downloaded copies are uncontrolled and must be checked against the library before use. Documents are shared outside the organisation only through approved, expiring links or signed agreements.\n\n## 8. Documents of external origin\n\nLaws, licences, client requirements and standards that affect our work are identified, kept current by their owner and listed in the Document Log.\n\n## 9. Records\n\nRecords are legible, dated, identifiable and protected from loss or change. They are kept for the retention period in the retention schedule, then securely disposed of unless a legal hold applies. Personal data is handled under the Data Protection Act, 2019.\n\n## 10. Related documents\n\nDocument Log (TGC-QMS-014); Internal Audit Procedure (TGC-QMS-015); Procedure for the Management of Nonconformity (TGC-QMS-018).\n\n## 11. Review\n\nThis procedure is reviewed every 12 months.\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/qms-003-document-control-procedure.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/qms-003-document-control-procedure.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.7"
+ },
+ {
+  "ref": "TGC-QMS-004",
+  "title": "Top Management, Special Group and Steering Committee Appointment Letter",
+  "category": "governance",
+  "folder": "01",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "confidential",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "One instrument that appoints several people at once to top management, a special group or the Steering Committee, with a schedule of members and their acceptance.",
+  "content": "# Top Management, Special Group and Steering Committee Appointment Letter\n\n**Reference:** TGCO/QMS/APG/[YEAR]/[NUMBER]\n\n**Date:** [date]\n\n## Notice of appointment\n\nBy this letter, the Founder & Chief Executive Officer of The Gathering & Co. appoints the people named in the schedule below to:\n\n- [ ] **Top management** (the leadership team)\n- [ ] **A special group:** [name of the task team, working group or panel]\n- [ ] **The Steering Committee**\n\n## 1. Purpose of the body\n\n[One paragraph on why this body exists and what it must achieve.]\n\n## 2. Term\n\nThe appointments run from **[Start date]** to **[End date]**, [renewable / until the task is complete].\n\n## 3. Schedule of members\n\n| No. | Full name | Position in the body | Department or organisation | Email |\n|---|---|---|---|---|\n| 1 | [Full name 1] | [Chairperson / Lead] | [Department 1] | [Email 1] |\n| 2 | [Full name 2] | [Secretary] | [Department 2] | [Email 2] |\n| 3 | [Full name 3] | [Member] | [Department 3] | [Email 3] |\n| 4 | [Full name 4] | [Member] | [Department 4] | [Email 4] |\n| 5 | [Full name 5] | [Member] | [Department 5] | [Email 5] |\n\n## 4. Mandate and terms of reference\n\nThe body will:\n\n- [Duty 1]\n- [Duty 2]\n- [Duty 3]\n\nIt works under [the Constitution / the Steering Committee Terms of Reference (TGC-GOV-019) / the terms attached], reports to [Name, title] and meets at least [frequency].\n\n## 5. Authority and limits\n\nThe body may [decide / recommend] on matters within its mandate. It does not commit money, sign agreements or speak for the organisation beyond the limits of the Delegation of Authority Matrix (TGC-GOV-011).\n\n## 6. Responsibilities for quality\n\nMembers lead by example, make sure objectives are set and reviewed, act on risks and opportunities, take part in internal audits and management reviews, and support continual improvement.\n\n## 7. Basis of service\n\nService is voluntary and unpaid. The Gathering & Co. is primarily volunteer-based at present; any financial arrangement will be discussed and agreed in writing when we reach that stage. Reasonable expenses approved in advance are reimbursed against receipts. These appointments are not employment and do not create a partnership or a share in ownership.\n\n## 8. Conditions\n\nEach member signs the Confidentiality and Non-Disclosure Agreement, declares their interests, and follows the Code of Conduct and Safeguarding Policy and the other policies that apply.\n\n**[Name]**\n\nFounder & Chief Executive Officer, The Gathering & Co.\n\n## Acceptance by members\n\nEach member signs to accept the appointment on the terms above.\n\n| No. | Full name | Signature | Date |\n|---|---|---|---|\n| 1 | [Full name 1] | [Signature 1] | [Date 1] |\n| 2 | [Full name 2] | [Signature 2] | [Date 2] |\n| 3 | [Full name 3] | [Signature 3] | [Date 3] |\n| 4 | [Full name 4] | [Signature 4] | [Date 4] |\n| 5 | [Full name 5] | [Signature 5] | [Date 5] |\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/qms-004-top-management-special-group-and-steering-committee-appointment-letter.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/qms-004-top-management-special-group-and-steering-committee-appointment-letter.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.7"
+ },
+ {
+  "ref": "TGC-QMS-005",
+  "title": "Quality Objectives",
+  "category": "governance",
+  "folder": "01",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "Our quality policy statement and the measurable objectives for the organisation, with indicator, target, owner, data source and review frequency.",
+  "content": "# Quality Objectives\n\n## 1. Quality policy statement\n\nGood things happen when people come together. The Gathering & Co. commits to delivering conferences, convenings, brand experiences and community gatherings that are safe, well run and valued by the people who attend, fund and deliver them. We will meet the requirements we agree with clients and partners and those the law places on us, look after our people, and keep improving how we work.\n\n## 2. How objectives are set\n\nObjectives follow from the quality policy, the Strategic Plan and what clients, partners, attendees and our team need. Each objective is specific, measurable, has an owner and a deadline, and is reviewed at management review (TGC-QMS-016). Targets in [brackets] are to be set by the Founder & Chief Executive Officer for the year.\n\n## 3. Objectives for [YEAR]\n\n| No. | Objective | Indicator | Target | Owner | Data source | Reviewed |\n|---|---|---|---|---|---|---|\n| QO1 | Attendees value our events | Average attendee satisfaction score | [At least 4.2 out of 5] | Director of Operations & Event Production | Post-event survey | After each event |\n| QO2 | Clients and partners would work with us again | Clients and partners rating us 4 or 5 out of 5 | [At least 85%] | Head of Partnerships & Sponsorships | Client and partner feedback form | After each event |\n| QO3 | Events are delivered as planned | Events delivered on the agreed date and within the approved budget | [100% on date; at least 90% within budget] | Director of Operations & Event Production | Event Financial Closeout Report | After each event |\n| QO4 | Events are safe | Serious safety or safeguarding incidents | [Zero] | Director of Operations & Event Production | Incident log | After each event |\n| QO5 | Partner benefits are delivered | Promised sponsor and partner benefits delivered | [100%] | Head of Partnerships & Sponsorships | Partner report | After each event |\n| QO6 | Volunteers have a good experience | Volunteers who would volunteer with us again | [At least 85%] | Volunteer Coordinator | Volunteer survey | After each event |\n| QO7 | People are ready for their role | New team members completing onboarding within [14] days | [At least 90%] | Volunteer Coordinator | Onboarding records | Quarterly |\n| QO8 | Suppliers perform | Critical vendors scoring \"Acceptable\" or better | [At least 90%] | Director of Operations & Event Production | Vendor Performance Evaluation | Twice a year |\n| QO9 | Documents are current | Controlled documents reviewed by their review date | [At least 95%] | Systems and Records Administrator | Document Log | Quarterly |\n| QO10 | Problems are fixed for good | Nonconformities closed within the agreed time | [At least 90%] | Founder & Chief Executive Officer | NC Log | Quarterly |\n| QO11 | Complaints are handled well | Complaints acknowledged within [3] working days and resolved within [14] | [At least 95%] | Founder & Chief Executive Officer | Complaints register | Quarterly |\n| QO12 | Money is accounted for | Event financial closeouts completed within [30] days | [100%] | Finance Lead | Finance records | After each event |\n\n## 4. Planning to achieve them\n\nFor each objective the owner records what will be done, the resources needed, who is responsible, when it will be complete and how results will be evaluated, in the Objectives and Plan (TGC-QMS-006).\n\n## 5. Communication and review\n\nObjectives are shared with the whole team at the start of the year and during onboarding. Progress is reported quarterly to the leadership team and the Steering Committee. Objectives are updated when the strategy, risks or results change.\n\n## 6. Approval\n\n| Prepared by | Approved by |\n|---|---|\n| Name: [ ] | Name: [ ] |\n| Position: [ ] | Position: [ ] |\n| Signature: [ ] | Signature: [ ] |\n| Date: [ ] | Date: [ ] |\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/qms-005-quality-objectives.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/qms-005-quality-objectives.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.7"
+ },
+ {
+  "ref": "TGC-QMS-006",
+  "title": "Objectives and Plan",
+  "category": "governance",
+  "folder": "01",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "The annual plan that turns each objective into actions, resources, owners, deadlines and measures, with a quarterly progress record.",
+  "content": "# Objectives and Plan\n\n## 1. Purpose\n\nThis plan shows how The Gathering & Co. will achieve its objectives for **[YEAR]**. It is the working companion to the Quality Objectives (TGC-QMS-005) and the Annual Operating Plan.\n\n## 2. Planning period and context\n\n| Item | Detail |\n|---|---|\n| Period | [1 January] to [31 December] [YEAR] |\n| Main events and engagements planned | [List] |\n| Main assumptions | [e.g. volunteer-based team; income from events, partnerships and sponsorship] |\n| Main constraints | [e.g. budget, team capacity, licence conditions] |\n\n## 3. Action plan\n\n| Objective | What will be done | Resources needed | Responsible | Due date | How results are evaluated | Status |\n|---|---|---|---|---|---|---|\n| QO1 Attendee satisfaction | [Action] | [Resources] | [Owner] | [Due date] | [Measure] | [Not started / In progress / Done] |\n| QO2 Client and partner satisfaction | [Action] | [Resources] | [Owner] | [Due date] | [Measure] | [Status] |\n| QO3 Delivery as planned | [Action] | [Resources] | [Owner] | [Due date] | [Measure] | [Status] |\n| QO4 Safe events | [Action] | [Resources] | [Owner] | [Due date] | [Measure] | [Status] |\n| QO5 Partner benefits | [Action] | [Resources] | [Owner] | [Due date] | [Measure] | [Status] |\n| QO6 Volunteer experience | [Action] | [Resources] | [Owner] | [Due date] | [Measure] | [Status] |\n| QO7 Onboarding | [Action] | [Resources] | [Owner] | [Due date] | [Measure] | [Status] |\n| QO8 Supplier performance | [Action] | [Resources] | [Owner] | [Due date] | [Measure] | [Status] |\n| QO9 Current documents | [Action] | [Resources] | [Owner] | [Due date] | [Measure] | [Status] |\n| QO10 Nonconformities closed | [Action] | [Resources] | [Owner] | [Due date] | [Measure] | [Status] |\n| QO11 Complaints | [Action] | [Resources] | [Owner] | [Due date] | [Measure] | [Status] |\n| QO12 Financial closeout | [Action] | [Resources] | [Owner] | [Due date] | [Measure] | [Status] |\n\n## 4. Departmental objectives\n\n| Department | Objective | Indicator and target | Owner | Due date |\n|---|---|---|---|---|\n| Operations & Event Production | [Objective] | [Indicator and target] | [Owner] | [Due date] |\n| Partnerships & Sponsorships | [Objective] | [Indicator and target] | [Owner] | [Due date] |\n| Finance & Administration | [Objective] | [Indicator and target] | [Owner] | [Due date] |\n| Communications & Brand | [Objective] | [Indicator and target] | [Owner] | [Due date] |\n| People & Volunteers | [Objective] | [Indicator and target] | [Owner] | [Due date] |\n| Digital Systems & Records | [Objective] | [Indicator and target] | [Owner] | [Due date] |\n\n## 5. Quarterly progress\n\n| Objective | Target | Q1 | Q2 | Q3 | Q4 | Comment and action |\n|---|---|---|---|---|---|---|\n| [Objective] | [Target] | [Q1] | [Q2] | [Q3] | [Q4] | [Comment] |\n| [Objective] | [Target] | [Q1] | [Q2] | [Q3] | [Q4] | [Comment] |\n| [Objective] | [Target] | [Q1] | [Q2] | [Q3] | [Q4] | [Comment] |\n| [Objective] | [Target] | [Q1] | [Q2] | [Q3] | [Q4] | [Comment] |\n| [Objective] | [Target] | [Q1] | [Q2] | [Q3] | [Q4] | [Comment] |\n| [Objective] | [Target] | [Q1] | [Q2] | [Q3] | [Q4] | [Comment] |\n\n## 6. Changes to the plan\n\nChanges are agreed by the Founder & Chief Executive Officer, recorded here with the reason, and reported at the next management review.\n\n| Date | Change | Reason | Approved by |\n|---|---|---|---|\n| [Date] | [Change] | [Reason] | [Approved by] |\n| [Date] | [Change] | [Reason] | [Approved by] |\n| [Date] | [Change] | [Reason] | [Approved by] |\n\n## 7. Approval\n\n| Prepared by | Approved by |\n|---|---|\n| Name: [ ] | Name: [ ] |\n| Position: [ ] | Position: [ ] |\n| Signature: [ ] | Signature: [ ] |\n| Date: [ ] | Date: [ ] |\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/qms-006-objectives-and-plan.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/qms-006-objectives-and-plan.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.7"
+ },
+ {
+  "ref": "TGC-QMS-007",
+  "title": "Risk and Opportunity Framework",
+  "category": "governance",
+  "folder": "01",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "How we identify, assess, treat, monitor and report risks and opportunities, with the scoring scales and who is responsible.",
+  "content": "# Risk and Opportunity Framework\n\n## 1. Purpose and scope\n\nThis framework sets out how The Gathering & Co. finds and deals with the things that could stop us achieving our objectives (risks) and the things that could help us achieve more (opportunities). It applies to the organisation, every department and every event.\n\n## 2. Principles\n\n- Risk thinking is part of planning, not an extra.\n- Every risk and opportunity has one named owner.\n- We treat what matters most first.\n- Safety and safeguarding risks are never accepted above a low level.\n- We record decisions so that others can learn from them.\n\n## 3. Responsibilities\n\n| Role | Responsibility |\n|---|---|\n| Founder & Chief Executive Officer | Owns the framework; accepts or rejects high risks; decides which opportunities to pursue |\n| Steering Committee | Reviews the register quarterly and challenges treatment |\n| Heads of department | Identify, assess and treat risks and opportunities in their area |\n| Project Leads | Complete an event risk assessment for every event |\n| Everyone | Reports hazards, incidents, near misses and ideas |\n\n## 4. The process\n\n| Step | What we do |\n|---|---|\n| 1. Context | Consider our objectives, the people who depend on us, the law, licences, money and capacity |\n| 2. Identify | List risks and opportunities at planning, before each event, after incidents and at each review |\n| 3. Assess | Score likelihood and impact (risks) or likelihood and benefit (opportunities) |\n| 4. Treat | Choose a response and record the action, owner and date |\n| 5. Monitor | Review scores and actions; record what changed |\n| 6. Report | Report high items to the leadership team and Steering Committee |\n| 7. Learn | Use debriefs, audits and nonconformities to update the register |\n\n## 5. Categories\n\nStrategic; financial; operational and event delivery; health, safety and safeguarding; legal, licence and compliance; people and volunteers; partners and suppliers; reputation and communications; data, systems and information security.\n\n## 6. Scoring risks\n\n**Likelihood**\n\n| Score | Level | Meaning |\n|---|---|---|\n| 1 | Rare | Could happen only in exceptional circumstances |\n| 2 | Unlikely | Could happen, but not expected |\n| 3 | Possible | Might happen at some point |\n| 4 | Likely | Will probably happen |\n| 5 | Almost certain | Expected to happen |\n\n**Impact**\n\n| Score | Level | Meaning |\n|---|---|---|\n| 1 | Insignificant | No injury; negligible cost or delay; no outside interest |\n| 2 | Minor | First aid; small cost or delay; handled within the team |\n| 3 | Moderate | Medical treatment; noticeable cost; a partner or client is affected |\n| 4 | Major | Serious injury; large loss; an event is at risk; public criticism |\n| 5 | Severe | Death or lasting harm; the organisation's future, licence or reputation is at risk |\n\n**Risk score = likelihood × impact**\n\n| Score | Rating | Response |\n|---|---|---|\n| 1 to 4 | Low | Accept and monitor |\n| 5 to 9 | Medium | Treat; owner reviews quarterly |\n| 10 to 14 | High | Treat promptly; report to the Founder & CEO; review monthly |\n| 15 to 25 | Critical | Stop or change the activity until treated; Founder & CEO decides; report to the Steering Committee |\n\n## 7. Treating risks\n\nAvoid (do not do it); reduce (lower the likelihood or the impact); share (insurance, contract terms, partners); or accept (with a recorded decision by the right authority).\n\n## 8. Scoring opportunities\n\nBenefit is scored 1 (small) to 5 (transformational) and likelihood of success 1 to 5. **Opportunity score = likelihood × benefit.**\n\n| Score | Rating | Response |\n|---|---|---|\n| 1 to 4 | Low | Note; revisit at annual planning |\n| 5 to 9 | Medium | Explore if capacity allows |\n| 10 to 14 | High | Plan and resource |\n| 15 to 25 | Priority | Pursue now; Founder & CEO sponsors |\n\nResponses to opportunities: pursue, enhance, share with a partner, or leave.\n\n## 9. Monitoring and review\n\nThe Risk and Opportunity Register (TGC-QMS-008) is reviewed monthly by the leadership team for high and critical items, quarterly in full by the Steering Committee, and at each management review. Event risk assessments are reviewed at the event debrief.\n\n## 10. Review\n\nThis framework is reviewed every 12 months.\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/qms-007-risk-and-opportunity-framework.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/qms-007-risk-and-opportunity-framework.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.7"
+ },
+ {
+  "ref": "TGC-QMS-008",
+  "title": "Risk and Opportunity Register",
+  "category": "governance",
+  "folder": "01",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "The register of risks and opportunities with cause, effect, scores before and after treatment, actions, owners and status.",
+  "content": "# Risk and Opportunity Register\n\n## How to use this register\n\nRecord each risk and opportunity on its own row, score it using the Risk and Opportunity Framework (TGC-QMS-007), and update it at every review. L = likelihood, I = impact, B = benefit. Score = L × I for risks and L × B for opportunities.\n\n| Item | Detail |\n|---|---|\n| Area covered | [Organisation / department / event] |\n| Period | [Period] |\n| Register owner | [Name, title] |\n| Last reviewed | [date] |\n\n## Part A: Risks\n\n| Ref | Category | Risk, cause and effect | L | I | Score | Controls already in place | Treatment and action | Owner and due date | Residual score | Status |\n|---|---|---|---|---|---|---|---|---|---|---|\n| R01 | [Category] | [Risk, cause and effect] | [L] | [I] | [Score] | [Controls] | [Action] | [Owner, date] | [Residual] | [Open / Closed] |\n| R02 | [Category] | [Risk, cause and effect] | [L] | [I] | [Score] | [Controls] | [Action] | [Owner, date] | [Residual] | [Status] |\n| R03 | [Category] | [Risk, cause and effect] | [L] | [I] | [Score] | [Controls] | [Action] | [Owner, date] | [Residual] | [Status] |\n| R04 | [Category] | [Risk, cause and effect] | [L] | [I] | [Score] | [Controls] | [Action] | [Owner, date] | [Residual] | [Status] |\n| R05 | [Category] | [Risk, cause and effect] | [L] | [I] | [Score] | [Controls] | [Action] | [Owner, date] | [Residual] | [Status] |\n| R06 | [Category] | [Risk, cause and effect] | [L] | [I] | [Score] | [Controls] | [Action] | [Owner, date] | [Residual] | [Status] |\n\n## Part B: Opportunities\n\n| Ref | Category | Opportunity and expected benefit | L | B | Score | Response and action | Resources needed | Owner and due date | Status |\n|---|---|---|---|---|---|---|---|---|---|\n| O01 | [Category] | [Opportunity and benefit] | [L] | [B] | [Score] | [Action] | [Resources] | [Owner, date] | [Open / Closed] |\n| O02 | [Category] | [Opportunity and benefit] | [L] | [B] | [Score] | [Action] | [Resources] | [Owner, date] | [Status] |\n| O03 | [Category] | [Opportunity and benefit] | [L] | [B] | [Score] | [Action] | [Resources] | [Owner, date] | [Status] |\n| O04 | [Category] | [Opportunity and benefit] | [L] | [B] | [Score] | [Action] | [Resources] | [Owner, date] | [Status] |\n\n## Review record\n\n| Date | Reviewed by | Changes made | Next review |\n|---|---|---|---|\n| [Date] | [Reviewed by] | [Changes] | [Next review] |\n| [Date] | [Reviewed by] | [Changes] | [Next review] |\n| [Date] | [Reviewed by] | [Changes] | [Next review] |\n\nThe live risks register in our document system holds the working entries; this template is used for departmental and event registers and for printed review packs.\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/qms-008-risk-and-opportunity-register.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/qms-008-risk-and-opportunity-register.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.7"
+ },
+ {
+  "ref": "TGC-QMS-009",
+  "title": "Review of Departmental SOPs",
+  "category": "operations",
+  "folder": "01",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "The procedure and record for reviewing each department's standard operating procedures: schedule, criteria, findings and actions.",
+  "content": "# Review of Departmental SOPs\n\n## 1. Purpose\n\nStandard operating procedures (SOPs) must describe how work is really done, and how it should be done. This document sets out how each department's SOPs are reviewed and records the result.\n\n## 2. When SOPs are reviewed\n\n- On schedule: at least every [12] months.\n- After a nonconformity, incident, complaint or audit finding that points to the SOP.\n- When the law, a licence, a client requirement, the structure or a system changes.\n- When the people doing the work say it no longer fits.\n\n## 3. Who reviews\n\n| Role | Part |\n|---|---|\n| Head of department | Leads the review and owns the result |\n| A person who does the work | Confirms what happens in practice |\n| A reviewer from another department | Gives an independent view |\n| Document Controller | Checks format, references and version; issues the approved SOP |\n| Founder & Chief Executive Officer | Approves changes |\n\n## 4. Review criteria\n\nFor each SOP the reviewers ask:\n\n1. **Purpose and scope:** is it still needed, and is the scope right?\n2. **Accuracy:** does it match how the work is done today?\n3. **Compliance:** does it meet the law, licences, client requirements and our policies?\n4. **Clarity:** could a new team member follow it without help?\n5. **Roles:** are responsibilities and approvals correct under the Delegation of Authority Matrix?\n6. **Risk:** does it control the risks in the register for this process?\n7. **Records:** does it say what records to keep, where and for how long?\n8. **Performance:** what do objectives, audits, complaints and nonconformities say about it?\n9. **Links:** are references to other documents current?\n10. **Improvement:** can a step be removed, simplified or automated?\n\n## 5. Outcomes\n\nEach SOP is given one outcome: **Confirmed** (no change); **Minor revision**; **Major revision**; **Merge** with another SOP; or **Withdraw**. Revisions follow the Document Control Procedure (TGC-QMS-003).\n\n## 6. Annual review schedule\n\n| Department | SOPs in scope | Review month | Lead reviewer |\n|---|---|---|---|\n| Executive Office | [SOPs] | [Month] | [Reviewer] |\n| Operations & Event Production | [SOPs] | [Month] | [Reviewer] |\n| Partnerships & Sponsorships | [SOPs] | [Month] | [Reviewer] |\n| Finance & Administration | [SOPs] | [Month] | [Reviewer] |\n| Communications & Brand | [SOPs] | [Month] | [Reviewer] |\n| People & Volunteers | [SOPs] | [Month] | [Reviewer] |\n| Digital Systems & Records | [SOPs] | [Month] | [Reviewer] |\n\n## 7. Review record\n\n| Item | Detail |\n|---|---|\n| Department | [Department] |\n| Date of review | [date] |\n| Reviewers | [Names and roles] |\n\n| SOP reference and title | Version | Findings | Outcome | Action, owner and due date |\n|---|---|---|---|---|\n| [SOP] | [Version] | [Findings] | [Outcome] | [Action, owner, date] |\n| [SOP] | [Version] | [Findings] | [Outcome] | [Action, owner, date] |\n| [SOP] | [Version] | [Findings] | [Outcome] | [Action, owner, date] |\n| [SOP] | [Version] | [Findings] | [Outcome] | [Action, owner, date] |\n| [SOP] | [Version] | [Findings] | [Outcome] | [Action, owner, date] |\n| [SOP] | [Version] | [Findings] | [Outcome] | [Action, owner, date] |\n\n**Summary and themes:** [Summary]\n\n## 8. Sign-off\n\n| Prepared by | Approved by |\n|---|---|\n| Name: [ ] | Name: [ ] |\n| Position: [ ] | Position: [ ] |\n| Signature: [ ] | Signature: [ ] |\n| Date: [ ] | Date: [ ] |\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/qms-009-review-of-departmental-sops.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/qms-009-review-of-departmental-sops.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.7"
+ },
+ {
+  "ref": "TGC-QMS-010",
+  "title": "Vendor Selection, Evaluation and Performance Monitoring Process",
+  "category": "operations",
+  "folder": "01",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "How vendors and suppliers are identified, assessed, approved, contracted, monitored and re-evaluated.",
+  "content": "# Vendor Selection, Evaluation and Performance Monitoring Process\n\n## 1. Purpose and scope\n\nOur events depend on venues, caterers, audio-visual and production crews, printers, transport, security and other suppliers. This process makes sure we choose vendors fairly, on merit, and keep checking how they perform. It applies to every vendor paid from our budgets or a client's.\n\n## 2. Principles\n\n- Value for money, not only the lowest price.\n- Fairness and transparency; no favours.\n- Anyone with an interest in a vendor declares it and steps back.\n- No gifts or benefits beyond modest hospitality (Anti-Fraud and Anti-Bribery Policy).\n- Safety, safeguarding and legal compliance are pass or fail.\n\n## 3. Responsibilities\n\n| Role | Responsibility |\n|---|---|\n| Director of Operations & Event Production | Owns this process and the Approved Vendor List |\n| Project Lead | Requests vendors, gathers quotations and completes evaluations |\n| Finance Lead | Checks funds, tax compliance and payment terms |\n| Founder & Chief Executive Officer | Approves vendors and contracts above the delegated limits |\n\n## 4. Vendor categories\n\n| Category | Meaning | Evaluation needed |\n|---|---|---|\n| Critical | Failure would stop or endanger an event: venue, catering, production, security, transport | Full evaluation; site visit or references; contract |\n| Standard | Important but replaceable: print, branding, décor, photography | Evaluation form; at least [three] quotations |\n| Low value | One-off purchases under [KES 10,000] | One quotation and a receipt |\n\n## 5. Selection process\n\n| Step | What happens | Record |\n|---|---|---|\n| 1. Define the need | Specification, quantity, date, budget and quality requirements | Brief or request |\n| 2. Identify vendors | From the Approved Vendor List, recommendations and research | Shortlist |\n| 3. Request quotations | Same brief to each vendor; at least [three] for standard and critical purchases | Quotations |\n| 4. Evaluate | Score each vendor on the criteria below | Vendor Selection and Evaluation Form (TGC-QMS-011) |\n| 5. Due diligence | Registration, tax compliance, licences, insurance, references and, where relevant, safeguarding | Copies on file |\n| 6. Approve | Under the Delegation of Authority Matrix | Approval on the form |\n| 7. Contract | Supplier and Vendor Agreement or purchase order with scope, price, dates and standards | Signed agreement |\n| 8. Add to the list | Approved vendors are added to the Approved Vendor List | List updated |\n\nWhere fewer than [three] quotations are possible, or a single vendor is chosen, the reason is recorded and approved by the Founder & Chief Executive Officer.\n\n## 6. Evaluation criteria and weights\n\n| Criterion | Weight |\n|---|---|\n| Quality and fit with the specification | 25% |\n| Price and value for money | 20% |\n| Reliability and track record | 20% |\n| Capacity and ability to deliver on the date | 15% |\n| Compliance: registration, tax, licences, insurance | 10% |\n| Health, safety and safeguarding | 5% |\n| Sustainability and ethics | 5% |\n\nEach criterion is scored 1 (poor) to 5 (excellent). A vendor needs at least [70%] overall and must pass compliance and safety to be approved.\n\n## 7. Performance monitoring\n\nEvery critical and standard vendor is evaluated after each event or delivery, and at least once a year, using the Vendor Performance Evaluation (TGC-QMS-012).\n\n| Score | Rating | Action |\n|---|---|---|\n| 85% and above | Preferred | Keep; consider for longer agreements |\n| 70% to 84% | Acceptable | Keep; share feedback |\n| 50% to 69% | Needs improvement | Agree a corrective action; re-evaluate after the next job |\n| Below 50% | Unacceptable | Suspend; remove if not improved |\n\nA serious failure on safety, safeguarding, honesty or legal compliance leads to immediate suspension whatever the score, and is raised as a nonconformity.\n\n## 8. Re-evaluation and removal\n\nThe Approved Vendor List is reviewed every [12] months. Vendors not used for [24] months, or rated Unacceptable, are removed. A removed vendor may reapply through the full selection process.\n\n## 9. Records\n\nQuotations, evaluation forms, due diligence documents, contracts and performance evaluations are kept for [seven] years.\n\n## 10. Related documents\n\nSupplier and Vendor Agreement (TGC-CON-010); Vendor Selection and Evaluation Form (TGC-QMS-011); Vendor Performance Evaluation (TGC-QMS-012); Delegation of Authority Matrix (TGC-GOV-011).\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/qms-010-vendor-selection-evaluation-and-performance-monitoring-process.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/qms-010-vendor-selection-evaluation-and-performance-monitoring-process.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.7"
+ },
+ {
+  "ref": "TGC-QMS-011",
+  "title": "Vendor Selection and Evaluation Form",
+  "category": "operations",
+  "folder": "01",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "The form used to compare quotations, score vendors against weighted criteria, record due diligence and approve the choice.",
+  "content": "# Vendor Selection and Evaluation Form\n\n## 1. The requirement\n\n| Item | Detail |\n|---|---|\n| Event or project | [Event or project] |\n| Goods or services needed | [Specification] |\n| Date needed | [Date needed] |\n| Budget line and amount | [Budget] |\n| Vendor category | [Critical / Standard / Low value] |\n| Requested by | [Name, role] |\n\n## 2. Vendors considered\n\n| | Vendor A | Vendor B | Vendor C |\n|---|---|---|---|\n| Name | [Vendor A] | [Vendor B] | [Vendor C] |\n| Contact | [Contact A] | [Contact B] | [Contact C] |\n| Quotation reference and date | [Quote A] | [Quote B] | [Quote C] |\n| Price quoted (KES, incl. VAT) | [Price A] | [Price B] | [Price C] |\n| Payment terms | [Terms A] | [Terms B] | [Terms C] |\n\n## 3. Scoring\n\nScore each criterion 1 (poor) to 5 (excellent). Weighted score = score ÷ 5 × weight.\n\n| Criterion | Weight | A: score | A: weighted | B: score | B: weighted | C: score | C: weighted |\n|---|---|---|---|---|---|---|---|\n| Quality and fit with the specification | 25% | [A1] | [A1w] | [B1] | [B1w] | [C1] | [C1w] |\n| Price and value for money | 20% | [A2] | [A2w] | [B2] | [B2w] | [C2] | [C2w] |\n| Reliability and track record | 20% | [A3] | [A3w] | [B3] | [B3w] | [C3] | [C3w] |\n| Capacity and ability to deliver on the date | 15% | [A4] | [A4w] | [B4] | [B4w] | [C4] | [C4w] |\n| Compliance: registration, tax, licences, insurance | 10% | [A5] | [A5w] | [B5] | [B5w] | [C5] | [C5w] |\n| Health, safety and safeguarding | 5% | [A6] | [A6w] | [B6] | [B6w] | [C6] | [C6w] |\n| Sustainability and ethics | 5% | [A7] | [A7w] | [B7] | [B7w] | [C7] | [C7w] |\n| **Total** | **100%** | | [A total] | | [B total] | | [C total] |\n\n## 4. Due diligence on the preferred vendor\n\n| Check | Seen | Notes |\n|---|---|---|\n| Business registration | [ ] | [Notes] |\n| KRA PIN and tax compliance certificate | [ ] | [Notes] |\n| Licences or permits for the service | [ ] | [Notes] |\n| Insurance, where relevant | [ ] | [Notes] |\n| Two references or evidence of past work | [ ] | [Notes] |\n| Health, safety and food hygiene, where relevant | [ ] | [Notes] |\n| Safeguarding commitment, where staff will work near children or vulnerable adults | [ ] | [Notes] |\n| No conflict of interest declared by anyone involved | [ ] | [Notes] |\n\n## 5. Recommendation\n\n**Vendor recommended:** [Vendor]\n\n**Reasons:** [Reasons, including why the lowest price was not chosen, if that is the case.]\n\n**If fewer than three quotations were obtained, explain why:** [Explanation]\n\n## 6. Approval\n\n| Evaluated by | Funds checked by | Approved by |\n|---|---|---|\n| Name: [ ] | Name: [ ] | Name: [ ] |\n| Position: [ ] | Position: [ ] | Position: [ ] |\n| Signature: [ ] | Signature: [ ] | Signature: [ ] |\n| Date: [ ] | Date: [ ] | Date: [ ] |\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/qms-011-vendor-selection-and-evaluation-form.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/qms-011-vendor-selection-and-evaluation-form.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.7"
+ },
+ {
+  "ref": "TGC-QMS-012",
+  "title": "Vendor Performance Evaluation",
+  "category": "operations",
+  "folder": "01",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "The form used after each job and each year to score a vendor's performance, record issues and decide whether to keep using them.",
+  "content": "# Vendor Performance Evaluation\n\n## 1. Vendor and job\n\n| Item | Detail |\n|---|---|\n| Vendor | [Vendor] |\n| Goods or services supplied | [Goods or services] |\n| Event or period covered | [Event or period] |\n| Agreement or order reference | [Reference] |\n| Value (KES) | [Value] |\n| Type of evaluation | [After a job / Annual] |\n| Evaluated by | [Name, role] |\n\n## 2. Scoring\n\nScore each criterion 1 (poor) to 5 (excellent). Weighted score = score ÷ 5 × weight.\n\n| Criterion | Weight | Score (1 to 5) | Weighted score | Evidence or comment |\n|---|---|---|---|---|\n| Quality of goods or service against the specification | 25% | [Score 1] | [Weighted 1] | [Comment 1] |\n| Delivered on time | 20% | [Score 2] | [Weighted 2] | [Comment 2] |\n| Reliability and responsiveness | 15% | [Score 3] | [Weighted 3] | [Comment 3] |\n| Price held to the quotation; accurate invoicing | 15% | [Score 4] | [Weighted 4] | [Comment 4] |\n| Professional conduct of staff | 10% | [Score 5] | [Weighted 5] | [Comment 5] |\n| Health, safety and safeguarding | 10% | [Score 6] | [Weighted 6] | [Comment 6] |\n| Problem solving and flexibility | 5% | [Score 7] | [Weighted 7] | [Comment 7] |\n| **Total** | **100%** | | [Total] | |\n\n## 3. Rating\n\n- [ ] **Preferred** (85% and above)\n- [ ] **Acceptable** (70% to 84%)\n- [ ] **Needs improvement** (50% to 69%)\n- [ ] **Unacceptable** (below 50%)\n\n## 4. Issues and incidents\n\n| Date | Issue | Effect on the event or work | How it was resolved |\n|---|---|---|---|\n| [Date] | [Issue] | [Effect] | [Resolution] |\n| [Date] | [Issue] | [Effect] | [Resolution] |\n| [Date] | [Issue] | [Effect] | [Resolution] |\n\n**Was a nonconformity raised?** [Yes, NC reference / No]\n\n## 5. What went well\n\n[What went well]\n\n## 6. Decision\n\n- [ ] Keep on the Approved Vendor List\n- [ ] Keep, with corrective action: [action, owner and date]\n- [ ] Suspend until: [condition]\n- [ ] Remove from the list\n\n**Feedback shared with the vendor on:** [date]\n\n## 7. Sign-off\n\n| Prepared by | Approved by |\n|---|---|\n| Name: [ ] | Name: [ ] |\n| Position: [ ] | Position: [ ] |\n| Signature: [ ] | Signature: [ ] |\n| Date: [ ] | Date: [ ] |\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/qms-012-vendor-performance-evaluation.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/qms-012-vendor-performance-evaluation.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.7"
+ },
+ {
+  "ref": "TGC-QMS-013",
+  "title": "Process Mapping",
+  "category": "operations",
+  "folder": "01",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "How we map our processes, the standard symbols and template, and the map of our core, management and support processes.",
+  "content": "# Process Mapping\n\n## 1. Purpose\n\nA process map shows how work flows: what starts it, the steps, who does each step, what comes out and how we know it worked. Maps help us train people, find waste and risk, and keep quality consistent.\n\n## 2. Our process landscape\n\n| Type | Processes |\n|---|---|\n| Management processes | Strategy and planning; objectives and review; risk and opportunity; internal audit; management review; continual improvement |\n| Core processes | 1. Enquiry and brief; 2. Concept and proposal; 3. Agreement; 4. Planning and production; 5. Event delivery; 6. Closeout, reporting and learning |\n| Support processes | People and volunteers; partnerships and sponsorship; finance; communications and brand; vendors and purchasing; document control and records; systems and data protection |\n\n**How they connect.** A client's or partner's need enters at *Enquiry and brief*. Core processes turn it into a delivered event. Support processes supply people, money, vendors, communications and records. Management processes set direction and check results. Feedback from attendees, clients, partners and volunteers returns to planning.\n\n## 3. The core process at a glance\n\n| Step | Input | What happens | Output | Owner | Key record |\n|---|---|---|---|---|---|\n| 1. Enquiry and brief | Enquiry | Understand the need; go or no-go | Completed brief | Founder & CEO | Client Brief Form |\n| 2. Concept and proposal | Brief | Concept, budget, proposal | Approved proposal | Project Lead | Proposal and budget |\n| 3. Agreement | Proposal | Terms agreed and signed | Signed agreement | Founder & CEO | Agreement |\n| 4. Planning and production | Agreement | Plan, team, vendors, risk assessment, run sheet | Ready-to-deliver plan | Director of Operations & Event Production | Run sheet; risk assessment |\n| 5. Event delivery | Plan | Set-up, event, incident management | Delivered event | Director of Operations & Event Production | Incident log |\n| 6. Closeout and learning | Delivered event | Debrief, financial closeout, reports, thanks | Reports and lessons | Project Lead | Closeout report; lessons learned |\n\n## 4. How to map a process\n\n1. **Name it and set the boundaries:** where it starts and ends.\n2. **Name the owner:** one role accountable for the process.\n3. **List inputs and suppliers,** outputs and customers.\n4. **Walk the work** with the people who do it; write each step as verb plus object.\n5. **Add decisions,** hand-overs between roles, records and systems used.\n6. **Add controls:** approvals, checks, the risks controlled and the indicator that shows it works.\n7. **Review** with the team, then approve and issue under the Document Control Procedure.\n\n## 5. Symbols\n\n| Symbol | Meaning |\n|---|---|\n| Rounded box | Start or end |\n| Rectangle | Step or activity |\n| Diamond | Decision (yes or no) |\n| Document shape | Document or record produced |\n| Arrow | Direction of flow |\n| Swim lane | The role or department that does the steps in that lane |\n\n## 6. Process map template\n\n| Item | Detail |\n|---|---|\n| Process name | [Process name] |\n| Process owner | [Owner] |\n| Purpose | [Purpose] |\n| Starts when | [Trigger] |\n| Ends when | [End point] |\n| Suppliers and inputs | [Suppliers and inputs] |\n| Customers and outputs | [Customers and outputs] |\n| Resources and systems | [Resources] |\n| Related documents | [Documents] |\n| Risks and controls | [Risks and controls] |\n| Indicator and target | [Indicator and target] |\n\n| Step | Activity | Responsible | Input | Output or record | Decision or control |\n|---|---|---|---|---|---|\n| 1 | [Activity 1] | [Role 1] | [Input 1] | [Output 1] | [Control 1] |\n| 2 | [Activity 2] | [Role 2] | [Input 2] | [Output 2] | [Control 2] |\n| 3 | [Activity 3] | [Role 3] | [Input 3] | [Output 3] | [Control 3] |\n| 4 | [Activity 4] | [Role 4] | [Input 4] | [Output 4] | [Control 4] |\n| 5 | [Activity 5] | [Role 5] | [Input 5] | [Output 5] | [Control 5] |\n\n## 7. Register of process maps\n\n| Process | Owner | Map reference | Version | Last reviewed |\n|---|---|---|---|---|\n| [Process] | [Owner] | [Reference] | [Version] | [Reviewed] |\n| [Process] | [Owner] | [Reference] | [Version] | [Reviewed] |\n| [Process] | [Owner] | [Reference] | [Version] | [Reviewed] |\n| [Process] | [Owner] | [Reference] | [Version] | [Reviewed] |\n| [Process] | [Owner] | [Reference] | [Version] | [Reviewed] |\n\n## 8. Review\n\nEach map is reviewed with its SOPs (TGC-QMS-009) and whenever the process changes.\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/qms-013-process-mapping.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/qms-013-process-mapping.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.7"
+ },
+ {
+  "ref": "TGC-QMS-014",
+  "title": "Document Log",
+  "category": "operations",
+  "folder": "01",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "The master list of controlled documents and documents of external origin, with reference, version, owner, dates, status and change history.",
+  "content": "# Document Log\n\n## How to use this log\n\nThe Document Controller keeps this log under the Document Control Procedure (TGC-QMS-003). Every controlled document has one row. The document library is the working master list; this log is used for audits, reviews and printed packs.\n\n| Item | Detail |\n|---|---|\n| Log kept by | [Name, title] |\n| Last updated | [date] |\n\n## Part A: Master list of controlled documents\n\n| Reference | Title | Type | Version | Owner | Approved by | Effective date | Review date | Classification | Status |\n|---|---|---|---|---|---|---|---|---|---|\n| [Reference] | [Title] | [Type] | [Version] | [Owner] | [Approved by] | [Effective] | [Review] | [Classification] | [Status] |\n| [Reference] | [Title] | [Type] | [Version] | [Owner] | [Approved by] | [Effective] | [Review] | [Classification] | [Status] |\n| [Reference] | [Title] | [Type] | [Version] | [Owner] | [Approved by] | [Effective] | [Review] | [Classification] | [Status] |\n| [Reference] | [Title] | [Type] | [Version] | [Owner] | [Approved by] | [Effective] | [Review] | [Classification] | [Status] |\n| [Reference] | [Title] | [Type] | [Version] | [Owner] | [Approved by] | [Effective] | [Review] | [Classification] | [Status] |\n| [Reference] | [Title] | [Type] | [Version] | [Owner] | [Approved by] | [Effective] | [Review] | [Classification] | [Status] |\n| [Reference] | [Title] | [Type] | [Version] | [Owner] | [Approved by] | [Effective] | [Review] | [Classification] | [Status] |\n| [Reference] | [Title] | [Type] | [Version] | [Owner] | [Approved by] | [Effective] | [Review] | [Classification] | [Status] |\n\n**Type:** policy, procedure, form, template, plan, agreement, register. **Status:** draft, under review, approved, published, superseded, archived.\n\n## Part B: Change history\n\n| Date | Reference | From version | To version | Summary of change | Requested by | Approved by |\n|---|---|---|---|---|---|---|\n| [Date] | [Reference] | [From] | [To] | [Summary] | [Requested by] | [Approved by] |\n| [Date] | [Reference] | [From] | [To] | [Summary] | [Requested by] | [Approved by] |\n| [Date] | [Reference] | [From] | [To] | [Summary] | [Requested by] | [Approved by] |\n| [Date] | [Reference] | [From] | [To] | [Summary] | [Requested by] | [Approved by] |\n| [Date] | [Reference] | [From] | [To] | [Summary] | [Requested by] | [Approved by] |\n| [Date] | [Reference] | [From] | [To] | [Summary] | [Requested by] | [Approved by] |\n\n## Part C: Documents of external origin\n\n| Title | Issued by | Edition or date | Why it applies to us | Owner | Where kept | Last checked |\n|---|---|---|---|---|---|---|\n| [Title] | [Issued by] | [Edition] | [Relevance] | [Owner] | [Location] | [Checked] |\n| [Title] | [Issued by] | [Edition] | [Relevance] | [Owner] | [Location] | [Checked] |\n| [Title] | [Issued by] | [Edition] | [Relevance] | [Owner] | [Location] | [Checked] |\n| [Title] | [Issued by] | [Edition] | [Relevance] | [Owner] | [Location] | [Checked] |\n\n## Part D: Withdrawn and superseded documents\n\n| Reference | Title | Last version | Date withdrawn | Replaced by | Archive location | Dispose after |\n|---|---|---|---|---|---|---|\n| [Reference] | [Title] | [Version] | [Withdrawn] | [Replaced by] | [Location] | [Dispose after] |\n| [Reference] | [Title] | [Version] | [Withdrawn] | [Replaced by] | [Location] | [Dispose after] |\n| [Reference] | [Title] | [Version] | [Withdrawn] | [Replaced by] | [Location] | [Dispose after] |\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/qms-014-document-log.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/qms-014-document-log.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.7"
+ },
+ {
+  "ref": "TGC-QMS-015",
+  "title": "Internal Audit Procedure",
+  "category": "operations",
+  "folder": "01",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "How internal audits are planned, carried out, reported and followed up, with the annual programme, audit plan, checklist and report forms.",
+  "content": "# Internal Audit Procedure\n\n## 1. Purpose and scope\n\nInternal audits check whether we do what our policies, procedures and agreements say, whether that meets our requirements, and whether it works. They cover every department and process at least once every [12] months, and more often where risk is higher.\n\n## 2. Principles\n\nAudits are planned, evidence-based, fair and confidential. Auditors do not audit their own work. The aim is to improve, not to blame.\n\n## 3. Responsibilities\n\n| Role | Responsibility |\n|---|---|\n| Founder & Chief Executive Officer | Approves the annual programme; makes sure findings are acted on |\n| Audit lead | Plans and runs the programme; appoints auditors; reports results |\n| Auditors | Prepare, gather evidence, report findings objectively |\n| Head of department audited | Gives access and information; agrees and completes corrective actions |\n\n## 4. Auditors\n\nAuditors are independent of the area audited and have been briefed on this procedure, the documents in scope and good audit practice. A team member from another department or an outside volunteer with audit experience may act as auditor.\n\n## 5. The audit process\n\n| Step | What happens | Record |\n|---|---|---|\n| 1. Programme | Set the year's audits by risk, importance, past results and changes | Annual audit programme |\n| 2. Plan | Agree scope, criteria, dates, auditors and people to meet; give [seven] days' notice | Audit plan |\n| 3. Prepare | Read the documents; write a checklist | Checklist |\n| 4. Opening meeting | Confirm scope, method and timing | Attendance |\n| 5. Gather evidence | Interviews, observation, sampling of records | Notes on the checklist |\n| 6. Closing meeting | Present findings and agree them | Attendance |\n| 7. Report | Issue the report within [seven] days | Audit report |\n| 8. Correct | Owner analyses the cause and acts by the agreed date | NC Log |\n| 9. Verify | Auditor checks that the action worked, then closes the finding | NC Log |\n| 10. Review | Results go to management review | Minutes |\n\n## 6. Grading findings\n\n| Grade | Meaning | Response |\n|---|---|---|\n| Major nonconformity | A requirement is not met in a way that puts people, clients, money, a licence or our reputation at serious risk, or a system has broken down | Contain at once; corrective action within [14] days |\n| Minor nonconformity | A single lapse or partial failure with limited effect | Corrective action within [30] days |\n| Observation | A weakness that could become a nonconformity | Owner considers and responds |\n| Opportunity for improvement | A way to do something better | Entered in the Continual Improvement Log |\n| Good practice | Something worth sharing | Shared at management review |\n\n## 7. Annual audit programme\n\n| Department or process | Criteria (documents) | Risk level | Planned month | Auditor | Status |\n|---|---|---|---|---|---|\n| Operations & Event Production | [Criteria] | [Risk] | [Month] | [Auditor] | [Status] |\n| Partnerships & Sponsorships | [Criteria] | [Risk] | [Month] | [Auditor] | [Status] |\n| Finance & Administration | [Criteria] | [Risk] | [Month] | [Auditor] | [Status] |\n| Communications & Brand | [Criteria] | [Risk] | [Month] | [Auditor] | [Status] |\n| People & Volunteers | [Criteria] | [Risk] | [Month] | [Auditor] | [Status] |\n| Digital Systems & Records | [Criteria] | [Risk] | [Month] | [Auditor] | [Status] |\n| Vendors and purchasing | [Criteria] | [Risk] | [Month] | [Auditor] | [Status] |\n\n## 8. Audit plan\n\n| Item | Detail |\n|---|---|\n| Audit reference | [IA/YEAR/NUMBER] |\n| Area audited | [Area] |\n| Objective and scope | [Objective and scope] |\n| Criteria | [Documents and requirements] |\n| Date, time and place | [Date, time and place] |\n| Audit lead and auditors | [Auditors] |\n| People to be met | [People] |\n\n## 9. Audit checklist\n\n| No. | Requirement and reference | Question | Evidence seen | Result |\n|---|---|---|---|---|\n| [No.] | [Requirement] | [Question] | [Evidence] | [Conforms / NC / Observation] |\n| [No.] | [Requirement] | [Question] | [Evidence] | [Conforms / NC / Observation] |\n| [No.] | [Requirement] | [Question] | [Evidence] | [Conforms / NC / Observation] |\n| [No.] | [Requirement] | [Question] | [Evidence] | [Conforms / NC / Observation] |\n| [No.] | [Requirement] | [Question] | [Evidence] | [Conforms / NC / Observation] |\n| [No.] | [Requirement] | [Question] | [Evidence] | [Conforms / NC / Observation] |\n\n## 10. Audit report\n\n**Summary:** [Overall conclusion, strengths and main concerns.]\n\n| Finding no. | Grade | Requirement | Finding and evidence | Owner | Due date |\n|---|---|---|---|---|---|\n| [No.] | [Grade] | [Requirement] | [Finding and evidence] | [Owner] | [Due date] |\n| [No.] | [Grade] | [Requirement] | [Finding and evidence] | [Owner] | [Due date] |\n| [No.] | [Grade] | [Requirement] | [Finding and evidence] | [Owner] | [Due date] |\n| [No.] | [Grade] | [Requirement] | [Finding and evidence] | [Owner] | [Due date] |\n| [No.] | [Grade] | [Requirement] | [Finding and evidence] | [Owner] | [Due date] |\n\n| Audit lead | Head of department audited |\n|---|---|\n| Name: [ ] | Name: [ ] |\n| Signature: [ ] | Signature: [ ] |\n| Date: [ ] | Date: [ ] |\n\n## 11. Records\n\nAudit programmes, plans, checklists and reports are kept for [five] years.\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/qms-015-internal-audit-procedure.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/qms-015-internal-audit-procedure.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.7"
+ },
+ {
+  "ref": "TGC-QMS-016",
+  "title": "Management Review Procedure",
+  "category": "governance",
+  "folder": "01",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "How top management reviews the organisation's performance: frequency, attendance, required inputs, outputs, records and follow-up.",
+  "content": "# Management Review Procedure\n\n## 1. Purpose\n\nManagement review is the point at which top management steps back to judge whether the way we work is still suitable, adequate and effective, and decides what to change.\n\n## 2. Frequency\n\nAt least [twice] a year, and after any major event, incident or change. One review falls before the annual plan and budget are set.\n\n## 3. Who attends\n\n| Role | Part |\n|---|---|\n| Founder & Chief Executive Officer | Chairs |\n| Heads and leads of department | Report on their area |\n| Audit lead and Document Controller | Report on audits, documents and nonconformities |\n| Secretary | Prepares the pack; keeps the minutes |\n| Steering Committee members | Invited; receive the minutes |\n\nQuorum is the Founder & Chief Executive Officer and at least [two-thirds] of heads of department.\n\n## 4. Preparation\n\nThe Secretary issues the agenda and the review pack at least [seven] days before the meeting. Each head of department submits their report [ten] days before.\n\n## 5. Inputs: what the review must consider\n\n1. Actions from earlier management reviews.\n2. Changes inside and outside the organisation that affect us: law, licences, clients, partners, funding, people.\n3. Performance and trends in:\n   - attendee, client and partner satisfaction and feedback, including complaints;\n   - progress against the Quality Objectives;\n   - how well our processes and events performed;\n   - nonconformities and corrective actions;\n   - monitoring and measurement results;\n   - internal audit results;\n   - vendor performance.\n4. Whether resources (people, money, tools) are adequate.\n5. How well actions on risks and opportunities worked.\n6. Opportunities for improvement.\n\n## 6. Outputs: what the review must decide\n\n- Opportunities for improvement to act on.\n- Any change needed to policies, objectives, processes, structure or documents.\n- Resources needed.\n\nEach decision is recorded as an action with an owner and a due date.\n\n## 7. Records and follow-up\n\nMinutes are written on the Management Review Minutes form (TGC-QMS-017), circulated within [seven] days and kept for [five] years. Actions are tracked by the Secretary and reported monthly to the leadership team. Improvement actions are entered in the Continual Improvement Log (TGC-QMS-020). A summary goes to the Steering Committee.\n\n## 8. Standing agenda\n\n1. Welcome, attendance and declarations of interest\n2. Minutes and actions from the last review\n3. Changes affecting the organisation\n4. Satisfaction and feedback\n5. Quality objectives\n6. Process and event performance\n7. Nonconformities and corrective actions\n8. Internal audit results\n9. Vendor performance\n10. Resources\n11. Risks and opportunities\n12. Improvement opportunities\n13. Decisions and actions\n14. Date of the next review\n\n## 9. Review\n\nThis procedure is reviewed every 12 months.\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/qms-016-management-review-procedure.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/qms-016-management-review-procedure.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.7"
+ },
+ {
+  "ref": "TGC-QMS-017",
+  "title": "Management Review Minutes",
+  "category": "governance",
+  "folder": "01",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "confidential",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "The form for recording a management review: attendance, each required input, decisions, actions, owners and dates.",
+  "content": "# Management Review Minutes\n\n| Item | Detail |\n|---|---|\n| Review reference | [MR/YEAR/NUMBER] |\n| Date and time | [Date and time] |\n| Place or platform | [Place] |\n| Period reviewed | [Period] |\n| Chair | [Name, title] |\n| Minutes taken by | [Name, title] |\n\n## 1. Attendance\n\n| Name | Role | Present / Apology |\n|---|---|---|\n| [Name] | [Role] | [Present / Apology] |\n| [Name] | [Role] | [Present / Apology] |\n| [Name] | [Role] | [Present / Apology] |\n| [Name] | [Role] | [Present / Apology] |\n| [Name] | [Role] | [Present / Apology] |\n| [Name] | [Role] | [Present / Apology] |\n\n**Quorum met:** [Yes / No]\n\n**Declarations of interest:** [Declarations, or \"None\"]\n\n## 2. Actions from the last review\n\n| Action | Owner | Due date | Status | Comment |\n|---|---|---|---|---|\n| [Action] | [Owner] | [Due date] | [Status] | [Comment] |\n| [Action] | [Owner] | [Due date] | [Status] | [Comment] |\n| [Action] | [Owner] | [Due date] | [Status] | [Comment] |\n| [Action] | [Owner] | [Due date] | [Status] | [Comment] |\n\n## 3. Review of inputs\n\n| Input | Summary of what was reported | Conclusion |\n|---|---|---|\n| Changes affecting the organisation | [Summary] | [Conclusion] |\n| Attendee, client and partner satisfaction; complaints | [Summary] | [Conclusion] |\n| Progress against quality objectives | [Summary] | [Conclusion] |\n| Process and event performance | [Summary] | [Conclusion] |\n| Nonconformities and corrective actions | [Summary] | [Conclusion] |\n| Monitoring and measurement results | [Summary] | [Conclusion] |\n| Internal audit results | [Summary] | [Conclusion] |\n| Vendor performance | [Summary] | [Conclusion] |\n| Adequacy of resources | [Summary] | [Conclusion] |\n| Effectiveness of actions on risks and opportunities | [Summary] | [Conclusion] |\n| Opportunities for improvement | [Summary] | [Conclusion] |\n\n## 4. Overall conclusion\n\nThe way we work is: [suitable / adequate / effective, with reasons, or what is not].\n\n## 5. Decisions and actions\n\n| No. | Decision or action | Type | Owner | Due date | Resources needed |\n|---|---|---|---|---|---|\n| 1 | [Decision or action] | [Improvement / Change / Resource] | [Owner] | [Due date] | [Resources] |\n| 2 | [Decision or action] | [Type] | [Owner] | [Due date] | [Resources] |\n| 3 | [Decision or action] | [Type] | [Owner] | [Due date] | [Resources] |\n| 4 | [Decision or action] | [Type] | [Owner] | [Due date] | [Resources] |\n\n## 6. Next review\n\n**Date of next review:** [Next review date]\n\n## 7. Approval of minutes\n\n| Chair | Secretary |\n|---|---|\n| Name: [ ] | Name: [ ] |\n| Signature: [ ] | Signature: [ ] |\n| Date: [ ] | Date: [ ] |\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/qms-017-management-review-minutes.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/qms-017-management-review-minutes.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.7"
+ },
+ {
+  "ref": "TGC-QMS-018",
+  "title": "Procedure for the Management of Nonconformity",
+  "category": "operations",
+  "folder": "01",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "How a nonconformity is reported, contained, investigated for root cause, corrected, verified and closed, with the report form.",
+  "content": "# Procedure for the Management of Nonconformity\n\n## 1. Purpose and scope\n\nA nonconformity (NC) is a failure to meet a requirement: of a client or partner, the law, a licence, or our own policies, procedures and plans. This procedure makes sure every nonconformity is dealt with and does not happen again. It covers nonconformities found in events, services, vendors, audits, complaints and day-to-day work.\n\n## 2. Definitions\n\n| Term | Meaning |\n|---|---|\n| Correction | Action to fix the immediate problem |\n| Containment | Action to stop the problem spreading or causing harm |\n| Root cause | The underlying reason the problem happened |\n| Corrective action | Action to remove the root cause so that it does not recur |\n\n## 3. Responsibilities\n\n| Role | Responsibility |\n|---|---|\n| Everyone | Reports a nonconformity as soon as it is seen |\n| Head of department (NC owner) | Contains, investigates, corrects and closes |\n| Document Controller | Keeps the NC Log and tracks due dates |\n| Founder & Chief Executive Officer | Decides on major nonconformities; reviews trends |\n\n## 4. Sources\n\nEvent debriefs and incident logs; client, partner, attendee and volunteer feedback; complaints; internal audits; vendor evaluations; missed objectives; breaches of policy; data or safeguarding incidents (which also follow their own procedures).\n\n## 5. Grading\n\n| Grade | Meaning | Time to close |\n|---|---|---|\n| Major | Serious risk to people, clients, money, a licence or reputation, or repeated failure | Contain at once; corrective action within [14] days |\n| Minor | Limited effect; a single lapse | Corrective action within [30] days |\n\n## 6. The process\n\n| Step | What happens | Who | When |\n|---|---|---|---|\n| 1. Report | Record what happened, where, when and the requirement not met | Anyone | Within [24 hours] |\n| 2. Log | Give it a number and an owner; grade it | Document Controller | Within [two] working days |\n| 3. Contain and correct | Make things safe; fix the immediate problem; tell those affected | NC owner | At once |\n| 4. Find the root cause | Ask \"why\" until the real cause is found; involve the people who do the work | NC owner | Within [seven] days |\n| 5. Check elsewhere | Could the same problem exist or happen in another area? | NC owner | With step 4 |\n| 6. Plan corrective action | Action, owner, date, resources | NC owner | With step 4 |\n| 7. Carry it out | Do it; update documents, training or the risk register if needed | Action owner | By the due date |\n| 8. Verify | Check with evidence that the problem has not recurred | Someone other than the action owner | [30 to 90] days after |\n| 9. Close | Record the result and close | Document Controller | After verification |\n\nIf the action did not work, the nonconformity is reopened and the cause looked at again.\n\n## 7. Nonconforming services or outputs\n\nWhere something we delivered does not meet the requirement, we tell the client or partner promptly, agree what to do (correct, redo, compensate, or accept with their written agreement), and record it.\n\n## 8. Root cause methods\n\nUse **5 Whys** for simple problems and a **cause-and-effect check** for complex ones, looking at people, process, materials and vendors, equipment and systems, environment, and management.\n\n## 9. Nonconformity report\n\n| Item | Detail |\n|---|---|\n| NC number | [NC/YEAR/NUMBER] |\n| Date found | [date] |\n| Reported by | [Name, role] |\n| Department, event or vendor | [Area] |\n| Source | [Audit / Complaint / Event / Vendor / Other] |\n| Grade | [Major / Minor] |\n| Requirement not met | [Requirement and reference] |\n| What happened (evidence) | [Description] |\n| Containment and correction | [Action taken, by whom, date] |\n| Root cause | [Root cause] |\n| Could it happen elsewhere? | [Answer] |\n| Corrective action | [Action, owner, due date] |\n| Documents, training or risks updated | [Updates] |\n| Verification of effectiveness | [Evidence, by whom, date] |\n| Closed on | [Closing date] |\n\n| NC owner | Closed by |\n|---|---|\n| Name: [ ] | Name: [ ] |\n| Position: [ ] | Position: [ ] |\n| Signature: [ ] | Signature: [ ] |\n| Date: [ ] | Date: [ ] |\n\n## 10. Review\n\nTrends are reported at management review. This procedure is reviewed every 12 months.\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/qms-018-procedure-for-the-management-of-nonconformity.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/qms-018-procedure-for-the-management-of-nonconformity.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.7"
+ },
+ {
+  "ref": "TGC-QMS-019",
+  "title": "NC Log",
+  "category": "operations",
+  "folder": "01",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "The log of every nonconformity: source, grade, cause, correction, corrective action, owner, dates, verification and status.",
+  "content": "# NC Log\n\n## How to use this log\n\nThe Document Controller enters every nonconformity raised under the Procedure for the Management of Nonconformity (TGC-QMS-018) and tracks it to closure. Review open items monthly.\n\n| Item | Detail |\n|---|---|\n| Period | [Period] |\n| Log kept by | [Name, title] |\n| Last updated | [date] |\n\n## Nonconformity log\n\n| NC no. | Date found | Area and source | Grade | Description and requirement not met | Root cause | Correction and corrective action | Owner | Due date | Verified effective | Status |\n|---|---|---|---|---|---|---|---|---|---|---|\n| [NC no.] | [Date] | [Area, source] | [Grade] | [Description] | [Root cause] | [Action] | [Owner] | [Due] | [Verified] | [Status] |\n| [NC no.] | [Date] | [Area, source] | [Grade] | [Description] | [Root cause] | [Action] | [Owner] | [Due] | [Verified] | [Status] |\n| [NC no.] | [Date] | [Area, source] | [Grade] | [Description] | [Root cause] | [Action] | [Owner] | [Due] | [Verified] | [Status] |\n| [NC no.] | [Date] | [Area, source] | [Grade] | [Description] | [Root cause] | [Action] | [Owner] | [Due] | [Verified] | [Status] |\n| [NC no.] | [Date] | [Area, source] | [Grade] | [Description] | [Root cause] | [Action] | [Owner] | [Due] | [Verified] | [Status] |\n| [NC no.] | [Date] | [Area, source] | [Grade] | [Description] | [Root cause] | [Action] | [Owner] | [Due] | [Verified] | [Status] |\n| [NC no.] | [Date] | [Area, source] | [Grade] | [Description] | [Root cause] | [Action] | [Owner] | [Due] | [Verified] | [Status] |\n| [NC no.] | [Date] | [Area, source] | [Grade] | [Description] | [Root cause] | [Action] | [Owner] | [Due] | [Verified] | [Status] |\n\n**Source:** audit, complaint, event, vendor, feedback, other. **Grade:** major or minor. **Status:** open, action in progress, awaiting verification, closed, reopened.\n\n## Summary for the period\n\n| Measure | Number |\n|---|---|\n| Raised in the period | [Number raised] |\n| Major | [Number major] |\n| Minor | [Number minor] |\n| Closed on time | [Number on time] |\n| Closed late | [Number late] |\n| Still open | [Number open] |\n| Reopened | [Number reopened] |\n\n**Trends and repeat causes:** [Trends]\n\n**Reviewed by:** [ ] **Date:** [ ]\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/qms-019-nc-log.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/qms-019-nc-log.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.7"
+ },
+ {
+  "ref": "TGC-QMS-020",
+  "title": "Continual Improvement Log",
+  "category": "operations",
+  "folder": "01",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "The log of improvement ideas and actions from any source, with expected benefit, owner, dates, result and status.",
+  "content": "# Continual Improvement Log\n\n## How to use this log\n\nAnyone may suggest an improvement. Record every idea and action here, whether it comes from a debrief, feedback, an audit, a management review, a risk or opportunity, or a team member's suggestion. Review the log monthly and report on it at management review.\n\n| Item | Detail |\n|---|---|\n| Period | [Period] |\n| Log kept by | [Name, title] |\n| Last updated | [date] |\n\n## Improvement log\n\n| CI no. | Date raised | Raised by | Source | Improvement proposed | Expected benefit | Priority | Owner | Due date | Result and evidence | Status |\n|---|---|---|---|---|---|---|---|---|---|---|\n| [CI no.] | [Date] | [Raised by] | [Source] | [Improvement] | [Benefit] | [Priority] | [Owner] | [Due] | [Result] | [Status] |\n| [CI no.] | [Date] | [Raised by] | [Source] | [Improvement] | [Benefit] | [Priority] | [Owner] | [Due] | [Result] | [Status] |\n| [CI no.] | [Date] | [Raised by] | [Source] | [Improvement] | [Benefit] | [Priority] | [Owner] | [Due] | [Result] | [Status] |\n| [CI no.] | [Date] | [Raised by] | [Source] | [Improvement] | [Benefit] | [Priority] | [Owner] | [Due] | [Result] | [Status] |\n| [CI no.] | [Date] | [Raised by] | [Source] | [Improvement] | [Benefit] | [Priority] | [Owner] | [Due] | [Result] | [Status] |\n| [CI no.] | [Date] | [Raised by] | [Source] | [Improvement] | [Benefit] | [Priority] | [Owner] | [Due] | [Result] | [Status] |\n| [CI no.] | [Date] | [Raised by] | [Source] | [Improvement] | [Benefit] | [Priority] | [Owner] | [Due] | [Result] | [Status] |\n| [CI no.] | [Date] | [Raised by] | [Source] | [Improvement] | [Benefit] | [Priority] | [Owner] | [Due] | [Result] | [Status] |\n\n**Source:** debrief, feedback, complaint, audit, management review, risk or opportunity, suggestion, nonconformity. **Priority:** high, medium, low. **Status:** proposed, approved, in progress, done, not taken forward.\n\n## Deciding what to take forward\n\n| Question | Guide |\n|---|---|\n| Does it help an objective, reduce a risk or improve someone's experience? | If not, do not take it forward |\n| What will it cost in time and money? | Favour high benefit for low effort |\n| Who must agree? | The owner of the process and, for policy or spending, the approval authority |\n| How will we know it worked? | Name the measure before starting |\n\n## Summary for the period\n\n| Measure | Number |\n|---|---|\n| Ideas raised | [Number raised] |\n| Approved | [Number approved] |\n| Completed | [Number done] |\n| Not taken forward | [Number declined] |\n\n**Improvements worth sharing:** [Highlights]\n\n**Reviewed by:** [ ] **Date:** [ ]\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/qms-020-continual-improvement-log.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/qms-020-continual-improvement-log.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.7"
  }
 ];
