@@ -24,7 +24,9 @@ export async function getViewer(
   const user = await ctx.db.get(userId);
   if (!user) return null;
   if (user.accessRevoked) return null;
-  const raw = (user.role as string | undefined) ?? "collaborator";
+  // An account with no role has not been let in yet (see accounts.ensureProfile).
+  if (!user.role) return null;
+  const raw = user.role as string;
   const role = raw === "user" || raw === "member" ? "collaborator" : raw;
   return {
     userId,
