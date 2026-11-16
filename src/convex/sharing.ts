@@ -62,6 +62,8 @@ export const sendPack = mutation({
     recipientName: v.string(),
     recipientEmail: v.string(),
     purpose: v.optional(v.string()),
+    /** A name for the pack when it is chosen by role, such as "Finance Lead". */
+    packLabel: v.optional(v.string()),
     message: v.optional(v.string()),
     days: v.number(),
   },
@@ -74,6 +76,7 @@ export const sendPack = mutation({
     if (a.documentIds.length > 30) throw new Error("Send up to 30 documents at a time.");
     const days = Math.min(Math.max(Math.round(a.days), 1), 90);
     const stage = a.purpose ? STAGE_BY_KEY[a.purpose] : undefined;
+    const packName = a.packLabel?.trim().slice(0, 80) || stage?.label;
     const now = Date.now();
     const items: { title: string; ref: string; token: string; note: string }[] = [];
     let sender = "The Gathering & Co.";
@@ -81,14 +84,14 @@ export const sendPack = mutation({
       const { viewer, doc } = await canShare(ctx, id);
       sender = viewer.name;
       const t = token();
-      const label = `${stage ? `${stage.label} pack` : "Pack"} for ${name}`;
+      const label = `${packName ? `${packName} pack` : "Pack"} for ${name}`;
       await ctx.db.insert("shareLinks", { documentId: id, token: t, label, recipientEmail: email, expiresAt: now + days * 86_400_000, revoked: false, createdBy: viewer.name, createdById: viewer.userId, createdAt: now, views: 0 });
-      await event(ctx, id, "email", `Sent to ${name} (${email})${stage ? ` in the ${stage.label} pack` : " in a pack"}; link expires in ${days} days`, viewer.name);
+      await event(ctx, id, "email", `Sent to ${name} (${email})${packName ? ` in the ${packName} pack` : " in a pack"}; link expires in ${days} days`, viewer.name);
       await logAudit(ctx, { actor: viewer.name, actorId: viewer.userId, action: "document.pack_sent", targetType: "document", targetId: doc.ref, detail: `${email}, ${days} days` });
       const beforeNda = stagesFor(doc).some((s) => STAGE_BY_KEY[s]?.beforeNda);
       items.push({ title: doc.title, ref: doc.ref, token: t, note: needsSignature(doc) ? "To read now. We will send this separately for your signature." : beforeNda ? doc.description.slice(0, 140) : doc.description.slice(0, 140) });
     }
-    await ctx.scheduler.runAfter(0, internal.sharing.emailPack, { name, email, sender, purpose: stage?.label, message: a.message?.trim().slice(0, 1500) || undefined, days, items });
+    await ctx.scheduler.runAfter(0, internal.sharing.emailPack, { name, email, sender, purpose: packName, message: a.message?.trim().slice(0, 1500) || undefined, days, items });
     return { sent: items.length };
   },
 });
