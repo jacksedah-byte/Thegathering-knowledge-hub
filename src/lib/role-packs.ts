@@ -13,6 +13,8 @@ const SIGN = [P("05"), "TGC-PPL-012", "TGC-PPL-014", P("08"), P("16")];
 const ONBOARD = [P("11"), P("12"), P("13"), P("14"), P("17"), P("19"), P("22"), "TGC-GOV-018", "TGC-GOV-011"];
 const TOOLS = [P("10"), P("21"), P("24"), P("25")];
 const LEAVING = ["TGC-PPL-015", "TGC-PPL-016"];
+/** Quality documents every member of top management works with. */
+const QUALITY = ["TGC-QMS-005", "TGC-QMS-006", "TGC-QMS-007", "TGC-QMS-008", "TGC-QMS-009", "TGC-QMS-013", "TGC-QMS-016", "TGC-QMS-018", "TGC-QMS-020"];
 
 function pack(key: string, label: string, group: string, summary: string, parts: { introduce?: string[]; sign?: string[]; onboard?: string[]; role: string[]; leaving?: string[] }): RolePack {
   return {
@@ -33,38 +35,43 @@ function pack(key: string, label: string, group: string, summary: string, parts:
 export const ROLE_PACKS: RolePack[] = [
   pack("steering", "Steering Committee member", "Governance", "A member appointed to give strategic direction and oversight.", {
     introduce: [P("02"), P("03")],
-    sign: [P("05"), "TGC-PPL-013", "TGC-PPL-028", "TGC-GOV-019"],
+    sign: [P("05"), "TGC-PPL-013", "TGC-PPL-028", "TGC-GOV-019", "TGC-QMS-002"],
     onboard: ["TGC-GOV-017", "TGC-GOV-018", "TGC-GOV-011", "TGC-GOV-010", P("12"), P("22")],
-    role: ["TGC-GOV-012", "TGC-GOV-013", "TGC-GOV-015", "TGC-GOV-016", "TGC-GOV-014", "TGC-MEL-001"],
+    role: ["TGC-GOV-012", "TGC-GOV-013", "TGC-GOV-015", "TGC-GOV-016", "TGC-GOV-014", "TGC-MEL-001", "TGC-QMS-005", "TGC-QMS-006", "TGC-QMS-007", "TGC-QMS-008", "TGC-QMS-016", "TGC-QMS-017"],
     leaving: ["TGC-PPL-016"],
+  }),
+  pack("top-management", "Top management or special group member", "Governance", "A head of department, or a member of a task team, working group or panel.", {
+    introduce: [P("02"), P("03"), P("04")],
+    sign: [P("05"), "TGC-QMS-001", "TGC-PPL-014", P("08")],
+    role: [...QUALITY, "TGC-QMS-003", "TGC-QMS-015", "TGC-QMS-017"],
   }),
   pack("operations", "Director of Operations & Event Production", "Leadership", "Leads the delivery of every event.", {
     sign: [...SIGN, "TGC-PPL-020"],
-    role: [P("23"), P("20"), "TGC-EVT-007", "TGC-EVT-010", "TGC-EVT-011", "TGC-EVT-012", "TGC-EVT-015", "TGC-OPS-020", "TGC-POL-030", "TGC-POL-033", "TGC-GOV-015"],
+    role: [P("23"), P("20"), "TGC-EVT-007", "TGC-EVT-010", "TGC-EVT-011", "TGC-EVT-012", "TGC-EVT-015", "TGC-OPS-020", "TGC-POL-030", "TGC-POL-033", "TGC-GOV-015", "TGC-QMS-010", "TGC-QMS-011", "TGC-QMS-012", ...QUALITY],
   }),
   pack("partnerships", "Head of Partnerships & Sponsorships", "Leadership", "Builds the relationships that fund our gatherings.", {
     sign: [...SIGN, "TGC-PPL-021"],
-    role: ["TGC-POL-026", "TGC-PAR-004", "TGC-PAR-005", "TGC-PAR-006", "TGC-PAR-007", "TGC-CON-008", "TGC-CON-009", "TGC-COM-003", "TGC-FUN-001", "TGC-FUN-002", "TGC-FUN-003", "TGC-FUN-004"],
+    role: ["TGC-POL-026", "TGC-PAR-004", "TGC-PAR-005", "TGC-PAR-006", "TGC-PAR-007", "TGC-CON-008", "TGC-CON-009", "TGC-COM-003", "TGC-FUN-001", "TGC-FUN-002", "TGC-FUN-003", "TGC-FUN-004", ...QUALITY],
   }),
   pack("finance", "Finance Lead", "Leadership", "Keeps money and financial records in order.", {
     sign: [...SIGN, "TGC-PPL-022"],
-    role: ["TGC-FIN-003", "TGC-FIN-004", "TGC-FIN-005", "TGC-FIN-006", "TGC-FIN-007", "TGC-FIN-008", "TGC-POL-031", "TGC-POL-035", "TGC-POL-036"],
+    role: ["TGC-FIN-003", "TGC-FIN-004", "TGC-FIN-005", "TGC-FIN-006", "TGC-FIN-007", "TGC-FIN-008", "TGC-POL-031", "TGC-POL-035", "TGC-POL-036", "TGC-QMS-010", "TGC-QMS-011", ...QUALITY],
   }),
   pack("communications", "Communications Lead", "Leadership", "Keeps the brand and story consistent.", {
     sign: [...SIGN, "TGC-PPL-023"],
-    role: ["TGC-COM-001", "TGC-COM-002", "TGC-COM-004", "TGC-COM-005", "TGC-COM-006", "TGC-POL-027", "TGC-POL-028", "TGC-POL-025"],
+    role: ["TGC-COM-001", "TGC-COM-002", "TGC-COM-004", "TGC-COM-005", "TGC-COM-006", "TGC-POL-027", "TGC-POL-028", "TGC-POL-025", ...QUALITY],
   }),
   pack("volunteers", "Volunteer Coordinator", "Leadership", "Recruits, prepares and looks after our volunteers.", {
     sign: [...SIGN, "TGC-PPL-024"],
-    role: [P("15"), "TGC-PPL-005", "TGC-PPL-006", "TGC-PPL-007", "TGC-PPL-009", "TGC-PPL-010", "TGC-PPL-011", "TGC-PPL-027", "TGC-POL-031", "TGC-EVT-013"],
+    role: [P("15"), "TGC-PPL-005", "TGC-PPL-006", "TGC-PPL-007", "TGC-PPL-009", "TGC-PPL-010", "TGC-PPL-011", "TGC-PPL-027", "TGC-POL-031", "TGC-EVT-013", ...QUALITY],
   }),
   pack("systems", "Systems and Records Administrator", "Leadership", "Keeps our internal systems, access and records in order.", {
     sign: [...SIGN, "TGC-PPL-026"],
-    role: ["TGC-OPS-019", "TGC-OPS-022", "TGC-POL-028", "TGC-PPL-003", "TGC-PPL-010"],
+    role: ["TGC-OPS-019", "TGC-OPS-022", "TGC-POL-028", "TGC-PPL-003", "TGC-PPL-010", "TGC-QMS-003", "TGC-QMS-014", "TGC-QMS-015", "TGC-QMS-019", ...QUALITY],
   }),
   pack("project-lead", "Project Lead", "Team", "Leads one event or engagement from go-ahead to closeout.", {
     sign: [...SIGN, "TGC-PPL-025"],
-    role: [P("23"), P("20"), "TGC-EVT-007", "TGC-EVT-009", "TGC-EVT-010", "TGC-EVT-011", "TGC-EVT-012", "TGC-EVT-015", "TGC-FIN-005", "TGC-TPL-009", "TGC-TPL-010"],
+    role: [P("23"), P("20"), "TGC-EVT-007", "TGC-EVT-009", "TGC-EVT-010", "TGC-EVT-011", "TGC-EVT-012", "TGC-EVT-015", "TGC-FIN-005", "TGC-TPL-009", "TGC-TPL-010", "TGC-QMS-011", "TGC-QMS-012", "TGC-QMS-018"],
   }),
   pack("event-manager", "Event Manager", "Team", "Plans and manages events within the operations team.", {
     sign: [...SIGN, "TGC-PPL-001"],
