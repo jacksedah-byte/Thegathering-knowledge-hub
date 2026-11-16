@@ -1004,6 +1004,87 @@ export const ADDITIONS: AdditionDocument[] = [
   "edition": "2026.11.4"
  },
  {
+  "ref": "TGC-GOV-017",
+  "title": "Constitution of The Gathering & Co.",
+  "category": "governance",
+  "folder": "01",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": true,
+  "description": "The governing charter: our name, purpose, values, membership, governing bodies, officers, meetings, finances, records, amendments and dissolution.",
+  "content": "# Constitution of The Gathering & Co.\n\n**Adopted on [date]** by the Founder and the founding leadership team. This Constitution is the governing charter of The Gathering & Co. It sits alongside, and never overrides, the law of Kenya and the organisation's registration documents. [Legal form and registration number to be confirmed; this draft must be reviewed by an advocate before adoption.]\n\n## Article 1: Name, seat and status\n\n1.1 The organisation is called **The Gathering & Co.** (\"the Organisation\").\n\n1.2 Its seat is Nairobi, Kenya. It works remote-first and may deliver work anywhere in Kenya and beyond.\n\n1.3 The Organisation is [a business registered under the laws of Kenya as: legal form, registration number]. Where this Constitution and the registration documents differ, the registration documents and the law prevail.\n\n## Article 2: Purpose and objects\n\n2.1 **Purpose.** Good things happen when people come together. The Organisation exists to create conferences, convenings, brand experiences and community gatherings that bring people, ideas and opportunities into the same room.\n\n2.2 **Objects.** To achieve its purpose the Organisation may:\n\n- (a) design, manage and produce events and experiences for clients, partners and its own platforms;\n- (b) provide event strategy, partnerships, communications, moderation and speaking services;\n- (c) develop and run its own event platforms, and events held under licence from other organisations, within the terms of each licence;\n- (d) build and care for a community of volunteers, collaborators and partners;\n- (e) raise funds through services, sponsorship, partnerships, grants and ticketing, and use them for its purpose;\n- (f) do anything lawful that helps achieve its purpose.\n\n## Article 3: Values and principles\n\n3.1 Everyone acting for the Organisation works by these principles: integrity; respect and inclusion; safety and safeguarding; accountability for money and promises; care for people's data and confidences; and excellence in delivery.\n\n3.2 The Code of Conduct and Safeguarding Policy, the Rules of Engagement and the other approved policies give these principles effect and bind everyone who works with the Organisation.\n\n## Article 4: Basis of engagement\n\n4.1 The Organisation is primarily volunteer-based at present and is funded by the success of its events, partnerships and sponsorships.\n\n4.2 Unless a written agreement signed by the Organisation says otherwise, every appointment and engagement is voluntary and unpaid. Fees, stipends and other financial arrangements are discussed and agreed in writing when the Organisation reaches that stage.\n\n4.3 No appointment under this Constitution creates employment, partnership or a share in ownership unless a separate signed agreement says so.\n\n## Article 5: Membership of the team\n\n5.1 **Categories.** The team is made up of: (a) the Founder; (b) the leadership team; (c) heads and leads of departments; (d) project leads; (e) team members and collaborators; (f) volunteers; and (g) interns and fellows.\n\n5.2 **Joining.** A person joins when they have: been invited or selected by an authorised person; signed the Confidentiality and Non-Disclosure Agreement; accepted their letter of appointment, volunteer agreement or engagement letter; and completed onboarding.\n\n5.3 **Rights.** Every team member has the right to a clear role, a named lead, a safe and respectful environment, the information needed to do the role, fair treatment, and a route to raise concerns without fear of retaliation.\n\n5.4 **Duties.** Every team member must act honestly and in the Organisation's interests, follow its policies, keep confidences, declare conflicts of interest, look after its property and name, and hand over properly when they leave.\n\n5.5 **Ending.** Membership ends by resignation, by the end of a term or engagement, or by removal under Article 12. Duties of confidentiality continue afterwards.\n\n## Article 6: Governing structure\n\n6.1 The Organisation is governed and run through: (a) the Founder & Chief Executive Officer; (b) the Steering Committee; (c) the leadership team; (d) departments; and (e) the Advisory Board, which advises and does not decide.\n\n6.2 The Organisational and Departmental Structure (TGC-GOV-018) sets out departments and reporting lines. The Roles, Responsibilities and Delegation of Authority Matrix (TGC-GOV-011) sets out who may approve what.\n\n## Article 7: The Founder & Chief Executive Officer\n\n7.1 The Founder & Chief Executive Officer leads the Organisation, is accountable for its strategy, conduct and finances, represents it, and holds signing authority.\n\n7.2 The following are **reserved matters** decided by the Founder & Chief Executive Officer, after consulting the Steering Committee: the legal form and ownership of the Organisation; amending this Constitution; appointing and removing Steering Committee members and heads of department; approving the annual plan and budget; entering or leaving a licence; and dissolving the Organisation. [Confirm the list of reserved matters.]\n\n7.3 The Founder & Chief Executive Officer may delegate any authority in writing, stating its scope and end date.\n\n## Article 8: The Steering Committee\n\n8.1 **Role.** The Steering Committee gives strategic direction and oversight. It reviews and recommends the strategy, annual plan and budget; monitors delivery, risk and finances; advises on reserved matters; upholds this Constitution; and acts as a sounding board for the leadership team.\n\n8.2 **Composition.** The Committee has between [five] and [nine] members: the Founder & Chief Executive Officer; heads of department serving by virtue of their role; and up to [three] independent members appointed for their experience.\n\n8.3 **Appointment and term.** Members are appointed in writing by the Founder & Chief Executive Officer for a term of [two] years, renewable [once]. Each member signs a letter of appointment, the Confidentiality and Non-Disclosure Agreement and a declaration of interests.\n\n8.4 **Officers.** The Committee has a Chairperson [the Founder & Chief Executive Officer, or an independent member chosen by the Committee] and a Secretary who keeps its records.\n\n8.5 **Meetings.** The Committee meets at least [four] times a year, in person or online. Quorum is [a majority of members, including the Chairperson or their nominee]. Notice of at least [seven] days is given with an agenda and papers.\n\n8.6 **Decisions.** The Committee aims to decide by consensus. Failing that, it decides by simple majority of members present, each with one vote; the Chairperson has a casting vote. Decisions may be made in writing between meetings if all members are given the chance to respond.\n\n8.7 The Steering Committee Terms of Reference (TGC-GOV-019) set out its working arrangements in detail.\n\n## Article 9: The leadership team and departments\n\n9.1 The leadership team is the Founder & Chief Executive Officer and the heads of department. It runs the Organisation day to day and meets at least [monthly].\n\n9.2 Each department has a head or lead who is accountable for its plans, people, budget, risks and records, and reports to the Founder & Chief Executive Officer.\n\n9.3 Departments may be created, merged or closed by the Founder & Chief Executive Officer after consulting the Steering Committee.\n\n## Article 10: The Advisory Board\n\nThe Advisory Board gives independent, non-binding advice under its Terms of Reference and Adviser Code (TGC-GOV-014). Advisers hold no executive authority.\n\n## Article 11: Conflicts of interest\n\n11.1 Anyone holding a role must declare any personal, financial or other interest that could affect, or appear to affect, their judgement, on appointment and whenever one arises.\n\n11.2 A person with a conflict takes no part in the discussion or decision concerned, and the declaration is recorded.\n\n## Article 12: Conduct, discipline and removal\n\n12.1 Concerns about conduct are handled fairly, promptly and confidentially under the Code of Conduct and Safeguarding Policy.\n\n12.2 A person may be suspended while a serious concern is looked into. Suspension is not a finding of wrongdoing.\n\n12.3 A person may be removed from a role for serious or repeated breach of this Constitution or the policies, for bringing the Organisation into disrepute, or for being unable to carry out the role. The person is told the reasons and given a fair chance to respond before a decision is made, except where safety requires immediate action.\n\n12.4 A Steering Committee member may be removed by the Founder & Chief Executive Officer after consulting the other members.\n\n## Article 13: Finances and property\n\n13.1 The Organisation's income and property are used only for its purpose.\n\n13.2 Money is managed under the approved budget and the Delegation of Authority Matrix. Every payment has a requester and a different approver.\n\n13.3 Proper accounts are kept, and a financial report is presented to the Steering Committee at least [quarterly] and at the end of each financial year, which runs from [1 January to 31 December].\n\n13.4 The Organisation's bank and mobile money accounts are held in its name and operated by signatories approved by the Founder & Chief Executive Officer.\n\n13.5 The name, brand, event platforms, systems, documents and other intellectual property of the Organisation belong to the Organisation. Work created for it belongs to it unless a written agreement says otherwise. Brands held under licence remain the property of their owners.\n\n## Article 14: Records, confidentiality and data protection\n\n14.1 The Organisation keeps accurate records of decisions, agreements, finances and people, and retains them for the periods its policies require.\n\n14.2 Personal data is handled in line with the Data Protection Act, 2019 and the Organisation's data protection policies.\n\n14.3 Confidential information is protected under the Confidentiality and Non-Disclosure Agreement signed by every team member.\n\n## Article 15: Disputes\n\nA dispute within the Organisation is first raised with the person's lead, then with the Founder & Chief Executive Officer, then with the Steering Committee, whose recommendation is given in writing. Nothing here removes anyone's legal rights.\n\n## Article 16: Amendment\n\n16.1 This Constitution may be amended by the Founder & Chief Executive Officer after consulting the Steering Committee, with the amendment and its reasons recorded in writing.\n\n16.2 Every amendment is given a version number and date, and the current version is kept in the document library.\n\n## Article 17: Dissolution\n\nIf the Organisation is wound up, its debts and obligations are settled first. Remaining assets are dealt with as the law and its registration documents require. Personal data and confidential records are disposed of securely or transferred lawfully.\n\n## Article 18: Interpretation\n\nHeadings are for convenience. References to a policy or document are to its current approved version. Where this Constitution is silent, the Founder & Chief Executive Officer decides, after consulting the Steering Committee.\n\n## Adoption\n\nAdopted on [date].\n\n| For The Gathering & Co. | Witnessed by |\n|---|---|\n| Name: [ ] | Name: [ ] |\n| Position: Founder & Chief Executive Officer | Position: [ ] |\n| Signature: [ ] | Signature: [ ] |\n| Date: [ ] | Date: [ ] |\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/gov-017-constitution-of-the-gathering-co.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/gov-017-constitution-of-the-gathering-co.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.6"
+ },
+ {
+  "ref": "TGC-GOV-018",
+  "title": "Organisational and Departmental Structure",
+  "category": "governance",
+  "folder": "01",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "Our governing bodies, departments, reporting lines and the roles in each department, with who holds each role today.",
+  "content": "# Organisational and Departmental Structure\n\n## 1. Purpose\n\nThis document shows how The Gathering & Co. is organised: who governs, which departments exist, what each is for, the roles in it and who reports to whom. It is read with the Constitution (TGC-GOV-017) and the Roles, Responsibilities and Delegation of Authority Matrix (TGC-GOV-011).\n\nWe are remote-first and primarily volunteer-based at present. Several roles are still to be appointed; until then the Founder & Chief Executive Officer covers them. One person may hold more than one role.\n\n## 2. Governance at a glance\n\n| Body | What it does | Who |\n|---|---|---|\n| Founder & Chief Executive Officer | Leads the organisation; final approvals; signing authority | Jack Sedah Jr. |\n| Steering Committee | Strategic direction and oversight; recommends the plan and budget; monitors risk | Appointed members (TGC-GOV-019) |\n| Leadership team | Runs the organisation day to day | Founder & CEO and heads of department |\n| Advisory Board | Independent, non-binding advice | Appointed advisers (TGC-GOV-014) |\n\n## 3. Reporting lines\n\n- The **Steering Committee** oversees and advises the **Founder & Chief Executive Officer**.\n- **Heads and leads of department** report to the Founder & Chief Executive Officer.\n- **Project leads** report to the Director of Operations & Event Production for delivery, and to the Founder & Chief Executive Officer for the project's goals and budget.\n- **Team members and volunteers** report to their department lead, or to the project lead for the length of a project.\n- The **Advisory Board** advises the Founder & Chief Executive Officer and has no reporting line into the team.\n\n## 4. Departments\n\n| Department | Head or lead | Held by |\n|---|---|---|\n| Executive Office | Founder & Chief Executive Officer | Jack Sedah Jr. |\n| Operations & Event Production | Director of Operations & Event Production | Marvin Dennis Omondi Oyoo |\n| Partnerships & Sponsorships | Head of Partnerships & Sponsorships | Loraine (LoLo) Sagini |\n| Finance & Administration | Finance Lead | [To be appointed; Founder & CEO until then] |\n| Communications & Brand | Communications Lead | [To be appointed] |\n| People & Volunteers | Volunteer Coordinator | [To be appointed] |\n| Digital Systems & Records | Systems and Records Administrator | Founder & CEO [until appointed] |\n\n### 4.1 Executive Office\n\n**Purpose.** Sets direction and keeps the organisation well governed.\n\n**Responsible for:** strategy and the annual plan; governance, policies and legal matters; client and partner leadership; our own platforms and licensed event brands; representing the organisation; final approvals.\n\n**Roles:** Founder & Chief Executive Officer; [Executive Assistant or Chief of Staff, when appointed].\n\n### 4.2 Operations & Event Production\n\n**Purpose.** Turns plans into delivered events.\n\n**Responsible for:** venues, suppliers and logistics; run sheets and production plans; crews; health, safety and safeguarding plans; production budgets; event-day command; debriefs and lessons learned.\n\n**Roles:** Director of Operations & Event Production; Event Manager; Project Leads; production and logistics team members; event-day volunteers.\n\n### 4.3 Partnerships & Sponsorships\n\n**Purpose.** Builds the relationships that fund and strengthen our gatherings.\n\n**Responsible for:** the sponsor and partner pipeline; proposals and negotiation within limits; due diligence; delivery of partner benefits; grant and funding applications; partner and funder reporting.\n\n**Roles:** Head of Partnerships & Sponsorships; partnerships officers and associates.\n\n### 4.4 Finance & Administration\n\n**Purpose.** Keeps money and records in order.\n\n**Responsible for:** budgets; payments and invoicing; reconciliation; expense claims; tax and compliance records; monthly finance reports; event financial closeouts.\n\n**Roles:** Finance Lead; finance and administration assistants.\n\n### 4.5 Communications & Brand\n\n**Purpose.** Keeps the brand and story consistent.\n\n**Responsible for:** social media and campaigns; content approval; design and brand standards; media relations; live event coverage; the website's content.\n\n**Roles:** Communications Lead; content creators; designers; photographers and videographers; social media volunteers.\n\n### 4.6 People & Volunteers\n\n**Purpose.** Looks after the people who make our gatherings happen.\n\n**Responsible for:** recruitment and selection; onboarding; scheduling; welfare and safeguarding support; recognition; people records; conduct and grievance matters.\n\n**Roles:** Volunteer Coordinator; team leaders; volunteers; interns and fellows.\n\n### 4.7 Digital Systems & Records\n\n**Purpose.** Keeps our internal systems and records secure and in order.\n\n**Responsible for:** access to systems; document control and the library of approved documents; data protection support; system set-up and training.\n\n**Roles:** Systems and Records Administrator.\n\n## 5. Project teams\n\nEach event or engagement has a project team drawn from the departments and led by a Project Lead. The team exists for the length of the project and closes with a debrief, a financial closeout and a handover of records.\n\n| Project role | Usually drawn from |\n|---|---|\n| Project Lead | Operations & Event Production |\n| Production and logistics | Operations & Event Production |\n| Partnerships and sponsor care | Partnerships & Sponsorships |\n| Communications and coverage | Communications & Brand |\n| Volunteer team leaders and volunteers | People & Volunteers |\n| Budget and payments | Finance & Administration |\n\n## 6. Levels and titles\n\n| Level | Titles | Appointed by |\n|---|---|---|\n| 1 | Founder & Chief Executive Officer | Constitution |\n| 2 | Director; Head of Department | Founder & CEO, after consulting the Steering Committee |\n| 3 | Lead; Coordinator; Manager; Administrator | Founder & CEO |\n| 4 | Project Lead | Director of Operations & Event Production, with the Founder & CEO |\n| 5 | Officer; Associate; Team Leader | Head or lead of department |\n| 6 | Volunteer; Intern; Fellow | Volunteer Coordinator or head of department |\n\n## 7. Changing the structure\n\nThe Founder & Chief Executive Officer may create, merge or close a department or role after consulting the Steering Committee. This document is updated whenever an appointment or the structure changes, and is reviewed every 12 months.\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/gov-018-organisational-and-departmental-structure.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/gov-018-organisational-and-departmental-structure.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.6"
+ },
+ {
+  "ref": "TGC-GOV-019",
+  "title": "Steering Committee Terms of Reference",
+  "category": "governance",
+  "folder": "01",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": true,
+  "description": "The Steering Committee's purpose, duties, membership, terms, meetings, decisions, conduct and review, with the member's code.",
+  "content": "# Steering Committee Terms of Reference\n\n## 1. Purpose\n\nThe Steering Committee gives The Gathering & Co. strategic direction and oversight. It is established under Article 8 of the Constitution (TGC-GOV-017).\n\n## 2. Duties\n\nThe Committee:\n\n1. Reviews and recommends the strategy, the annual operating plan and the annual budget.\n2. Monitors delivery against the plan, the finances and the main risks, at least quarterly.\n3. Advises the Founder & Chief Executive Officer on reserved matters before they are decided.\n4. Considers new platforms, licences and major partnerships before commitment.\n5. Upholds the Constitution, the values and the policies, and reviews serious conduct or safeguarding matters referred to it.\n6. Supports the leadership team with experience, networks and honest challenge.\n7. Reviews its own effectiveness once a year.\n\n## 3. What the Committee does not do\n\nThe Committee does not manage day-to-day work, direct team members, sign agreements, commit money or speak for the organisation, unless the Founder & Chief Executive Officer delegates a specific task in writing.\n\n## 4. Membership\n\n| Seat | Number | How filled |\n|---|---|---|\n| Founder & Chief Executive Officer | 1 | By role |\n| Heads of department | [2 to 4] | By role |\n| Independent members | Up to [3] | Appointed for their experience |\n| Secretary | 1 | Appointed from the members or the team; no vote unless also a member |\n\nMembers are chosen for integrity, relevant experience, time to serve and commitment to our purpose. We aim for a balance of skills, backgrounds and gender.\n\n## 5. Appointment, term and ending\n\n- Members are appointed in writing by the Founder & Chief Executive Officer for [two] years, renewable [once].\n- Each member signs a Steering Committee Letter of Appointment (TGC-PPL-013), the Confidentiality and Non-Disclosure Agreement, and a declaration of interests.\n- A member may resign with [30] days' written notice.\n- Membership ends at the end of the term, on resignation, on leaving the role that gave the seat, after missing [three] meetings in a row without good reason, or on removal under Article 12 of the Constitution.\n\n## 6. Basis of service\n\nService on the Committee is voluntary and unpaid. The organisation is primarily volunteer-based at present, and any financial arrangement will be discussed and agreed in writing when it reaches that stage. Reasonable expenses approved in advance are reimbursed against receipts.\n\n## 7. Meetings\n\n| Item | Arrangement |\n|---|---|\n| Frequency | At least [four] times a year; extra meetings when needed |\n| Format | In person or online |\n| Notice | At least [seven] days, with agenda and papers |\n| Quorum | [A majority of members, including the Chairperson or their nominee] |\n| Chair | [Founder & Chief Executive Officer / an independent member] |\n| Minutes | Kept by the Secretary, circulated within [seven] days and approved at the next meeting |\n| Attendees | Team members or advisers may attend by invitation, without a vote |\n\n## 8. Decisions\n\nThe Committee aims for consensus. Where a vote is needed, each member has one vote and a simple majority decides; the Chairperson has a casting vote. Recommendations on reserved matters are recorded with the reasons, including any dissent. Urgent matters may be decided in writing between meetings.\n\n## 9. Standing agenda\n\n1. Declarations of interest\n2. Minutes and actions from the last meeting\n3. Founder & CEO's report\n4. Delivery against the plan, by department\n5. Finance report\n6. Risk register\n7. Partnerships, sponsorship and funding\n8. Matters for recommendation or decision\n9. Any other business and date of next meeting\n\n## 10. Member's code\n\nAs a member of the Steering Committee, I will:\n\n1. Act in good faith and in the best interests of The Gathering & Co. and the communities it serves.\n2. Prepare for and attend meetings, and give honest, independent views.\n3. Keep Committee papers and discussions confidential, during and after my term.\n4. Declare any conflict of interest promptly and step back where one exists.\n5. Not use my seat for personal gain, and not accept gifts or benefits beyond modest hospitality.\n6. Support decisions once made, and not speak for the organisation without approval.\n7. Treat everyone with respect and follow the Code of Conduct and Safeguarding Policy.\n8. Tell the Chairperson if I can no longer meet these commitments.\n\n## 11. Review\n\nThese terms are reviewed every 12 months by the Committee and approved by the Founder & Chief Executive Officer.\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/gov-019-steering-committee-terms-of-reference.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/gov-019-steering-committee-terms-of-reference.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.6"
+ },
+ {
   "ref": "TGC-MEL-001",
   "title": "Monitoring, Evaluation and Impact Framework",
   "category": "governance",
@@ -1785,5 +1866,383 @@ export const ADDITIONS: AdditionDocument[] = [
    }
   ],
   "edition": "2026.11.4"
+ },
+ {
+  "ref": "TGC-PPL-012",
+  "title": "Letter of Appointment",
+  "category": "people",
+  "folder": "02",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "confidential",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "The letter that appoints a person to a role: title, department, reporting line, term, duties, basis of engagement and conditions, with acceptance.",
+  "content": "# Letter of Appointment\n\n**Reference:** TGCO/PPL/APT/[YEAR]/[NUMBER]\n\n**Date:** [date]\n\n**To:** [Full name] · [Email address] · [Phone]\n\nDear [First name],\n\n## Appointment as [Role title]\n\nOn behalf of The Gathering & Co., I am pleased to appoint you as **[Role title]** in the **[Department]** department. This letter sets out the terms of your appointment. Please read it with the role description enclosed.\n\n## 1. Your appointment\n\n| Item | Detail |\n|---|---|\n| Role | [Role title] |\n| Department | [Department] |\n| Reporting to | [Name, title] |\n| Start date | [Start date] |\n| Term | [e.g. 12 months, renewable / for the length of the project / open, subject to review] |\n| Time commitment | [e.g. about 6 hours a week, plus event days] |\n| Place of work | [Remote, with events and meetings in Nairobi as agreed] |\n| Review | After [three] months, then every [six] months |\n\n## 2. Your role\n\nYour main responsibilities are set out in the enclosed role description. In summary, you will:\n\n- [Responsibility 1]\n- [Responsibility 2]\n- [Responsibility 3]\n\nYour authority to approve spending, sign agreements or speak for the organisation is limited to what the Delegation of Authority Matrix allows for your role, which your lead will take you through during onboarding.\n\n## 3. Basis of engagement\n\nThe Gathering & Co. is primarily volunteer-based at present. Unless we agree otherwise with you in writing, this appointment is voluntary and unpaid. Any fees, stipends or other financial arrangements will be discussed and agreed in writing when we reach that stage.\n\nReasonable expenses that are approved in advance are reimbursed against receipts. This appointment is not a contract of employment and does not create a partnership or a share in ownership.\n\n## 4. What we will give you\n\n- A clear role, a named lead and regular check-ins.\n- Induction, and the information and tools you need for your role.\n- A safe, respectful and inclusive place to work.\n- Recognition for your contribution, and a letter of service on request when your appointment ends.\n\n## 5. What we ask of you\n\n- Carry out your role with care, honesty and reliability, and tell your lead early if something is at risk.\n- Follow the Rules of Engagement, the Code of Conduct and Safeguarding Policy, and the other policies that apply to you.\n- Keep our information, and that of our clients and partners, confidential.\n- Declare any conflict of interest when it arises.\n- Use our name, brand and tools only for our work.\n\n## 6. Conditions of appointment\n\nThis appointment takes effect once you have:\n\n1. signed the Confidentiality and Non-Disclosure Agreement;\n2. returned the acceptance below and the Acceptance of Appointment and Declaration of Interests form;\n3. completed the Collaborator Details Form; and\n4. completed onboarding.\n\n## 7. Work you create\n\nWork you create for The Gathering & Co. belongs to the organisation. You may describe your role and contribution in your CV or portfolio, without confidential information.\n\n## 8. Ending the appointment\n\nEither of us may end this appointment with [14] days' written notice. We may end it at once for a serious breach of our policies. When it ends, you will hand over your work, return our property, and your access to our tools will be closed. Your duty of confidentiality continues.\n\nWe are glad to have you with us.\n\nYours sincerely,\n\n**[Name]**\n\nFounder & Chief Executive Officer, The Gathering & Co.\n\n## Acceptance\n\nI accept the appointment as [Role title] on the terms set out in this letter.\n\n| Appointee | For The Gathering & Co. |\n|---|---|\n| Full name: [ ] | Name: [ ] |\n| Signature: [ ] | Signature: [ ] |\n| Date: [ ] | Date: [ ] |\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/ppl-012-letter-of-appointment.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/ppl-012-letter-of-appointment.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.6"
+ },
+ {
+  "ref": "TGC-PPL-013",
+  "title": "Steering Committee Letter of Appointment",
+  "category": "people",
+  "folder": "02",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "confidential",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "The letter that appoints a member to the Steering Committee: seat, term, duties, time, basis of service, conduct and conflicts, with acceptance.",
+  "content": "# Steering Committee Letter of Appointment\n\n**Reference:** TGCO/GOV/SC/[YEAR]/[NUMBER]\n\n**Date:** [date]\n\n**To:** [Full name] · [Email address] · [Phone]\n\nDear [First name],\n\n## Appointment to the Steering Committee\n\nOn behalf of The Gathering & Co., I am pleased to appoint you as a **member of the Steering Committee**. Your experience in [field or reason for appointment] will help us steer the organisation well. This letter sets out the terms of your appointment and should be read with the Steering Committee Terms of Reference enclosed.\n\n## 1. Your appointment\n\n| Item | Detail |\n|---|---|\n| Seat | [Independent member / Head of department, by role / Chairperson / Secretary] |\n| Term | [Two] years from [start date], renewable [once] |\n| Time commitment | At least [four] meetings a year of about [two] hours, plus reading and occasional advice between meetings |\n| Meetings | In person in Nairobi or online |\n| Main contact | [Name, title] |\n\n## 2. The Committee's role\n\nThe Steering Committee gives strategic direction and oversight. It reviews and recommends the strategy, annual plan and budget; monitors delivery, finances and risk; and advises the Founder & Chief Executive Officer on reserved matters. It does not manage day-to-day work, sign agreements or commit money.\n\n## 3. What we ask of you\n\n- Prepare for and attend meetings, and give honest, independent views.\n- Act in good faith and in the best interests of The Gathering & Co.\n- Keep Committee papers and discussions confidential, during and after your term.\n- Declare your interests on appointment and whenever one arises, and step back where there is a conflict.\n- Follow the member's code in the Terms of Reference, and our Code of Conduct and Safeguarding Policy.\n- Not speak for the organisation, or use its name, without approval.\n\n## 4. Basis of service\n\nService on the Steering Committee is voluntary and unpaid. The Gathering & Co. is primarily volunteer-based at present; any financial arrangement will be discussed and agreed in writing when we reach that stage. Reasonable expenses approved in advance are reimbursed against receipts. This appointment is not employment and does not create a partnership or a share in ownership.\n\n## 5. What we will give you\n\n- An induction to the organisation, its plans and its people.\n- Papers at least [seven] days before each meeting.\n- Honest information about performance, finances and risks.\n- Recognition of your service, including on our website and reports if you agree.\n\n## 6. Conditions of appointment\n\nThis appointment takes effect once you have signed the Confidentiality and Non-Disclosure Agreement and returned the acceptance below with your declaration of interests.\n\n## 7. Ending the appointment\n\nYou may resign with [30] days' written notice. Your membership also ends at the end of your term, or as the Terms of Reference and Constitution provide. Your duty of confidentiality continues afterwards.\n\nThank you for agreeing to serve.\n\nYours sincerely,\n\n**[Name]**\n\nFounder & Chief Executive Officer, The Gathering & Co.\n\n## Acceptance\n\nI accept appointment to the Steering Committee on the terms set out in this letter and in the Terms of Reference.\n\n| Member | For The Gathering & Co. |\n|---|---|\n| Full name: [ ] | Name: [ ] |\n| Signature: [ ] | Signature: [ ] |\n| Date: [ ] | Date: [ ] |\n\n## Declaration of interests\n\n| Organisation | Role or interest | Relevance to The Gathering & Co. |\n|---|---|---|\n| [Organisation] | [Role] | [Relevance] |\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/ppl-013-steering-committee-letter-of-appointment.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/ppl-013-steering-committee-letter-of-appointment.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.6"
+ },
+ {
+  "ref": "TGC-PPL-014",
+  "title": "Acceptance of Appointment and Declaration of Interests",
+  "category": "people",
+  "folder": "02",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "confidential",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "The form a newly appointed person returns: acceptance, declarations, interests and confirmation of the documents received.",
+  "content": "# Acceptance of Appointment and Declaration of Interests\n\nComplete this form and return it with your signed letter of appointment.\n\n## 1. Your appointment\n\n| Item | Detail |\n|---|---|\n| Full name | [Full name] |\n| Role | [Role title] |\n| Department or body | [Department / Steering Committee] |\n| Start date | [Start date] |\n\n## 2. Acceptance\n\nI accept the appointment above. I understand that it is voluntary and unpaid unless a written agreement signed by The Gathering & Co. says otherwise, and that it is not a contract of employment.\n\n## 3. Documents received\n\nI confirm that I have received and read:\n\n- [ ] My letter of appointment\n- [ ] My role description\n- [ ] The Rules of Engagement\n- [ ] The Confidentiality and Non-Disclosure Agreement (signed)\n- [ ] The Code of Conduct and Safeguarding Policy\n\n## 4. Declarations\n\n- [ ] The information I have given The Gathering & Co. about myself is true and complete.\n- [ ] I am free to take up this appointment and it does not breach any duty I owe to anyone else.\n- [ ] I will tell my lead promptly if my circumstances change in a way that affects my role.\n- [ ] I have declared below every interest that could affect, or appear to affect, my judgement in this role.\n\n## 5. Declaration of interests\n\nList any employment, business, board seat, shareholding, family or personal relationship, or other interest that is connected to our work, clients, partners, sponsors or suppliers. Write \"None\" if you have none.\n\n| Organisation or person | Your role or interest | How it relates to The Gathering & Co. |\n|---|---|---|\n| [Organisation or person] | [Role or interest] | [Relevance] |\n\n## 6. Signature\n\n**Full name:** [ ]\n\n**Signature:** [ ]\n\n**Date:** [ ]\n\n*For office use.* **Received by:** [ ] **Date received:** [ ]\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/ppl-014-acceptance-of-appointment-and-declaration-of-interests.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/ppl-014-acceptance-of-appointment-and-declaration-of-interests.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.6"
+ },
+ {
+  "ref": "TGC-PPL-015",
+  "title": "End of Appointment Letter and Handover Checklist",
+  "category": "people",
+  "folder": "02",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "confidential",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "The letter that confirms an appointment has ended, with the handover checklist covering work, property, access and records.",
+  "content": "# End of Appointment Letter and Handover Checklist\n\n**Reference:** TGCO/PPL/END/[YEAR]/[NUMBER]\n\n**Date:** [date]\n\n**To:** [Full name]\n\nDear [First name],\n\n## End of your appointment as [Role title]\n\nThis letter confirms that your appointment as **[Role title]** with The Gathering & Co. [ended / will end] on **[End date]**, [at the end of your term / following your resignation dated [resignation date] / by agreement / as set out in our letter of [earlier letter date]].\n\nThank you for the time, skill and care you gave. [One or two sentences on what the person contributed.]\n\n## What happens now\n\n- Please complete the handover checklist below with [Name, title] by [handover date].\n- Your access to our tools and accounts will close on [access end date].\n- Approved expenses still owed to you will be settled once claimed with receipts by [claim date].\n- Your duty of confidentiality continues after your appointment ends.\n- You may describe your role and contribution in your CV or portfolio, without confidential information. We will gladly provide a letter of service on request.\n\nWe hope to work with you again.\n\nYours sincerely,\n\n**[Name]**\n\n[Title], The Gathering & Co.\n\n## Handover checklist\n\n| Item | Done | Notes |\n|---|---|---|\n| Open tasks listed and handed to a named person | [ ] | [Notes] |\n| Files and documents saved in the agreed place | [ ] | [Notes] |\n| Contacts and relationships introduced to a successor | [ ] | [Notes] |\n| Passwords and shared accounts transferred or reset | [ ] | [Notes] |\n| Equipment, event wear, passes and other property returned | [ ] | [Notes] |\n| Organisation information removed from personal devices | [ ] | [Notes] |\n| Outstanding expense claims submitted | [ ] | [Notes] |\n| Access to tools and accounts closed | [ ] | [Notes] |\n| Exit conversation held | [ ] | [Notes] |\n\n**Handed over by:** [ ] **Date:** [ ]\n\n**Received by:** [ ] **Date:** [ ]\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/ppl-015-end-of-appointment-letter-and-handover-checklist.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/ppl-015-end-of-appointment-letter-and-handover-checklist.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.6"
+ },
+ {
+  "ref": "TGC-PPL-016",
+  "title": "Letter of Service and Reference",
+  "category": "people",
+  "folder": "02",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "confidential",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "A letter confirming a person's role, dates and contribution with The Gathering & Co., for use as a reference.",
+  "content": "# Letter of Service and Reference\n\n**Reference:** TGCO/PPL/REF/[YEAR]/[NUMBER]\n\n**Date:** [date]\n\n**To whom it may concern**\n\n## Letter of service: [Full name]\n\nThis is to confirm that **[Full name]** served with The Gathering & Co. as **[Role title]** in the **[Department]** department from **[Start date]** to **[End date]**, on a [voluntary / contracted] basis.\n\nThe Gathering & Co. is an event strategy and experiences organisation based in Nairobi, Kenya. We create conferences, convenings, brand experiences and community gatherings.\n\n## Role and contribution\n\nIn this role, [First name]:\n\n- [Responsibility or achievement 1]\n- [Responsibility or achievement 2]\n- [Responsibility or achievement 3]\n\n[First name] worked on [events or projects, with dates].\n\n## Our assessment\n\n[Two or three honest sentences on the person's strengths, reliability and conduct. State only what the writer knows first-hand.]\n\n[We would be glad to work with [First name] again and recommend them without hesitation. / Delete if not applicable.]\n\nFor any further information, please contact me at [contact email].\n\nYours faithfully,\n\n**[Name]**\n\n[Title], The Gathering & Co.\n\ninfo@thegatheringandco.online · thegatheringandco.online\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/ppl-016-letter-of-service-and-reference.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/ppl-016-letter-of-service-and-reference.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.6"
+ },
+ {
+  "ref": "TGC-PPL-020",
+  "title": "Role Description — Director of Operations & Event Production",
+  "category": "people",
+  "folder": "02",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Operations & Event Production",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "Role description: purpose, responsibilities, profile, authority and basis of engagement for the Director of Operations & Event Production.",
+  "content": "# Role Description — Director of Operations & Event Production\n\n## Role summary\n\n| Item | Detail |\n|---|---|\n| Role | Director of Operations & Event Production |\n| Department or body | Operations & Event Production |\n| Reports to | Founder & Chief Executive Officer |\n| Level | Level 2: Director |\n| Time commitment | About [10 to 15] hours a week, more in the weeks around an event |\n| Place of work | Remote, with meetings and events in Nairobi as agreed |\n| Basis | Voluntary and unpaid at present (see below) |\n\n## Purpose of the role\n\nLeads the delivery of every event: turning approved plans into safe, well-run gatherings.\n\n## Main responsibilities\n\n1. Lead production planning for each event: venues, suppliers, logistics, run sheets and crews.\n2. Own the health, safety and safeguarding plan and act as event-day commander.\n3. Build and control production budgets within approved limits.\n4. Select and manage venues and suppliers, and negotiate within the Delegation of Authority Matrix.\n5. Appoint and support Project Leads and production team members.\n6. Lead debriefs and make sure lessons learned are recorded and used.\n7. Keep the operations risk register up to date and report to the leadership team.\n\n## What we are looking for\n\n- Experience delivering conferences or live events from plan to closeout.\n- Calm, clear leadership under pressure.\n- Strong supplier, budget and risk management.\n- Knowledge of event health, safety and safeguarding practice.\n\n## Authority\n\nThe role holder may approve, sign and speak for the organisation only within the limits set for this role in the Roles, Responsibilities and Delegation of Authority Matrix. Anything beyond those limits goes to the person the role reports to.\n\n## Basis of engagement\n\nThe Gathering & Co. is primarily volunteer-based at present. Unless we agree otherwise with you in writing, this role is voluntary and unpaid. Any fees, stipends or other financial arrangements will be discussed and agreed in writing when we reach that stage.\n\nReasonable expenses approved in advance are reimbursed against receipts.\n\n## Standards that apply\n\nEveryone in this role follows the Rules of Engagement, the Code of Conduct and Safeguarding Policy, and the confidentiality, data protection and other policies introduced during onboarding.\n\n## Review\n\nThis role description is reviewed every 12 months and whenever the role changes.\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/ppl-020-role-description-director-of-operations-event-production.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/ppl-020-role-description-director-of-operations-event-production.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.6"
+ },
+ {
+  "ref": "TGC-PPL-021",
+  "title": "Role Description — Head of Partnerships & Sponsorships",
+  "category": "people",
+  "folder": "02",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Partnerships & Sponsorships",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "Role description: purpose, responsibilities, profile, authority and basis of engagement for the Head of Partnerships & Sponsorships.",
+  "content": "# Role Description — Head of Partnerships & Sponsorships\n\n## Role summary\n\n| Item | Detail |\n|---|---|\n| Role | Head of Partnerships & Sponsorships |\n| Department or body | Partnerships & Sponsorships |\n| Reports to | Founder & Chief Executive Officer |\n| Level | Level 2: Head of Department |\n| Time commitment | About [8 to 12] hours a week |\n| Place of work | Remote, with meetings and events in Nairobi as agreed |\n| Basis | Voluntary and unpaid at present (see below) |\n\n## Purpose of the role\n\nBuilds and looks after the relationships that fund and strengthen our gatherings.\n\n## Main responsibilities\n\n1. Build and manage the pipeline of sponsors, partners and funders.\n2. Prepare proposals, sponsorship packages and pricing for approval.\n3. Carry out due diligence on every prospective sponsor and partner.\n4. Negotiate terms within the Delegation of Authority Matrix; agreements are signed by the Founder & CEO.\n5. Make sure promised partner benefits are delivered and reported on.\n6. Lead grant and funding applications with the Founder & CEO.\n7. Report on partnerships, income pledged and risks to the leadership team.\n\n## What we are looking for\n\n- Experience in sponsorship, partnerships, fundraising or business development.\n- Confident, honest relationship-builder and negotiator.\n- Clear writing for proposals and reports.\n- Good judgement about brand fit and reputational risk.\n\n## Authority\n\nThe role holder may approve, sign and speak for the organisation only within the limits set for this role in the Roles, Responsibilities and Delegation of Authority Matrix. Anything beyond those limits goes to the person the role reports to.\n\n## Basis of engagement\n\nThe Gathering & Co. is primarily volunteer-based at present. Unless we agree otherwise with you in writing, this role is voluntary and unpaid. Any fees, stipends or other financial arrangements will be discussed and agreed in writing when we reach that stage.\n\nReasonable expenses approved in advance are reimbursed against receipts.\n\n## Standards that apply\n\nEveryone in this role follows the Rules of Engagement, the Code of Conduct and Safeguarding Policy, and the confidentiality, data protection and other policies introduced during onboarding.\n\n## Review\n\nThis role description is reviewed every 12 months and whenever the role changes.\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/ppl-021-role-description-head-of-partnerships-sponsorships.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/ppl-021-role-description-head-of-partnerships-sponsorships.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.6"
+ },
+ {
+  "ref": "TGC-PPL-022",
+  "title": "Role Description — Finance Lead",
+  "category": "people",
+  "folder": "02",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Finance & Administration",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "Role description: purpose, responsibilities, profile, authority and basis of engagement for the Finance Lead.",
+  "content": "# Role Description — Finance Lead\n\n## Role summary\n\n| Item | Detail |\n|---|---|\n| Role | Finance Lead |\n| Department or body | Finance & Administration |\n| Reports to | Founder & Chief Executive Officer |\n| Level | Level 3: Lead |\n| Time commitment | About [6 to 10] hours a week |\n| Place of work | Remote, with meetings and events in Nairobi as agreed |\n| Basis | Voluntary and unpaid at present (see below) |\n\n## Purpose of the role\n\nKeeps the organisation's money and financial records accurate, compliant and well controlled.\n\n## Main responsibilities\n\n1. Prepare the annual operating budget and event budgets with department leads.\n2. Process payments and expense claims under the approval limits, with a different requester and approver every time.\n3. Raise invoices and follow up on money owed.\n4. Reconcile bank and mobile money accounts monthly.\n5. Produce the monthly finance report and each Event Financial Closeout Report.\n6. Keep tax and compliance records, and advise on tax treatment.\n7. Maintain the finance registers and support audits or funder reviews.\n\n## What we are looking for\n\n- Accounting or finance qualification or equivalent experience.\n- Careful, accurate and discreet.\n- Able to explain finances plainly to non-finance colleagues.\n- Familiar with Kenyan tax and record-keeping requirements.\n\n## Authority\n\nThe role holder may approve, sign and speak for the organisation only within the limits set for this role in the Roles, Responsibilities and Delegation of Authority Matrix. Anything beyond those limits goes to the person the role reports to.\n\n## Basis of engagement\n\nThe Gathering & Co. is primarily volunteer-based at present. Unless we agree otherwise with you in writing, this role is voluntary and unpaid. Any fees, stipends or other financial arrangements will be discussed and agreed in writing when we reach that stage.\n\nReasonable expenses approved in advance are reimbursed against receipts.\n\n## Standards that apply\n\nEveryone in this role follows the Rules of Engagement, the Code of Conduct and Safeguarding Policy, and the confidentiality, data protection and other policies introduced during onboarding.\n\n## Review\n\nThis role description is reviewed every 12 months and whenever the role changes.\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/ppl-022-role-description-finance-lead.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/ppl-022-role-description-finance-lead.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.6"
+ },
+ {
+  "ref": "TGC-PPL-023",
+  "title": "Role Description — Communications Lead",
+  "category": "people",
+  "folder": "02",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Communications & Brand",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "Role description: purpose, responsibilities, profile, authority and basis of engagement for the Communications Lead.",
+  "content": "# Role Description — Communications Lead\n\n## Role summary\n\n| Item | Detail |\n|---|---|\n| Role | Communications Lead |\n| Department or body | Communications & Brand |\n| Reports to | Founder & Chief Executive Officer |\n| Level | Level 3: Lead |\n| Time commitment | About [6 to 10] hours a week, more around events |\n| Place of work | Remote, with meetings and events in Nairobi as agreed |\n| Basis | Voluntary and unpaid at present (see below) |\n\n## Purpose of the role\n\nKeeps our brand and story consistent across every channel and event.\n\n## Main responsibilities\n\n1. Plan and run the social media content calendar and campaigns.\n2. Approve content before it is published and manage the official accounts.\n3. Protect the brand: logo, colours, type and tone of voice.\n4. Lead media relations and prepare statements with the Founder & CEO.\n5. Plan live coverage of events: photography, video and posts.\n6. Brief and support content creators, designers and social media volunteers.\n7. Report on reach and engagement, and what we learned.\n\n## What we are looking for\n\n- Experience in communications, content or brand management.\n- Strong writing and visual judgement.\n- Working knowledge of the main social platforms and design tools.\n- Sound judgement on consent, sensitive topics and crisis situations.\n\n## Authority\n\nThe role holder may approve, sign and speak for the organisation only within the limits set for this role in the Roles, Responsibilities and Delegation of Authority Matrix. Anything beyond those limits goes to the person the role reports to.\n\n## Basis of engagement\n\nThe Gathering & Co. is primarily volunteer-based at present. Unless we agree otherwise with you in writing, this role is voluntary and unpaid. Any fees, stipends or other financial arrangements will be discussed and agreed in writing when we reach that stage.\n\nReasonable expenses approved in advance are reimbursed against receipts.\n\n## Standards that apply\n\nEveryone in this role follows the Rules of Engagement, the Code of Conduct and Safeguarding Policy, and the confidentiality, data protection and other policies introduced during onboarding.\n\n## Review\n\nThis role description is reviewed every 12 months and whenever the role changes.\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/ppl-023-role-description-communications-lead.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/ppl-023-role-description-communications-lead.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.6"
+ },
+ {
+  "ref": "TGC-PPL-024",
+  "title": "Role Description — Volunteer Coordinator",
+  "category": "people",
+  "folder": "02",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "People & Volunteers",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "Role description: purpose, responsibilities, profile, authority and basis of engagement for the Volunteer Coordinator.",
+  "content": "# Role Description — Volunteer Coordinator\n\n## Role summary\n\n| Item | Detail |\n|---|---|\n| Role | Volunteer Coordinator |\n| Department or body | People & Volunteers |\n| Reports to | Founder & Chief Executive Officer |\n| Level | Level 3: Coordinator |\n| Time commitment | About [6 to 10] hours a week, more around events |\n| Place of work | Remote, with meetings and events in Nairobi as agreed |\n| Basis | Voluntary and unpaid at present (see below) |\n\n## Purpose of the role\n\nRecruits, prepares and looks after the volunteers who make our gatherings happen.\n\n## Main responsibilities\n\n1. Recruit and select volunteers for each event and standing team.\n2. Run onboarding and briefings, and make sure agreements are signed.\n3. Schedule volunteers and appoint team leaders.\n4. Look after volunteer welfare on and off event days.\n5. Handle first-line conduct and grievance matters, escalating as the policies require.\n6. Run recognition: certificates, thanks and letters of service.\n7. Keep volunteer records accurate and protected.\n\n## What we are looking for\n\n- Experience coordinating volunteers or teams.\n- Warm, organised and fair.\n- Good listener who handles concerns calmly and confidentially.\n- Understanding of safeguarding and data protection basics.\n\n## Authority\n\nThe role holder may approve, sign and speak for the organisation only within the limits set for this role in the Roles, Responsibilities and Delegation of Authority Matrix. Anything beyond those limits goes to the person the role reports to.\n\n## Basis of engagement\n\nThe Gathering & Co. is primarily volunteer-based at present. Unless we agree otherwise with you in writing, this role is voluntary and unpaid. Any fees, stipends or other financial arrangements will be discussed and agreed in writing when we reach that stage.\n\nReasonable expenses approved in advance are reimbursed against receipts.\n\n## Standards that apply\n\nEveryone in this role follows the Rules of Engagement, the Code of Conduct and Safeguarding Policy, and the confidentiality, data protection and other policies introduced during onboarding.\n\n## Review\n\nThis role description is reviewed every 12 months and whenever the role changes.\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/ppl-024-role-description-volunteer-coordinator.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/ppl-024-role-description-volunteer-coordinator.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.6"
+ },
+ {
+  "ref": "TGC-PPL-025",
+  "title": "Role Description — Project Lead",
+  "category": "people",
+  "folder": "02",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Operations & Event Production",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "Role description: purpose, responsibilities, profile, authority and basis of engagement for the Project Lead.",
+  "content": "# Role Description — Project Lead\n\n## Role summary\n\n| Item | Detail |\n|---|---|\n| Role | Project Lead |\n| Department or body | Operations & Event Production |\n| Reports to | Director of Operations & Event Production |\n| Level | Level 4: Project Lead |\n| Time commitment | For the length of the project: about [5 to 10] hours a week, rising before the event |\n| Place of work | Remote, with meetings and events in Nairobi as agreed |\n| Basis | Voluntary and unpaid at present (see below) |\n\n## Purpose of the role\n\nLeads one event or engagement from go-ahead to closeout.\n\n## Main responsibilities\n\n1. Turn the brief into a project plan with milestones, roles and a budget.\n2. Lead the project team and run regular check-ins.\n3. Control the budget and raise spending for approval under the limits.\n4. Manage the client, partner and supplier relationships for the project.\n5. Keep the risk assessment and run sheet current.\n6. Report progress and issues to the Director of Operations & Event Production.\n7. Close the project: debrief, lessons learned, financial closeout and handover of records.\n\n## What we are looking for\n\n- Experience planning or coordinating events or projects.\n- Organised, with good attention to detail.\n- Clear communicator who keeps a team on track.\n- Able to make sensible decisions on the day.\n\n## Authority\n\nThe role holder may approve, sign and speak for the organisation only within the limits set for this role in the Roles, Responsibilities and Delegation of Authority Matrix. Anything beyond those limits goes to the person the role reports to.\n\n## Basis of engagement\n\nThe Gathering & Co. is primarily volunteer-based at present. Unless we agree otherwise with you in writing, this role is voluntary and unpaid. Any fees, stipends or other financial arrangements will be discussed and agreed in writing when we reach that stage.\n\nReasonable expenses approved in advance are reimbursed against receipts.\n\n## Standards that apply\n\nEveryone in this role follows the Rules of Engagement, the Code of Conduct and Safeguarding Policy, and the confidentiality, data protection and other policies introduced during onboarding.\n\n## Review\n\nThis role description is reviewed every 12 months and whenever the role changes.\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/ppl-025-role-description-project-lead.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/ppl-025-role-description-project-lead.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.6"
+ },
+ {
+  "ref": "TGC-PPL-026",
+  "title": "Role Description — Systems and Records Administrator",
+  "category": "people",
+  "folder": "02",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Digital Systems & Records",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "Role description: purpose, responsibilities, profile, authority and basis of engagement for the Systems and Records Administrator.",
+  "content": "# Role Description — Systems and Records Administrator\n\n## Role summary\n\n| Item | Detail |\n|---|---|\n| Role | Systems and Records Administrator |\n| Department or body | Digital Systems & Records |\n| Reports to | Founder & Chief Executive Officer |\n| Level | Level 3: Administrator |\n| Time commitment | About [4 to 8] hours a week |\n| Place of work | Remote, with meetings and events in Nairobi as agreed |\n| Basis | Voluntary and unpaid at present (see below) |\n\n## Purpose of the role\n\nKeeps our internal systems, access and records secure and in good order.\n\n## Main responsibilities\n\n1. Set up and close access to our internal tools as people join, change role and leave.\n2. Keep the library of approved documents organised, current and correctly classified.\n3. Support document approvals, signatures and retention.\n4. Support data protection: access reviews, breach response steps and data requests.\n5. Train team members to use our tools during onboarding.\n6. Report on access, records and system issues to the Founder & CEO.\n\n## What we are looking for\n\n- Comfortable administering digital tools and user accounts.\n- Methodical and security-minded.\n- Discreet with confidential information.\n- Able to explain systems patiently to others.\n\n## Authority\n\nThe role holder may approve, sign and speak for the organisation only within the limits set for this role in the Roles, Responsibilities and Delegation of Authority Matrix. Anything beyond those limits goes to the person the role reports to.\n\n## Basis of engagement\n\nThe Gathering & Co. is primarily volunteer-based at present. Unless we agree otherwise with you in writing, this role is voluntary and unpaid. Any fees, stipends or other financial arrangements will be discussed and agreed in writing when we reach that stage.\n\nReasonable expenses approved in advance are reimbursed against receipts.\n\n## Standards that apply\n\nEveryone in this role follows the Rules of Engagement, the Code of Conduct and Safeguarding Policy, and the confidentiality, data protection and other policies introduced during onboarding.\n\n## Review\n\nThis role description is reviewed every 12 months and whenever the role changes.\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/ppl-026-role-description-systems-and-records-administrator.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/ppl-026-role-description-systems-and-records-administrator.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.6"
+ },
+ {
+  "ref": "TGC-PPL-027",
+  "title": "Role Description — Event Volunteer",
+  "category": "people",
+  "folder": "02",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "People & Volunteers",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "Role description: purpose, responsibilities, profile, authority and basis of engagement for the Event Volunteer.",
+  "content": "# Role Description — Event Volunteer\n\n## Role summary\n\n| Item | Detail |\n|---|---|\n| Role | Event Volunteer |\n| Department or body | People & Volunteers |\n| Reports to | Volunteer Coordinator, or the team leader on event days |\n| Level | Level 6: Volunteer |\n| Time commitment | The briefing plus agreed shifts on event days |\n| Place of work | Remote, with meetings and events in Nairobi as agreed |\n| Basis | Voluntary and unpaid at present (see below) |\n\n## Purpose of the role\n\nHelps deliver a great experience for everyone at our gatherings.\n\n## Main responsibilities\n\n1. Carry out the tasks of your assigned team: registration and welcome, guest experience, ushering, speaker support, logistics or content.\n2. Attend the briefing and arrive on time for each shift.\n3. Welcome and help attendees, speakers and partners.\n4. Follow the event-day guide, the run sheet and your team leader's instructions.\n5. Report any safety, safeguarding or other concern straight away.\n6. Look after equipment and return it at the end of your shift.\n\n## What we are looking for\n\n- Friendly, reliable and willing to learn.\n- Able to work well in a team.\n- Comfortable speaking with members of the public.\n- Available for the briefing and the agreed shifts.\n\n## Authority\n\nThe role holder may approve, sign and speak for the organisation only within the limits set for this role in the Roles, Responsibilities and Delegation of Authority Matrix. Anything beyond those limits goes to the person the role reports to.\n\n## Basis of engagement\n\nThe Gathering & Co. is primarily volunteer-based at present. Unless we agree otherwise with you in writing, this role is voluntary and unpaid. Any fees, stipends or other financial arrangements will be discussed and agreed in writing when we reach that stage.\n\nReasonable expenses approved in advance are reimbursed against receipts.\n\n## Standards that apply\n\nEveryone in this role follows the Rules of Engagement, the Code of Conduct and Safeguarding Policy, and the confidentiality, data protection and other policies introduced during onboarding.\n\n## Review\n\nThis role description is reviewed every 12 months and whenever the role changes.\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/ppl-027-role-description-event-volunteer.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/ppl-027-role-description-event-volunteer.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.6"
+ },
+ {
+  "ref": "TGC-PPL-028",
+  "title": "Role Description — Steering Committee Member",
+  "category": "people",
+  "folder": "02",
+  "owner": "Founder & Chief Executive Officer",
+  "department": "Executive",
+  "classification": "internal",
+  "approvalAuthority": "Founder & Chief Executive Officer",
+  "requiresAck": false,
+  "description": "Role description: purpose, responsibilities, profile, authority and basis of engagement for the Steering Committee Member.",
+  "content": "# Role Description — Steering Committee Member\n\n## Role summary\n\n| Item | Detail |\n|---|---|\n| Role | Steering Committee Member |\n| Department or body | Steering Committee |\n| Reports to | The Chairperson of the Steering Committee |\n| Level | Governance body |\n| Time commitment | At least [four] meetings a year, plus reading and occasional advice |\n| Place of work | Remote, with meetings and events in Nairobi as agreed |\n| Basis | Voluntary and unpaid at present (see below) |\n\n## Purpose of the role\n\nHelps give The Gathering & Co. strategic direction and oversight.\n\n## Main responsibilities\n\n1. Review and recommend the strategy, annual plan and budget.\n2. Monitor delivery, finances and risks at least quarterly.\n3. Advise the Founder & CEO on reserved matters before they are decided.\n4. Consider new platforms, licences and major partnerships.\n5. Uphold the Constitution, values and policies.\n6. Offer experience, networks and honest challenge to the leadership team.\n\n## What we are looking for\n\n- Senior experience in events, partnerships, finance, governance, communications, law or community building.\n- Integrity and independent judgement.\n- Time to prepare for and attend meetings.\n- Commitment to our purpose.\n\n## Authority\n\nThe role holder may approve, sign and speak for the organisation only within the limits set for this role in the Roles, Responsibilities and Delegation of Authority Matrix. Anything beyond those limits goes to the person the role reports to.\n\n## Basis of engagement\n\nThe Gathering & Co. is primarily volunteer-based at present. Unless we agree otherwise with you in writing, this role is voluntary and unpaid. Any fees, stipends or other financial arrangements will be discussed and agreed in writing when we reach that stage.\n\nReasonable expenses approved in advance are reimbursed against receipts.\n\n## Standards that apply\n\nEveryone in this role follows the Rules of Engagement, the Code of Conduct and Safeguarding Policy, and the confidentiality, data protection and other policies introduced during onboarding.\n\n## Review\n\nThis role description is reviewed every 12 months and whenever the role changes.\n",
+  "fileFormat": "DOCX",
+  "files": [
+   {
+    "label": "Word document",
+    "url": "/library/additions/ppl-028-role-description-steering-committee-member.docx",
+    "format": "DOCX"
+   },
+   {
+    "label": "PDF",
+    "url": "/library/additions/ppl-028-role-description-steering-committee-member.pdf",
+    "format": "PDF"
+   }
+  ],
+  "edition": "2026.11.6"
  }
 ];

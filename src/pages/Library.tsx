@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { FORMATS, STAGES, STAGE_BY_KEY } from "@/lib/stages";
+import { ROLE_PACKS, ROLE_PACK_BY_KEY } from "@/lib/role-packs";
 import { categoryLabel, statusMeta } from "@/lib/taxonomy";
 import { cn } from "@/lib/utils";
 import { Download, FileSpreadsheet, FileText, FileType2, Files, PenLine, Presentation, Search, Send, ShieldAlert, SlidersHorizontal } from "lucide-react";
@@ -38,7 +39,8 @@ const FORMAT_LABEL: Record<string, string> = Object.fromEntries(FORMATS.map((f) 
 
 export default function LibraryPage() {
   const data = useQuery(api.docLibrary.list);
-  const [view, setView] = useState<"purpose" | "format">("purpose");
+  const [view, setView] = useState<"role" | "purpose" | "format">("role");
+  const [role, setRole] = useState(ROLE_PACKS[0].key);
   const [group, setGroup] = useState<string>("all");
   const [q, setQ] = useState("");
   const [picked, setPicked] = useState<Set<string>>(new Set());
@@ -46,8 +48,16 @@ export default function LibraryPage() {
   const [organising, setOrganising] = useState<Row | null>(null);
 
   const docs = useMemo(() => (data?.documents ?? []) as Row[], [data]);
-  const groups = view === "purpose" ? STAGES.map((s) => ({ key: s.key, label: s.label, hint: s.short })) : FORMATS.map((f) => ({ key: f.key, label: f.plural, hint: f.label }));
-  const inGroup = (d: Row, key: string) => (view === "purpose" ? d.stages.includes(key) : d.formats.includes(key));
+  const pack = ROLE_PACK_BY_KEY[role];
+  const groups =
+    view === "role"
+      ? pack.steps.map((s) => ({ key: s.key, label: s.label, hint: s.hint }))
+      : view === "purpose"
+        ? STAGES.map((s) => ({ key: s.key, label: s.label, hint: s.short }))
+        : FORMATS.map((f) => ({ key: f.key, label: f.plural, hint: f.label }));
+  const inGroup = (d: Row, key: string) =>
+    view === "role" ? (pack.steps.find((s) => s.key === key)?.refs.includes(d.ref) ?? false) : view === "purpose" ? d.stages.includes(key) : d.formats.includes(key);
+  const packRows = docs.filter((d) => pack.steps.some((s) => s.refs.includes(d.ref)));
   const term = q.trim().toLowerCase();
   const matches = (d: Row) => !term || d.title.toLowerCase().includes(term) || d.ref.toLowerCase().includes(term) || d.description.toLowerCase().includes(term);
   const shown = groups.filter((g) => group === "all" || g.key === group);
@@ -68,12 +78,12 @@ export default function LibraryPage() {
       <PageHeader
         eyebrow="Document library"
         title="Library"
-        description="Every document, grouped by what it is for or by file type. Tick the documents you need and send them to one person together; each opens through its own private link that expires."
+        description="Choose a role to see only the documents that role receives, or browse everything by purpose or file type. Tick the documents you need and send them to one person together; each opens through its own private link that expires."
       />
 
       <div className="mt-7 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="inline-flex border border-border" role="tablist" aria-label="Group the library by">
-          {([["purpose", "By purpose"], ["format", "By file type"]] as const).map(([key, label]) => (
+          {([["role", "By role"], ["purpose", "By purpose"], ["format", "By file type"]] as const).map(([key, label]) => (
             <button
               key={key}
               type="button"
@@ -92,9 +102,32 @@ export default function LibraryPage() {
         </div>
       </div>
 
+      {view === "role" && (
+        <div className="mt-5 border border-border border-t-[3px] border-t-green bg-card p-4">
+          <label htmlFor="role-pick" className="eyebrow text-navy/60">Who are you sending to?</label>
+          <div className="mt-2 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <select id="role-pick" value={role} onChange={(e) => { setRole(e.target.value); setGroup("all"); setPicked(new Set()); }} className="h-11 w-full border border-input bg-paper px-3 font-display text-[0.86rem] font-semibold text-navy lg:w-[26rem]">
+              {[...new Set(ROLE_PACKS.map((p) => p.group))].map((g) => (
+                <optgroup key={g} label={g}>
+                  {ROLE_PACKS.filter((p) => p.group === g).map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
+                </optgroup>
+              ))}
+            </select>
+            {data?.canSend && (
+              <Button variant="outline" className="h-10 cursor-pointer rounded-none border-navy text-[0.7rem] font-semibold text-navy hover:bg-navy hover:text-paper" onClick={() => setPicked(new Set(packRows.map((d) => d.id)))}>
+                Select all {packRows.length} for this role
+              </Button>
+            )}
+          </div>
+          <p className="mt-3 text-[0.74rem] leading-5 text-muted-foreground">
+            <span className="font-semibold text-navy">{pack.label}.</span> {pack.summary} The documents below are in the order you send them: introduce, appoint and sign, onboard, then the working documents for the role.
+          </p>
+        </div>
+      )}
+
       <div className="mt-4 flex flex-wrap gap-2">
-        {[{ key: "all", label: "Everything", hint: "" }, ...groups].map((g) => {
-          const n = g.key === "all" ? docs.length : docs.filter((d) => inGroup(d, g.key)).length;
+        {[{ key: "all", label: view === "role" ? "Whole pack" : "Everything", hint: "" }, ...groups].map((g) => {
+          const n = g.key === "all" ? (view === "role" ? packRows.length : docs.length) : docs.filter((d) => inGroup(d, g.key)).length;
           return (
             <button
               key={g.key}
@@ -116,7 +149,7 @@ export default function LibraryPage() {
           {shown.map((g) => {
             const rows = docs.filter((d) => inGroup(d, g.key) && matches(d));
             if (rows.length === 0) return null;
-            const s = view === "purpose" ? STAGE_BY_KEY[g.key] : undefined;
+            const s = view === "purpose" ? STAGE_BY_KEY[g.key] : view === "role" ? pack.steps.find((step) => step.key === g.key) : undefined;
             const allPicked = rows.every((d) => picked.has(d.id));
             return (
               <section key={g.key} aria-labelledby={`group-${g.key}`}>
@@ -203,13 +236,13 @@ export default function LibraryPage() {
         </div>
       )}
 
-      {sending && <SendPackDialog rows={pickedRows} purpose={stage?.key} onClose={(sent) => { setSending(false); if (sent) setPicked(new Set()); }} />}
+      {sending && <SendPackDialog rows={pickedRows} purpose={stage?.key} packLabel={view === "role" ? pack.label : undefined} onClose={(sent) => { setSending(false); if (sent) setPicked(new Set()); }} />}
       {organising && <PurposeDialog row={organising} onClose={() => setOrganising(null)} />}
     </AppShell>
   );
 }
 
-function SendPackDialog({ rows, purpose, onClose }: { rows: Row[]; purpose?: string; onClose: (sent: boolean) => void }) {
+function SendPackDialog({ rows, purpose, packLabel, onClose }: { rows: Row[]; purpose?: string; packLabel?: string; onClose: (sent: boolean) => void }) {
   const send = useMutation(api.sharing.sendPack);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -222,7 +255,7 @@ function SendPackDialog({ rows, purpose, onClose }: { rows: Row[]; purpose?: str
     <Dialog open onOpenChange={(open) => !open && onClose(false)}>
       <DialogContent className="max-h-[90vh] max-w-2xl gap-0 overflow-y-auto border-border bg-card p-0">
         <div className="border-b border-border px-6 py-5">
-          <p className="eyebrow text-navy/55">{purpose ? `${STAGE_BY_KEY[purpose].label} pack` : "Document pack"}</p>
+          <p className="eyebrow text-navy/55">{packLabel ? `${packLabel} pack` : purpose ? `${STAGE_BY_KEY[purpose].label} pack` : "Document pack"}</p>
           <DialogTitle className="mt-1 text-lg font-semibold text-deep-navy">Send {rows.length} {rows.length === 1 ? "document" : "documents"} to one person</DialogTitle>
           <DialogDescription className="mt-1 text-xs leading-5 text-muted-foreground">
             They get one email from The Gathering &amp; Co. with a private link to each document. They can read and download; no account is needed. Every open is recorded on the document's Sharing panel.
@@ -234,7 +267,7 @@ function SendPackDialog({ rows, purpose, onClose }: { rows: Row[]; purpose?: str
             e.preventDefault();
             setBusy(true);
             try {
-              const res = await send({ documentIds: rows.map((r) => r.id), recipientName: name, recipientEmail: email, purpose, message: message || undefined, days });
+              const res = await send({ documentIds: rows.map((r) => r.id), recipientName: name, recipientEmail: email, purpose, packLabel, message: message || undefined, days });
               toast.success(`Sent ${res.sent} ${res.sent === 1 ? "document" : "documents"} to ${name}.`);
               onClose(true);
             } catch (error) {

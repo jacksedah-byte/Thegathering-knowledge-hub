@@ -62,6 +62,23 @@ const BY_REF: Record<string, string[]> = {
   "TGC-PPL-010": ["delivery"],
   "TGC-PPL-011": ["onboarding"],
   "TGC-PPL-001": ["pre-engagement"],
+  "TGC-PPL-012": ["agreements"],
+  "TGC-PPL-013": ["agreements"],
+  "TGC-PPL-014": ["agreements"],
+  "TGC-PPL-015": ["post-engagement"],
+  "TGC-PPL-016": ["post-engagement"],
+  "TGC-PPL-020": ["pre-engagement"],
+  "TGC-PPL-021": ["pre-engagement"],
+  "TGC-PPL-022": ["pre-engagement"],
+  "TGC-PPL-023": ["pre-engagement"],
+  "TGC-PPL-024": ["pre-engagement"],
+  "TGC-PPL-025": ["pre-engagement"],
+  "TGC-PPL-026": ["pre-engagement"],
+  "TGC-PPL-027": ["pre-engagement"],
+  "TGC-PPL-028": ["pre-engagement"],
+  "TGC-GOV-017": ["onboarding", "internal"],
+  "TGC-GOV-018": ["onboarding", "internal"],
+  "TGC-GOV-019": ["pre-engagement", "internal"],
   "TGC-PPL-002": ["delivery"],
   "TGC-POL-001": ["pre-engagement"],
   "TGC-POL-031": ["onboarding", "post-engagement"],
@@ -144,6 +161,11 @@ export function formatKey(format: string): string {
 }
 
 /** Documents a person signs and returns; these are sent with Send for signature, not as a link. */
+const SIGNED = new Set([
+  "TGC-PACK-005", "TGC-PACK-007", "TGC-PACK-008", "TGC-PACK-015", "TGC-PACK-016", "TGC-PACK-017",
+  "TGC-CON-005", "TGC-CON-006", "TGC-CON-011", "TGC-EVT-013", "TGC-EVT-014",
+  "TGC-PPL-008", "TGC-PPL-012", "TGC-PPL-013", "TGC-PPL-014",
+]);
 export function needsSignature(doc: { ref: string; category: string; stages?: string[] }) {
-  return stagesFor(doc).includes("agreements");
+  return SIGNED.has(doc.ref);
 }
