@@ -1,9 +1,12 @@
 /** Sharing outside the team: expiring links with an open log, the partner portal, and each document's sharing history. */
 import { v } from "convex/values";
-import { mutation, query } from "./_generated/server";
+import { internal } from "./_generated/api";
+import { internalAction, internalMutation, mutation, query } from "./_generated/server";
 import type { MutationCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import { canReadDocument, getViewer, logAudit } from "./access";
+import { brandedEmail, sendEmail, siteUrl } from "./emails";
+import { STAGE_BY_KEY, needsSignature, stagesFor } from "../lib/stages";
 
 const SHARERS = ["admin", "ceo", "ops", "partnerships", "lead"];
 function token() {
@@ -47,6 +50,82 @@ export const revokeLink = mutation({
     await ctx.db.patch(linkId, { revoked: true });
     await event(ctx, link.documentId, "link_revoked", `Link${link.label ? ` "${link.label}"` : ""} revoked`, viewer.name);
     return { ok: true };
+  },
+});
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Send several documents to one person in a single email, each through its own expiring link. */
+export const sendPack = mutation({
+  args: {
+    documentIds: v.array(v.id("documents")),
+    recipientName: v.string(),
+    recipientEmail: v.string(),
+    purpose: v.optional(v.string()),
+    message: v.optional(v.string()),
+    days: v.number(),
+  },
+  handler: async (ctx, a) => {
+    const name = a.recipientName.trim();
+    const email = a.recipientEmail.trim().toLowerCase();
+    if (name.length < 2) throw new Error("Add the person's name.");
+    if (!EMAIL_RE.test(email)) throw new Error("That email address doesn't look right.");
+    if (a.documentIds.length === 0) throw new Error("Choose at least one document.");
+    if (a.documentIds.length > 30) throw new Error("Send up to 30 documents at a time.");
+    const days = Math.min(Math.max(Math.round(a.days), 1), 90);
+    const stage = a.purpose ? STAGE_BY_KEY[a.purpose] : undefined;
+    const now = Date.now();
+    const items: { title: string; ref: string; token: string; note: string }[] = [];
+    let sender = "The Gathering & Co.";
+    for (const id of [...new Set(a.documentIds)]) {
+      const { viewer, doc } = await canShare(ctx, id);
+      sender = viewer.name;
+      const t = token();
+      const label = `${stage ? `${stage.label} pack` : "Pack"} for ${name}`;
+      await ctx.db.insert("shareLinks", { documentId: id, token: t, label, recipientEmail: email, expiresAt: now + days * 86_400_000, revoked: false, createdBy: viewer.name, createdById: viewer.userId, createdAt: now, views: 0 });
+      await event(ctx, id, "email", `Sent to ${name} (${email})${stage ? ` in the ${stage.label} pack` : " in a pack"}; link expires in ${days} days`, viewer.name);
+      await logAudit(ctx, { actor: viewer.name, actorId: viewer.userId, action: "document.pack_sent", targetType: "document", targetId: doc.ref, detail: `${email}, ${days} days` });
+      const beforeNda = stagesFor(doc).some((s) => STAGE_BY_KEY[s]?.beforeNda);
+      items.push({ title: doc.title, ref: doc.ref, token: t, note: needsSignature(doc) ? "To read now. We will send this separately for your signature." : beforeNda ? doc.description.slice(0, 140) : doc.description.slice(0, 140) });
+    }
+    await ctx.scheduler.runAfter(0, internal.sharing.emailPack, { name, email, sender, purpose: stage?.label, message: a.message?.trim().slice(0, 1500) || undefined, days, items });
+    return { sent: items.length };
+  },
+});
+
+export const packEmailResult = internalMutation({
+  args: { email: v.string(), error: v.string(), sender: v.string() },
+  handler: async (ctx, a) => {
+    await ctx.db.insert("notifications", { title: "A document pack could not be emailed", body: `The email to ${a.email} failed: ${a.error}. The links were created; copy them from each document's Sharing panel.`, kind: "reminder", link: "/library", audienceRole: "ceo", readBy: [], createdAt: Date.now() });
+  },
+});
+
+export const emailPack = internalAction({
+  args: {
+    name: v.string(),
+    email: v.string(),
+    sender: v.string(),
+    purpose: v.optional(v.string()),
+    message: v.optional(v.string()),
+    days: v.number(),
+    items: v.array(v.object({ title: v.string(), ref: v.string(), token: v.string(), note: v.string() })),
+  },
+  handler: async (ctx, a) => {
+    const site = siteUrl();
+    const links = a.items.map((i) => ({ label: i.title, note: i.note, url: `${site}/s/${i.token}` }));
+    const paragraphs = [
+      `Hello ${a.name},`,
+      `${a.sender} of The Gathering & Co. has shared ${a.items.length === 1 ? "a document" : `${a.items.length} documents`} with you.`,
+      ...(a.message ? [a.message] : []),
+      "Open each one from its link below. You can read it online and download it; no account or password is needed.",
+    ];
+    const error = await sendEmail({
+      to: a.email,
+      subject: `${a.items.length === 1 ? "A document" : "Documents"} for you from The Gathering & Co.`,
+      html: brandedEmail({ eyebrow: "Shared with you", heading: a.items.length === 1 ? a.items[0].title : "Your documents from The Gathering & Co.", paragraphs, links, footnote: `These links are personal to you and expire in ${a.days} days. Please don't forward them. Questions: info@thegatheringandco.online.` }),
+      text: [...paragraphs, "", ...links.map((l) => `${l.label}: ${l.url}`)].join("\n"),
+    });
+    if (error) await ctx.runMutation(internal.sharing.packEmailResult, { email: a.email, error, sender: a.sender });
   },
 });
 

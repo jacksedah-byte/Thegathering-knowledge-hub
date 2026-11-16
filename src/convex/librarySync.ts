@@ -1,3 +1,4 @@
+import { internal } from "./_generated/api";
 import { mutation, query } from "./_generated/server";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
@@ -20,6 +21,7 @@ import {
   packRecord,
   templateBody,
 } from "./library";
+import { REVISED_PREVIOUS } from "./library/revisions";
 
 /**
  * Brings an existing Knowledge Hub up to the current library edition without
@@ -62,13 +64,21 @@ async function plan(ctx: QueryCtx | MutationCtx) {
   for (const [ref, content] of Object.entries(EXPANDED_CONTENT)) {
     const doc = byRef.get(ref);
     if (!doc || doc.content === content) continue;
-    const untouched = doc.content !== undefined && LEGACY_DOCUMENTS[ref] === fnv(doc.content);
+    const untouched = doc.content !== undefined && (LEGACY_DOCUMENTS[ref] === fnv(doc.content) || (REVISED_PREVIOUS[ref] ?? []).includes(fnv(doc.content)));
     if (!untouched) continue;
     const versions = await ctx.db
       .query("documentVersions")
       .withIndex("by_document", (q) => q.eq("documentId", doc._id))
       .take(2);
-    if (versions.length <= 1) upgrades.push(doc);
+    if (versions.length <= 1 || (REVISED_PREVIOUS[ref] ?? []).includes(fnv(doc.content ?? ""))) upgrades.push(doc);
+  }
+
+  // Pack documents whose wording changed in the library and that nobody has edited by hand.
+  const revisedPack: { doc: Doc<"documents">; content: string }[] = [];
+  for (const p of PACK_DOCUMENTS) {
+    const ref = packRecord(p).ref;
+    const doc = byRef.get(ref);
+    if (doc && doc.content !== p.content && (REVISED_PREVIOUS[ref] ?? []).includes(fnv(doc.content ?? ""))) revisedPack.push({ doc, content: p.content });
   }
 
   const missingPack = PACK_DOCUMENTS.filter((p) => !byRef.has(packRecord(p).ref));
@@ -106,7 +116,7 @@ async function plan(ctx: QueryCtx | MutationCtx) {
     (s) => ["Campaign and Event Management Systems", "The Gathering & Co. Website", "Document Management & Knowledge Hub"].includes(s.name),
   );
 
-  return { upgrades, missingPack, packFiles, missingAdditions, additionFiles, emptyRegisters, templates, articles, systemChanges, retiredSystems, byRef };
+  return { upgrades, revisedPack, missingPack, packFiles, missingAdditions, additionFiles, emptyRegisters, templates, articles, systemChanges, retiredSystems, byRef };
 }
 
 /** What the library update would change. Administrators only. */
@@ -118,7 +128,7 @@ export const status = query({
     const p = await plan(ctx);
     return {
       edition: LIBRARY_EDITION,
-      documents: p.upgrades.map((d) => ({ ref: d.ref, title: d.title })),
+      documents: [...p.upgrades, ...p.revisedPack.map((r) => r.doc)].map((d) => ({ ref: d.ref, title: d.title })),
       pack: p.missingPack.map((d) => packRecord(d).ref),
       packFiles: p.packFiles.length,
       additions: p.missingAdditions.map((a) => a.ref),
@@ -128,7 +138,7 @@ export const status = query({
       articles: p.articles.length,
       systems: p.systemChanges.length + p.retiredSystems.length,
       total:
-        p.upgrades.length + p.missingPack.length + p.packFiles.length + p.missingAdditions.length + p.additionFiles.length + p.emptyRegisters.length + p.templates.length +
+        p.upgrades.length + p.revisedPack.length + p.missingPack.length + p.packFiles.length + p.missingAdditions.length + p.additionFiles.length + p.emptyRegisters.length + p.templates.length +
         p.articles.length + p.systemChanges.length + p.retiredSystems.length,
     };
   },
@@ -157,6 +167,21 @@ export const apply = mutation({
         createdAt: now,
         status: doc.status,
       });
+    }
+
+    for (const { doc, content } of p.revisedPack) {
+      const version = bumpVersion(doc.version);
+      await ctx.db.patch(doc._id, { content, version, lastModifiedAt: now, lastModifiedBy: viewer.name });
+      await ctx.db.insert("documentVersions", {
+        documentId: doc._id,
+        version,
+        notes: `Wording updated from the Knowledge Hub library (${LIBRARY_EDITION}): volunteer basis stated, and internal systems no longer named in documents shared before onboarding.`,
+        content,
+        changedBy: viewer.name,
+        createdAt: now,
+        status: doc.status,
+      });
+      if (doc.currentFile) await ctx.scheduler.runAfter(0, internal.docGenNode.regenerate, { documentId: doc._id });
     }
 
     for (const pack of p.missingPack) {

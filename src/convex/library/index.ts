@@ -22,7 +22,7 @@ export { PACK_DOCUMENTS, ADDITIONS };
 export type { PackDocument, PackFile, AdditionDocument };
 
 /** Bump when the library content changes, so Administration can offer the update. */
-export const LIBRARY_EDITION = "2026.11.4";
+export const LIBRARY_EDITION = "2026.11.5";
 
 export const EXPANDED_CONTENT: Record<string, string> = {
   ...GOVERNANCE_CONTENT,

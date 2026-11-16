@@ -12,6 +12,7 @@ const Landing = lazy(() => import("./pages/Landing.tsx"));
 const AuthPage = lazy(() => import("./pages/Auth.tsx"));
 const Dashboard = lazy(() => import("./pages/Dashboard.tsx"));
 const Documents = lazy(() => import("./pages/Documents.tsx"));
+const Library = lazy(() => import("./pages/Library.tsx"));
 const DocumentDetail = lazy(() => import("./pages/DocumentDetail.tsx"));
 const KnowledgeBase = lazy(() => import("./pages/KnowledgeBase.tsx"));
 const Policies = lazy(() => import("./pages/Policies.tsx"));
@@ -249,6 +250,14 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/ref/:ref" element={<RequireAuth><RefRedirect /></RequireAuth>} />
               <Route path="/portal" element={<RequireAuth title="Sign in to the partner portal" description="Documents The Gathering & Co. has shared with your organisation."><PortalPage /></RequireAuth>} />
               <Route path="/portal/:id" element={<RequireAuth title="Sign in to the partner portal" description="Documents The Gathering & Co. has shared with your organisation."><PortalPage /></RequireAuth>} />
+              <Route
+                path="/library"
+                element={
+                  <RequireAuth title="Sign in to open the library" description="Every document by file type and by purpose, ready to send as a pack.">
+                    <Library />
+                  </RequireAuth>
+                }
+              />
               <Route
                 path="/signatures"
                 element={

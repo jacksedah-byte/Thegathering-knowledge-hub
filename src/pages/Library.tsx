@@ -1,0 +1,353 @@
+/** The library by file type and by purpose, with packs that can be sent to one person. */
+import { useMemo, useState } from "react";
+import { Link } from "react-router";
+import { useMutation, useQuery } from "convex/react";
+import { toast } from "sonner";
+import { api } from "@/convex/_generated/api";
+import type { Id } from "@/convex/_generated/dataModel";
+import { AppShell } from "@/components/app-shell";
+import { PageHeader } from "@/components/institutional";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { FORMATS, STAGES, STAGE_BY_KEY } from "@/lib/stages";
+import { categoryLabel, statusMeta } from "@/lib/taxonomy";
+import { cn } from "@/lib/utils";
+import { Download, FileSpreadsheet, FileText, FileType2, Files, PenLine, Presentation, Search, Send, ShieldAlert, SlidersHorizontal } from "lucide-react";
+
+type Row = {
+  id: Id<"documents">;
+  ref: string;
+  title: string;
+  description: string;
+  category: string;
+  status: string;
+  classification: string;
+  version: string;
+  formats: string[];
+  files: { label: string; url: string; format: string }[];
+  stages: string[];
+  customStages: boolean;
+  needsSignature: boolean;
+};
+
+const FORMAT_ICON: Record<string, typeof FileText> = { PDF: FileText, DOCX: FileType2, PPTX: Presentation, XLSX: FileSpreadsheet, OTHER: Files };
+const FORMAT_LABEL: Record<string, string> = Object.fromEntries(FORMATS.map((f) => [f.key, f.label]));
+
+export default function LibraryPage() {
+  const data = useQuery(api.docLibrary.list);
+  const [view, setView] = useState<"purpose" | "format">("purpose");
+  const [group, setGroup] = useState<string>("all");
+  const [q, setQ] = useState("");
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [sending, setSending] = useState(false);
+  const [organising, setOrganising] = useState<Row | null>(null);
+
+  const docs = useMemo(() => (data?.documents ?? []) as Row[], [data]);
+  const groups = view === "purpose" ? STAGES.map((s) => ({ key: s.key, label: s.label, hint: s.short })) : FORMATS.map((f) => ({ key: f.key, label: f.plural, hint: f.label }));
+  const inGroup = (d: Row, key: string) => (view === "purpose" ? d.stages.includes(key) : d.formats.includes(key));
+  const term = q.trim().toLowerCase();
+  const matches = (d: Row) => !term || d.title.toLowerCase().includes(term) || d.ref.toLowerCase().includes(term) || d.description.toLowerCase().includes(term);
+  const shown = groups.filter((g) => group === "all" || g.key === group);
+  const pickedRows = docs.filter((d) => picked.has(d.id));
+  const stage = view === "purpose" && group !== "all" ? STAGE_BY_KEY[group] : undefined;
+
+  function toggle(id: string) {
+    setPicked((p) => {
+      const next = new Set(p);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  return (
+    <AppShell>
+      <PageHeader
+        eyebrow="Document library"
+        title="Library"
+        description="Every document, grouped by what it is for or by file type. Tick the documents you need and send them to one person together; each opens through its own private link that expires."
+      />
+
+      <div className="mt-7 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="inline-flex border border-border" role="tablist" aria-label="Group the library by">
+          {([["purpose", "By purpose"], ["format", "By file type"]] as const).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={view === key}
+              onClick={() => { setView(key); setGroup("all"); }}
+              className={cn("cursor-pointer px-4 py-2 font-display text-[0.72rem] font-semibold", view === key ? "bg-navy text-paper" : "bg-card text-navy hover:bg-muted")}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="relative w-full lg:w-80">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by title or reference" aria-label="Search the library" className="h-10 rounded-none pl-9" />
+        </div>
+      </div>
+
+      <div className="mt-4 flex flex-wrap gap-2">
+        {[{ key: "all", label: "Everything", hint: "" }, ...groups].map((g) => {
+          const n = g.key === "all" ? docs.length : docs.filter((d) => inGroup(d, g.key)).length;
+          return (
+            <button
+              key={g.key}
+              type="button"
+              onClick={() => setGroup(g.key)}
+              aria-pressed={group === g.key}
+              className={cn("cursor-pointer border px-3 py-1.5 font-display text-[0.68rem] font-semibold transition-colors", group === g.key ? "border-navy bg-navy text-paper" : "border-border bg-card text-navy hover:border-navy")}
+            >
+              {g.label} <span className={group === g.key ? "text-paper/70" : "text-muted-foreground"}>{n}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {data === undefined ? (
+        <div className="mt-8 h-40 animate-pulse bg-muted/40" />
+      ) : (
+        <div className="mt-8 space-y-10 pb-28">
+          {shown.map((g) => {
+            const rows = docs.filter((d) => inGroup(d, g.key) && matches(d));
+            if (rows.length === 0) return null;
+            const s = view === "purpose" ? STAGE_BY_KEY[g.key] : undefined;
+            const allPicked = rows.every((d) => picked.has(d.id));
+            return (
+              <section key={g.key} aria-labelledby={`group-${g.key}`}>
+                <div className="flex flex-col gap-2 border-b-2 border-navy pb-3 sm:flex-row sm:items-end sm:justify-between">
+                  <div>
+                    <p className="eyebrow text-green-dark">{g.hint}</p>
+                    <h2 id={`group-${g.key}`} className="mt-1 font-display text-lg font-bold text-deep-navy">{g.label} <span className="text-[0.8rem] font-semibold text-muted-foreground">{rows.length}</span></h2>
+                    {s && <p className="mt-1 max-w-2xl text-[0.74rem] leading-5 text-muted-foreground">{s.description}</p>}
+                  </div>
+                  {data?.canSend && (
+                    <Button
+                      variant="outline"
+                      className="h-8 cursor-pointer rounded-none border-navy text-[0.66rem] font-semibold text-navy hover:bg-navy hover:text-paper"
+                      onClick={() => setPicked((p) => { const next = new Set(p); for (const d of rows) { if (allPicked) next.delete(d.id); else next.add(d.id); } return next; })}
+                    >
+                      {allPicked ? "Clear these" : `Select all ${rows.length}`}
+                    </Button>
+                  )}
+                </div>
+                <ul className="divide-y divide-border border-x border-b border-border bg-card">
+                  {rows.map((d) => (
+                    <li key={d.id} className={cn("flex flex-col gap-3 px-4 py-3.5 lg:flex-row lg:items-center", picked.has(d.id) && "bg-[#33CC7A]/[0.07]")}>
+                      <div className="flex min-w-0 flex-1 items-start gap-3">
+                        {data?.canSend && (
+                          <input type="checkbox" checked={picked.has(d.id)} onChange={() => toggle(d.id)} aria-label={`Select ${d.title}`} className="mt-1 size-4 shrink-0 cursor-pointer accent-[#1F3954]" />
+                        )}
+                        <div className="min-w-0">
+                          <Link to={`/documents/${d.id}`} className="font-display text-[0.84rem] font-semibold text-deep-navy underline-offset-4 hover:underline">{d.title}</Link>
+                          <p className="mt-0.5 text-[0.66rem] text-muted-foreground">
+                            {d.ref} · v{d.version} · {categoryLabel(d.category, true)} · {statusMeta(d.status).label}
+                          </p>
+                          <p className="mt-1 line-clamp-2 text-[0.72rem] leading-5 text-ink/80">{d.description}</p>
+                          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                            {d.stages.map((key) => (
+                              <span key={key} className="border border-border bg-paper px-1.5 py-0.5 text-[0.58rem] font-semibold text-navy">{STAGE_BY_KEY[key]?.label ?? key}</span>
+                            ))}
+                            {d.needsSignature && (
+                              <span className="inline-flex items-center gap-1 border border-[#1A8F52]/40 bg-[#33CC7A]/10 px-1.5 py-0.5 text-[0.58rem] font-semibold text-[#136B3C]"><PenLine className="size-3" /> Needs a signature</span>
+                            )}
+                            {data?.canOrganise && (
+                              <button type="button" onClick={() => setOrganising(d)} className="inline-flex cursor-pointer items-center gap-1 px-1 text-[0.6rem] font-semibold text-navy underline underline-offset-2">
+                                <SlidersHorizontal className="size-3" /> Change purpose
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 flex-wrap items-center gap-1.5 lg:max-w-[19rem] lg:justify-end">
+                        {d.files.map((f) => {
+                          const Icon = FORMAT_ICON[f.format] ?? Files;
+                          return (
+                            <a key={f.url} href={f.url} download className="inline-flex h-8 items-center gap-1.5 border border-border bg-paper px-2.5 font-display text-[0.62rem] font-semibold text-navy hover:border-navy">
+                              <Icon className="size-3.5" /> {FORMAT_LABEL[f.format] ?? f.format} <Download className="size-3 text-muted-foreground" />
+                            </a>
+                          );
+                        })}
+                        <Link to={`/documents/${d.id}`} className="inline-flex h-8 items-center border border-navy px-2.5 font-display text-[0.62rem] font-semibold text-navy hover:bg-navy hover:text-paper">
+                          {d.needsSignature ? "Open to send for signature" : "Open"}
+                        </Link>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
+          {shown.every((g) => docs.filter((d) => inGroup(d, g.key) && matches(d)).length === 0) && (
+            <p className="border border-dashed border-border bg-card px-5 py-8 text-center text-[0.78rem] text-muted-foreground">No documents match. Try a different search, or choose Everything.</p>
+          )}
+        </div>
+      )}
+
+      {picked.size > 0 && (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t-[3px] border-green bg-navy px-4 py-3 text-paper shadow-lg">
+          <div className="mx-auto flex max-w-6xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-[0.76rem]"><span className="font-display font-bold">{picked.size}</span> {picked.size === 1 ? "document" : "documents"} selected</p>
+            <div className="flex gap-2">
+              <Button variant="outline" className="h-9 cursor-pointer rounded-none border-paper/40 bg-transparent text-[0.7rem] text-paper hover:bg-paper/10 hover:text-paper" onClick={() => setPicked(new Set())}>Clear</Button>
+              <Button className="h-9 cursor-pointer rounded-none bg-green font-display text-[0.72rem] font-bold text-deep-navy hover:bg-green/90" onClick={() => setSending(true)}>
+                <Send className="mr-2 size-3.5" /> Send to one person
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {sending && <SendPackDialog rows={pickedRows} purpose={stage?.key} onClose={(sent) => { setSending(false); if (sent) setPicked(new Set()); }} />}
+      {organising && <PurposeDialog row={organising} onClose={() => setOrganising(null)} />}
+    </AppShell>
+  );
+}
+
+function SendPackDialog({ rows, purpose, onClose }: { rows: Row[]; purpose?: string; onClose: (sent: boolean) => void }) {
+  const send = useMutation(api.sharing.sendPack);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [days, setDays] = useState(14);
+  const [busy, setBusy] = useState(false);
+  const afterNda = rows.filter((d) => !d.stages.some((s) => STAGE_BY_KEY[s]?.beforeNda));
+  const toSign = rows.filter((d) => d.needsSignature);
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose(false)}>
+      <DialogContent className="max-h-[90vh] max-w-2xl gap-0 overflow-y-auto border-border bg-card p-0">
+        <div className="border-b border-border px-6 py-5">
+          <p className="eyebrow text-navy/55">{purpose ? `${STAGE_BY_KEY[purpose].label} pack` : "Document pack"}</p>
+          <DialogTitle className="mt-1 text-lg font-semibold text-deep-navy">Send {rows.length} {rows.length === 1 ? "document" : "documents"} to one person</DialogTitle>
+          <DialogDescription className="mt-1 text-xs leading-5 text-muted-foreground">
+            They get one email from The Gathering &amp; Co. with a private link to each document. They can read and download; no account is needed. Every open is recorded on the document's Sharing panel.
+          </DialogDescription>
+        </div>
+        <form
+          className="space-y-5 px-6 py-5"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setBusy(true);
+            try {
+              const res = await send({ documentIds: rows.map((r) => r.id), recipientName: name, recipientEmail: email, purpose, message: message || undefined, days });
+              toast.success(`Sent ${res.sent} ${res.sent === 1 ? "document" : "documents"} to ${name}.`);
+              onClose(true);
+            } catch (error) {
+              toast.error(error instanceof Error ? error.message : "Could not send the pack.");
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="pack-name" className="eyebrow text-navy/60">Their name</Label>
+              <Input id="pack-name" required value={name} onChange={(e) => setName(e.target.value)} className="rounded-none" />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="pack-email" className="eyebrow text-navy/60">Their email</Label>
+              <Input id="pack-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="rounded-none" />
+            </div>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="pack-message" className="eyebrow text-navy/60">Message (optional)</Label>
+            <Textarea id="pack-message" rows={3} value={message} onChange={(e) => setMessage(e.target.value)} className="rounded-none" placeholder="A short note that goes in the email." />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="pack-days" className="eyebrow text-navy/60">Links expire after</Label>
+            <select id="pack-days" value={days} onChange={(e) => setDays(Number(e.target.value))} className="h-10 w-full border border-input bg-card px-3 text-sm sm:w-48">
+              {[7, 14, 30, 60, 90].map((d) => <option key={d} value={d}>{d} days</option>)}
+            </select>
+          </div>
+
+          <div>
+            <p className="eyebrow text-navy/60">In this pack</p>
+            <ul className="mt-2 max-h-48 divide-y divide-border overflow-y-auto border border-border bg-paper">
+              {rows.map((d) => (
+                <li key={d.id} className="flex items-center justify-between gap-3 px-3 py-2 text-[0.72rem]">
+                  <span className="min-w-0 truncate text-navy"><span className="font-semibold">{d.title}</span> <span className="text-muted-foreground">· {d.ref}</span></span>
+                  <span className="shrink-0 text-[0.6rem] text-muted-foreground">{d.formats.map((f) => FORMAT_LABEL[f] ?? f).join(", ")}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {afterNda.length > 0 && (
+            <div className="flex gap-2.5 border border-amber-300 bg-amber-50 p-3 text-[0.7rem] leading-5 text-amber-900">
+              <ShieldAlert className="mt-0.5 size-4 shrink-0" />
+              <p><span className="font-semibold">Check the NDA first.</span> {afterNda.length === 1 ? "One document is" : `${afterNda.length} documents are`} meant to be shared only after the NDA is signed: {afterNda.map((d) => d.title).join("; ")}.</p>
+            </div>
+          )}
+          {toSign.length > 0 && (
+            <div className="flex gap-2.5 border border-[#1A8F52]/40 bg-[#33CC7A]/10 p-3 text-[0.7rem] leading-5 text-[#136B3C]">
+              <PenLine className="mt-0.5 size-4 shrink-0" />
+              <p>{toSign.length === 1 ? "One document needs" : `${toSign.length} documents need`} a signature ({toSign.map((d) => d.title).join("; ")}). This pack sends a copy to read. To collect the signature, open the document and choose Send for signature.</p>
+            </div>
+          )}
+
+          <div className="flex flex-col gap-2 border-t border-border pt-4 sm:flex-row-reverse">
+            <Button type="submit" disabled={busy} className="cursor-pointer rounded-none bg-navy font-display text-[0.72rem] font-semibold text-paper hover:bg-deep-navy">
+              <Send className="mr-2 size-3.5" /> Send the pack
+            </Button>
+            <Button type="button" variant="outline" className="cursor-pointer rounded-none" onClick={() => onClose(false)}>Cancel</Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function PurposeDialog({ row, onClose }: { row: Row; onClose: () => void }) {
+  const save = useMutation(api.docLibrary.setStages);
+  const [chosen, setChosen] = useState<Set<string>>(new Set(row.stages));
+  const [busy, setBusy] = useState(false);
+  async function run(stages: string[]) {
+    setBusy(true);
+    try {
+      await save({ documentId: row.id, stages });
+      toast.success("Purpose updated.");
+      onClose();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not update.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-lg gap-0 border-border bg-card p-0">
+        <div className="border-b border-border px-6 py-5">
+          <p className="eyebrow text-navy/55">What this document is for</p>
+          <DialogTitle className="mt-1 text-lg font-semibold text-deep-navy">{row.title}</DialogTitle>
+          <DialogDescription className="mt-1 text-xs leading-5 text-muted-foreground">Choose every purpose that applies. This decides which packs the document appears in.</DialogDescription>
+        </div>
+        <div className="space-y-2 px-6 py-5">
+          {STAGES.map((s) => (
+            <label key={s.key} className="flex cursor-pointer items-start gap-2.5 border border-border bg-paper p-3">
+              <input
+                type="checkbox"
+                checked={chosen.has(s.key)}
+                onChange={() => setChosen((c) => { const next = new Set(c); if (next.has(s.key)) next.delete(s.key); else next.add(s.key); return next; })}
+                className="mt-0.5 size-4 shrink-0 accent-[#1F3954]"
+              />
+              <span>
+                <span className="block font-display text-[0.76rem] font-semibold text-navy">{s.label}</span>
+                <span className="block text-[0.66rem] leading-5 text-muted-foreground">{s.description}</span>
+              </span>
+            </label>
+          ))}
+          <div className="flex flex-col gap-2 border-t border-border pt-4 sm:flex-row-reverse">
+            <Button disabled={busy || chosen.size === 0} className="cursor-pointer rounded-none bg-navy font-display text-[0.72rem] font-semibold text-paper hover:bg-deep-navy" onClick={() => run([...chosen])}>Save</Button>
+            {row.customStages && <Button disabled={busy} variant="outline" className="cursor-pointer rounded-none" onClick={() => run([])}>Back to the default</Button>}
+            <Button variant="outline" className="cursor-pointer rounded-none" onClick={onClose}>Cancel</Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

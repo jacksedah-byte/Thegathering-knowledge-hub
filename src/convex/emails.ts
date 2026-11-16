@@ -13,6 +13,8 @@ export function brandedEmail(p: {
   heading: string;
   paragraphs: string[]; // plain text, escaped here
   button?: { label: string; url: string };
+  /** A list of named links, shown under the paragraphs. */
+  links?: { label: string; note?: string; url: string }[];
   footnote?: string;
 }) {
   const site = siteUrl();
@@ -20,6 +22,11 @@ export function brandedEmail(p: {
   const body = p.paragraphs
     .map((t) => `<p style="margin:12px 0 0;font:400 14px/22px Montserrat,Arial,sans-serif;color:#1B1411">${esc(t)}</p>`)
     .join("");
+  const links = p.links?.length
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:20px 0 0;border-top:1px solid #EFE7DC">${p.links
+        .map((l) => `<tr><td style="padding:12px 0;border-bottom:1px solid #EFE7DC"><a href="${esc(l.url)}" style="font:700 14px/20px Montserrat,Arial,sans-serif;color:#1F3954;text-decoration:underline">${esc(l.label)}</a>${l.note ? `<br><span style="font:400 12px/18px Montserrat,Arial,sans-serif;color:#5B5550">${esc(l.note)}</span>` : ""}</td></tr>`)
+        .join("")}</table>`
+    : "";
   const button = p.button
     ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 4px"><tr><td style="background:#1F3954"><a href="${esc(p.button.url)}" style="display:inline-block;padding:14px 24px;font:700 13px Montserrat,Arial,sans-serif;color:#FFFFFF;text-decoration:none">${esc(p.button.label)}</a></td></tr></table>`
     : "";
@@ -36,7 +43,7 @@ ${logo ? `<img src="${logo}" alt="The Gathering &amp; Co." height="40" style="di
 <tr><td style="padding:32px 28px 28px">
 <p style="margin:0;font:800 11px Montserrat,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#1A8F52">${esc(p.eyebrow ?? "Knowledge Hub")}</p>
 <h1 style="margin:8px 0 0;font:700 22px Montserrat,Arial,sans-serif;color:#1F3954">${esc(p.heading)}</h1>
-${body}${button}${foot}
+${body}${links}${button}${foot}
 </td></tr>
 <tr><td style="background:#1F3954;border-top:3px solid #33CC7A;padding:14px 28px;font:400 11px Montserrat,Arial,sans-serif;color:#FAF6F0">Good things happen when <span style="color:#33CC7A">people come together.</span></td></tr>
 </table></td></tr></table>
