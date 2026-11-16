@@ -3,12 +3,13 @@ import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import { logAudit } from "./access";
 import { roleValidator } from "./schema";
+import { invitationOpen } from "./invitations";
 import { defined } from "./utils";
 
 /**
  * Establish the signed-in member's institutional profile. The first account to
- * sign in becomes the Super Administrator; later accounts start with the
- * least-privilege collaborator role and are elevated deliberately.
+ * sign in becomes the Super Administrator. After that, an account is only let
+ * in if an administrator invited its email address; it takes the invited role.
  */
 export const ensureProfile = mutation({
   args: {},
@@ -29,7 +30,7 @@ export const ensureProfile = mutation({
           .query("invitations")
           .withIndex("by_email", (q) => q.eq("email", email))
           .collect())
-          .filter((i) => !i.acceptedAt && !i.cancelledAt)
+          .filter((i) => invitationOpen(i, Date.now()))
           .sort((a, b) => b.invitedAt - a.invitedAt)[0]
       : undefined;
     if (invite && hasAdmin) {
@@ -55,16 +56,31 @@ export const ensureProfile = mutation({
       return { role: invite.role };
     }
 
-    const role = hasAdmin ? "collaborator" : "admin";
+    // Nobody joins without an invitation. The only exception is the very first
+    // account, which sets the Hub up and becomes the Super Administrator.
+    if (hasAdmin) {
+      await ctx.db.patch(userId, { accessRevoked: true });
+      await logAudit(ctx, {
+        actor: user.name ?? user.email ?? "Unknown",
+        actorId: userId,
+        action: "account.blocked",
+        targetType: "user",
+        targetId: userId,
+        detail: "Signed in without an invitation. Access was not given.",
+      });
+      return null;
+    }
+
+    const role = "admin";
     await ctx.db.patch(userId, {
       role,
-      title: hasAdmin ? "Project collaborator" : "Super Administrator",
-      department: hasAdmin ? "Project team" : "Digital Systems & Technology",
+      title: "Super Administrator",
+      department: "Digital Systems & Technology",
     });
     await logAudit(ctx, {
       actor: user.name ?? user.email ?? "New member",
       actorId: userId,
-      action: hasAdmin ? "account.created" : "account.created.admin",
+      action: "account.created.admin",
       targetType: "user",
       targetId: userId,
       detail: `Initial role: ${role}`,

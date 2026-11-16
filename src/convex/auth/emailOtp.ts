@@ -1,5 +1,7 @@
 import { Email } from "@convex-dev/auth/providers/Email";
 import { RandomReader, generateRandomString } from "@oslojs/crypto/random";
+import { internal } from "../_generated/api";
+import type { ActionCtx } from "../_generated/server";
 
 /**
  * Email one-time-code sign-in. Codes are sent through Resend from the
@@ -22,47 +24,67 @@ export const emailOtp = Email({
     };
     return generateRandomString(random, "0123456789", 6);
   },
-  async sendVerificationRequest({ identifier: email, token }) {
-    const key = process.env.RESEND_API_KEY;
-    if (!key) {
-      throw new Error(
-        "RESEND_API_KEY is not set on this Convex deployment, so sign-in codes cannot be sent.",
-      );
-    }
-    const from =
-      process.env.AUTH_EMAIL_FROM ||
-      "The Gathering & Co. <noreply@thegatheringandco.online>";
-    const site = (process.env.SITE_URL || "").replace(/\/+$/, "");
-
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${key}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from,
-        to: [email],
-        subject: `${token} is your Knowledge Hub sign-in code`,
-        html: otpHtml(token, site),
-        text: otpText(token, site),
-      }),
-    });
-    if (!response.ok) {
-      // Report the status and Resend's message only; never the request.
-      let detail = "";
-      try {
-        const body = (await response.json()) as { message?: unknown };
-        if (typeof body.message === "string") detail = `: ${body.message}`;
-      } catch {
-        // ignore unreadable bodies
-      }
-      throw new Error(
-        `Could not send the sign-in code (HTTP ${response.status})${detail}`,
-      );
-    }
-  },
+  sendVerificationRequest: sendCode as unknown as (params: {
+    identifier: string;
+    token: string;
+  }) => Promise<void>,
 });
+
+/** Convex Auth passes the action context as a second argument, which its Email helper's type leaves out. */
+async function sendCode(
+  { identifier: email, token }: { identifier: string; token: string },
+  ctx?: ActionCtx,
+) {
+  if (!ctx) throw new Error("Sign-in is unavailable. Please try again later.");
+  // Invitation only: a code goes to members and invited people, and to nobody else.
+  // An uninvited address gets no email and no hint, so the page cannot be used to
+  // find out who has an account.
+  const allowed = await ctx.runQuery(internal.invitations.codeAllowed, {
+    email,
+  });
+  if (!allowed) {
+    await ctx.runMutation(internal.invitations.recordBlocked, { email });
+    return;
+  }
+  const key = process.env.RESEND_API_KEY;
+  if (!key) {
+    throw new Error(
+      "RESEND_API_KEY is not set on this Convex deployment, so sign-in codes cannot be sent.",
+    );
+  }
+  const from =
+    process.env.AUTH_EMAIL_FROM ||
+    "The Gathering & Co. <noreply@thegatheringandco.online>";
+  const site = (process.env.SITE_URL || "").replace(/\/+$/, "");
+
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from,
+      to: [email],
+      subject: `${token} is your Knowledge Hub sign-in code`,
+      html: otpHtml(token, site),
+      text: otpText(token, site),
+    }),
+  });
+  if (!response.ok) {
+    // Report the status and Resend's message only; never the request.
+    let detail = "";
+    try {
+      const body = (await response.json()) as { message?: unknown };
+      if (typeof body.message === "string") detail = `: ${body.message}`;
+    } catch {
+      // ignore unreadable bodies
+    }
+    throw new Error(
+      `Could not send the sign-in code (HTTP ${response.status})${detail}`,
+    );
+  }
+}
 
 function otpText(token: string, site: string) {
   return [

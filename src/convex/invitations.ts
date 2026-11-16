@@ -135,6 +135,8 @@ export const resend = mutation({
     if (!row || row.acceptedAt || row.cancelledAt) {
       throw new Error("This invitation is no longer open.");
     }
+    // Sending it again gives the person a fresh 14 days.
+    await ctx.db.patch(args.id, { invitedAt: Date.now() });
     await ctx.scheduler.runAfter(0, internal.invitations.sendEmail, { id: args.id });
     return { ok: true };
   },
@@ -156,6 +158,57 @@ export const cancel = mutation({
       detail: row.email,
     });
     return { ok: true };
+  },
+});
+
+/** An invitation that is not used within this many days stops working; Resend starts the clock again. */
+export const INVITE_DAYS = 14;
+export function invitationOpen(i: { acceptedAt?: number; cancelledAt?: number; invitedAt: number }, now: number) {
+  return !i.acceptedAt && !i.cancelledAt && now - i.invitedAt <= INVITE_DAYS * 86_400_000;
+}
+
+/**
+ * May a sign-in code be emailed to this address? Only to members whose access
+ * is live, to people holding an open invitation, or to the very first person
+ * setting the Hub up. Everyone else gets nothing.
+ */
+export const codeAllowed = internalQuery({
+  args: { email: v.string() },
+  handler: async (ctx, args) => {
+    const email = args.email.trim().toLowerCase();
+    if (!email) return false;
+    // Accounts keep the address as it was first typed, so look for that spelling too.
+    const typed = args.email.trim();
+    const accounts = [];
+    for (const address of new Set([email, typed])) {
+      accounts.push(...(await ctx.db.query("users").withIndex("email", (q) => q.eq("email", address)).collect()));
+    }
+    if (accounts.some((u) => u.accessRevoked)) return false;
+    if (accounts.some((u) => u.role)) return true;
+    const invites = await ctx.db
+      .query("invitations")
+      .withIndex("by_email", (q) => q.eq("email", email))
+      .collect();
+    if (invites.some((i) => invitationOpen(i, Date.now()))) return true;
+    const members = await ctx.db.query("users").take(500);
+    return !members.some((m) => m.role === "admin");
+  },
+});
+
+/** Keep a record of sign-in attempts from addresses that have not been invited. */
+export const recordBlocked = internalMutation({
+  args: { email: v.string() },
+  handler: async (ctx, args) => {
+    const email = args.email.trim().toLowerCase().slice(0, 200);
+    const hourAgo = Date.now() - 3_600_000;
+    const recent = await ctx.db.query("auditLogs").order("desc").take(200);
+    const sameHour = recent.filter((r) => r.action === "signin.blocked" && r.createdAt > hourAgo);
+    // One entry an hour per address, and a ceiling overall, so the log cannot be flooded.
+    if (sameHour.some((r) => r.targetId === email) || sameHour.length >= 30) return;
+    await logAudit(ctx, { actor: "Sign-in page", action: "signin.blocked", targetType: "user", targetId: email, detail: "A sign-in code was requested for an address that has not been invited. No code was sent." });
+    if (sameHour.length === 0) {
+      await ctx.db.insert("notifications", { title: "Sign-in attempt from an uninvited address", body: `${email} asked for a sign-in code and was not sent one. If this is someone you want in the Hub, invite them from Administration.`, kind: "security", link: "/admin", audienceRole: "admin", readBy: [], createdAt: Date.now() });
+    }
   },
 });
 
