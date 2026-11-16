@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useMutation, useQuery } from "convex/react";
 import { toast } from "sonner";
@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { DocumentWatermark, FooterBand, LetterheadHeader } from "@/components/brand";
 import { DocMarkdown } from "@/lib/doc-markdown";
 import { formatDateTime } from "@/lib/taxonomy";
+import { autoValues, fillFields, findFields, todayLong } from "@/lib/merge-fields";
 import { cn } from "@/lib/utils";
 import { CheckCircle2, Clock, PenLine, Plus, Trash2, XCircle } from "lucide-react";
 
@@ -174,26 +175,40 @@ export function SendForSignatureDialog({
   onClose: () => void;
 }) {
   const create = useMutation(api.signatures.create);
+  const prepared = useQuery(api.signatures.prepare, { documentId });
   const [signers, setSigners] = useState<SignerDraft[]>([{ name: "", email: "", capacity: "" }]);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  /** Only what the sender typed; everything else is worked out (today's date, the signer's name). */
+  const [typed, setTyped] = useState<Record<string, string>>({});
+
+  const content = prepared?.content ?? "";
+  const fields = useMemo(() => findFields(content), [content]);
+  const first = signers[0];
+  const auto = useMemo(
+    () => autoValues(fields, { signerName: first?.name, signerEmail: first?.email, senderName: prepared?.senderName }),
+    [fields, first?.name, first?.email, prepared?.senderName],
+  );
+  const values = useMemo(() => ({ ...auto, ...typed }), [auto, typed]);
+  const preview = useMemo(() => fillFields(content, values), [content, values]);
+  const open = fields.filter((f) => !(values[f.key] ?? "").trim()).length;
 
   function update(i: number, patch: Partial<SignerDraft>) {
     setSigners((rows) => rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   }
 
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90vh] max-w-2xl gap-0 overflow-y-auto border-border bg-card p-0">
+    <Dialog open onOpenChange={(isOpen) => !isOpen && onClose()}>
+      <DialogContent className="max-h-[92vh] w-[calc(100vw-1.5rem)] max-w-6xl gap-0 overflow-y-auto border-border bg-card p-0 sm:max-w-6xl">
         <div className="border-b border-border px-6 py-5">
           <p className="eyebrow text-navy/55">Electronic signature</p>
           <DialogTitle className="mt-1 text-lg font-semibold text-deep-navy">Send for signature</DialogTitle>
           <DialogDescription className="mt-1 text-xs leading-5 text-muted-foreground">
-            “{title}”, version {version}. The text is frozen as it is now, so everyone signs exactly the same thing. Each person gets their own private link by email; they don't need an account.
+            “{title}”, version {version}. Add who is signing and fill in the details; the preview shows each one in its place as you type. The text is then frozen, so everyone signs exactly the same thing.
           </DialogDescription>
         </div>
         <form
-          className="space-y-5 px-6 py-5"
+          className="grid gap-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]"
           onSubmit={async (e) => {
             e.preventDefault();
             setBusy(true);
@@ -202,6 +217,7 @@ export function SendForSignatureDialog({
                 documentId,
                 signers: signers.map((s) => ({ name: s.name, email: s.email, capacity: s.capacity || undefined })),
                 message: message || undefined,
+                fields: Object.entries(values).filter(([, value]) => value.trim()).map(([key, value]) => ({ key, value })),
               });
               toast.success(`Sent to ${signers.length} ${signers.length === 1 ? "person" : "people"} to sign.`);
               onClose();
@@ -212,58 +228,123 @@ export function SendForSignatureDialog({
             }
           }}
         >
-          <div className="space-y-3">
-            <p className="eyebrow text-navy/60">Who needs to sign</p>
-            {signers.map((s, i) => (
-              <div key={i} className="grid gap-2 border border-border bg-paper p-3 sm:grid-cols-[1fr_1.2fr_1fr_auto] sm:items-end">
-                <div className="space-y-1">
-                  <Label htmlFor={`signer-name-${i}`} className="text-[0.62rem] text-navy/70">Full name</Label>
-                  <Input id={`signer-name-${i}`} required value={s.name} onChange={(e) => update(i, { name: e.target.value })} className="h-9 rounded-none bg-card" />
+          <div className="space-y-6 px-6 py-5">
+            <div className="space-y-3">
+              <p className="eyebrow text-navy/60">1 · Who needs to sign</p>
+              {signers.map((s, i) => (
+                <div key={i} className="grid gap-2 border border-border bg-paper p-3 sm:grid-cols-[1fr_1.2fr_1fr_auto] sm:items-end">
+                  <div className="space-y-1">
+                    <Label htmlFor={`signer-name-${i}`} className="text-[0.62rem] text-navy/70">Full name</Label>
+                    <Input id={`signer-name-${i}`} required value={s.name} onChange={(e) => update(i, { name: e.target.value })} className="h-9 rounded-none bg-card" />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor={`signer-email-${i}`} className="text-[0.62rem] text-navy/70">Email</Label>
+                    <Input id={`signer-email-${i}`} type="email" required value={s.email} onChange={(e) => update(i, { email: e.target.value })} className="h-9 rounded-none bg-card" />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor={`signer-cap-${i}`} className="text-[0.62rem] text-navy/70">Signing as (optional)</Label>
+                    <Input id={`signer-cap-${i}`} placeholder="e.g. Volunteer" value={s.capacity} onChange={(e) => update(i, { capacity: e.target.value })} className="h-9 rounded-none bg-card" />
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={signers.length === 1}
+                    aria-label={`Remove signer ${i + 1}`}
+                    className="h-9 cursor-pointer rounded-none border-border px-3"
+                    onClick={() => setSigners((rows) => rows.filter((_, j) => j !== i))}
+                  >
+                    <Trash2 className="size-3.5" />
+                  </Button>
                 </div>
-                <div className="space-y-1">
-                  <Label htmlFor={`signer-email-${i}`} className="text-[0.62rem] text-navy/70">Email</Label>
-                  <Input id={`signer-email-${i}`} type="email" required value={s.email} onChange={(e) => update(i, { email: e.target.value })} className="h-9 rounded-none bg-card" />
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor={`signer-cap-${i}`} className="text-[0.62rem] text-navy/70">Signing as (optional)</Label>
-                  <Input id={`signer-cap-${i}`} placeholder="e.g. For the Company" value={s.capacity} onChange={(e) => update(i, { capacity: e.target.value })} className="h-9 rounded-none bg-card" />
-                </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={signers.length === 1}
-                  aria-label={`Remove signer ${i + 1}`}
-                  className="h-9 cursor-pointer rounded-none border-border px-3"
-                  onClick={() => setSigners((rows) => rows.filter((_, j) => j !== i))}
-                >
-                  <Trash2 className="size-3.5" />
-                </Button>
+              ))}
+              <Button
+                type="button"
+                variant="outline"
+                disabled={signers.length >= 20}
+                className="h-9 cursor-pointer rounded-none border-navy text-[0.68rem] font-semibold text-navy hover:bg-navy hover:text-paper"
+                onClick={() => setSigners((rows) => [...rows, { name: "", email: "", capacity: "" }])}
+              >
+                <Plus className="mr-1.5 size-3.5" /> Add another signer
+              </Button>
+            </div>
+
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p className="eyebrow text-navy/60">2 · Details in the document</p>
+                {fields.length > 0 && (
+                  <p className={cn("text-[0.64rem] font-semibold", open ? "text-amber-700" : "text-[#1A8F52]")}>
+                    {open ? `${open} of ${fields.length} still blank` : `All ${fields.length} filled in`}
+                  </p>
+                )}
               </div>
-            ))}
-            <Button
-              type="button"
-              variant="outline"
-              disabled={signers.length >= 20}
-              className="h-9 cursor-pointer rounded-none border-navy text-[0.68rem] font-semibold text-navy hover:bg-navy hover:text-paper"
-              onClick={() => setSigners((rows) => [...rows, { name: "", email: "", capacity: "" }])}
-            >
-              <Plus className="mr-1.5 size-3.5" /> Add another signer
-            </Button>
+              {prepared === undefined ? (
+                <p className="text-[0.72rem] text-muted-foreground">Reading the document…</p>
+              ) : fields.length === 0 ? (
+                <p className="border border-border bg-paper p-3 text-[0.72rem] leading-5 text-muted-foreground">This document has no blanks to fill. It will be sent as it is.</p>
+              ) : (
+                <>
+                  <p className="text-[0.66rem] leading-5 text-muted-foreground">
+                    Dates are set to today ({todayLong()}) and the first signer's name and email are filled in for you. Change anything that isn't right. A blank you leave empty stays as a blank in the document.
+                  </p>
+                  <div className="max-h-[22rem] space-y-2.5 overflow-y-auto border border-border bg-paper p-3">
+                    {fields.map((f, i) => {
+                      const id = `merge-${i}`;
+                      const isAuto = !(f.key in typed) && Boolean(auto[f.key]);
+                      return (
+                        <div key={f.key} className="space-y-1">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <Label htmlFor={id} className="text-[0.66rem] font-semibold text-navy">
+                              {f.label}
+                              {f.count > 1 && <span className="font-normal text-muted-foreground"> · fills {f.count} places</span>}
+                            </Label>
+                            {isAuto && <span className="shrink-0 text-[0.58rem] font-semibold uppercase tracking-[0.1em] text-[#1A8F52]">Filled for you</span>}
+                          </div>
+                          <Input
+                            id={id}
+                            list={f.options.length ? `${id}-options` : undefined}
+                            value={values[f.key] ?? ""}
+                            onChange={(e) => setTyped((t) => ({ ...t, [f.key]: e.target.value }))}
+                            className="h-9 rounded-none bg-card"
+                          />
+                          {f.options.length > 0 && (
+                            <datalist id={`${id}-options`}>
+                              {f.options.map((o) => <option key={o} value={o} />)}
+                            </datalist>
+                          )}
+                          <p className="text-[0.6rem] leading-4 text-muted-foreground">{f.context}</p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="sig-message" className="eyebrow text-navy/60">3 · Message (optional)</Label>
+              <Textarea id="sig-message" rows={3} value={message} onChange={(e) => setMessage(e.target.value)} className="rounded-none" placeholder="A short note that goes in the email." />
+            </div>
+            <p className="text-[0.64rem] leading-5 text-muted-foreground">
+              Each person gets a private link by email and doesn't need an account. When someone signs, it shows on your dashboard straight away; when everyone has signed, the signed copy and its certificate go to Signed documents.
+            </p>
+            <div className="flex flex-col gap-2 border-t border-border pt-4 sm:flex-row-reverse">
+              <Button type="submit" disabled={busy || prepared === undefined} className="cursor-pointer rounded-none bg-navy font-display text-[0.72rem] font-semibold text-paper hover:bg-deep-navy">
+                <PenLine className="mr-2 size-3.5" /> Send for signature
+              </Button>
+              <Button type="button" variant="outline" className="cursor-pointer rounded-none" onClick={onClose}>
+                Cancel
+              </Button>
+            </div>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="sig-message" className="eyebrow text-navy/60">Message (optional)</Label>
-            <Textarea id="sig-message" rows={3} value={message} onChange={(e) => setMessage(e.target.value)} className="rounded-none" placeholder="A short note that goes in the email." />
-          </div>
-          <p className="text-[0.64rem] leading-5 text-muted-foreground">
-            When everyone has signed, the signed copy and its certificate go to Signed documents, and every signer is emailed a link to it. If anyone declines, the request closes and you're told why.
-          </p>
-          <div className="flex flex-col gap-2 border-t border-border pt-4 sm:flex-row-reverse">
-            <Button type="submit" disabled={busy} className="cursor-pointer rounded-none bg-navy font-display text-[0.72rem] font-semibold text-paper hover:bg-deep-navy">
-              <PenLine className="mr-2 size-3.5" /> Send for signature
-            </Button>
-            <Button type="button" variant="outline" className="cursor-pointer rounded-none" onClick={onClose}>
-              Cancel
-            </Button>
+
+          <div className="border-t border-border bg-sand/40 px-6 py-5 lg:border-l lg:border-t-0">
+            <p className="eyebrow text-navy/60">Preview · what they will sign</p>
+            <div className="mt-3 max-h-[70vh] overflow-y-auto border border-border bg-white px-5 py-5">
+              <h2 className="font-display text-lg font-bold text-navy">{title}</h2>
+              <div className="mt-4 text-[0.78rem]">
+                {content ? <DocMarkdown content={preview} /> : <p className="text-muted-foreground">Reading the document…</p>}
+              </div>
+            </div>
           </div>
         </form>
       </DialogContent>

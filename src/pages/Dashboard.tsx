@@ -1,4 +1,4 @@
-import { MyActions, Shelves } from "@/components/work-queue";
+import { MyActions, Shelves, SignedReturned } from "@/components/work-queue";
 import { FirstLoginDialog, RoleHome } from "@/components/role-home";
 import { Link, Navigate } from "react-router";
 import { motion } from "framer-motion";
@@ -99,6 +99,7 @@ export default function Dashboard() {
 
       <FirstLoginDialog />
       <MyActions />
+      <SignedReturned />
       <RoleHome role={user?.role ?? "volunteer"} />
       <Shelves />
 

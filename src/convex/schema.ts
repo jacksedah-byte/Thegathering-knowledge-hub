@@ -95,6 +95,8 @@ const schema = defineSchema(
       ),
       completedAt: v.optional(v.number()),
       closedReason: v.optional(v.string()),
+      /** The details the sender filled in before sending (dates, names and so on). */
+      fields: v.optional(v.array(v.object({ label: v.string(), value: v.string() }))),
     })
       .index("by_status", ["status"])
       .index("by_document", ["documentId"]),
@@ -243,6 +245,8 @@ const schema = defineSchema(
       accessRoles: v.optional(v.array(v.string())),
       /** One of the 15 library folders ("01".."15"); derived from the collection when absent. */
       folder: v.optional(v.string()),
+      /** What the document is for (pre-engagement, onboarding and so on); worked out from the reference when absent. */
+      stages: v.optional(v.array(v.string())),
       approvalAuthority: v.optional(v.string()),
       effectiveDate: v.optional(v.string()),
       /** When true, only Super Administrators and the people in `editors` may edit. */

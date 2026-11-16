@@ -58,6 +58,7 @@ const NAV = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/onboarding", label: "Onboarding" },
   { href: "/documents", label: "Documents" },
+  { href: "/library", label: "Library" },
   { href: "/registers", label: "Registers" },
   { href: "/knowledge", label: "Knowledge" },
   { href: "/policies", label: "Policies" },

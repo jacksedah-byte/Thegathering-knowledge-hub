@@ -131,6 +131,19 @@ export const sign = mutation({
       .withIndex("by_request", (q) => q.eq("requestId", req._id))
       .collect();
     const done = all.every((s) => (s._id === signer._id ? true : s.status === "signed"));
+    const signedCount = all.filter((s) => s._id === signer._id || s.status === "signed").length;
+    // Shows on the administrators' dashboard and in their notifications straight away.
+    await ctx.db.insert("notifications", {
+      title: `Signed and returned: ${req.documentTitle}`,
+      body: done
+        ? `${name} signed. Everyone has now signed; the signed copy is ready to view.`
+        : `${name} signed. ${signedCount} of ${all.length} have signed so far.`,
+      kind: "signature",
+      link: `/signatures/${req._id}`,
+      audienceRole: "ceo",
+      readBy: [],
+      createdAt: now,
+    });
     if (done) {
       await ctx.db.patch(req._id, { status: "completed", completedAt: now });
       await logAudit(ctx, {
@@ -162,6 +175,15 @@ export const decline = mutation({
       declineReason: args.reason?.trim().slice(0, 1000) || undefined,
     });
     await ctx.db.patch(req._id, { status: "declined", completedAt: now, closedReason: `Declined by ${signer.name}` });
+    await ctx.db.insert("notifications", {
+      title: `Declined to sign: ${req.documentTitle}`,
+      body: `${signer.name} declined to sign.${args.reason?.trim() ? ` Reason: ${args.reason.trim().slice(0, 200)}` : ""}`,
+      kind: "signature",
+      link: `/signatures/${req._id}`,
+      audienceRole: "ceo",
+      readBy: [],
+      createdAt: now,
+    });
     await logAudit(ctx, {
       actor: `${signer.name} <${signer.email}>`,
       action: "signature.declined",
