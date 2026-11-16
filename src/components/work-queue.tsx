@@ -186,3 +186,51 @@ export function Shelves() {
     </section>
   );
 }
+
+/** Signatures as they come back, newest first. Shown to people who can see signature requests. */
+export function SignedReturned() {
+  const rows = useQuery(api.signatures.returned, { limit: 6 });
+  const counts = useQuery(api.signatures.counts);
+  if (!rows || (rows.length === 0 && !counts?.pending)) return null;
+  const when = (t: number) => new Date(t).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  return (
+    <section className="mt-8" aria-labelledby="signed-returned">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="eyebrow text-green-dark">Signatures</p>
+          <h2 id="signed-returned" className="mt-1 font-display text-lg font-bold text-deep-navy">Signed and returned</h2>
+        </div>
+        <div className="flex flex-wrap items-center gap-3 text-[0.7rem] text-muted-foreground">
+          {counts && <span>{counts.completed} fully signed · {counts.pending} still waiting</span>}
+          <Link to="/signatures" className="font-display font-semibold text-navy underline underline-offset-4">All signatures</Link>
+        </div>
+      </div>
+      {rows.length === 0 ? (
+        <div className="mt-4 border border-dashed border-border bg-card px-5 py-6 text-[0.78rem] text-muted-foreground">
+          Nothing has come back yet. When someone signs, it appears here straight away.
+        </div>
+      ) : (
+        <ul className="mt-4 divide-y divide-border border border-border border-t-[3px] border-t-green bg-card">
+          {rows.map((r) => (
+            <li key={r.key} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <p className="truncate font-display text-[0.8rem] font-semibold text-deep-navy">{r.documentTitle}</p>
+                <p className="mt-0.5 text-[0.68rem] text-muted-foreground">
+                  {r.outcome === "signed" ? "Signed" : "Declined"} by <span className="font-semibold text-navy">{r.signerName}</span> · {when(r.at)} · {r.documentRef} v{r.version}
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-3">
+                <span className={r.requestStatus === "completed" ? "border border-[#1A8F52]/40 bg-[#33CC7A]/10 px-2 py-0.5 text-[0.6rem] font-semibold text-[#136B3C]" : r.outcome === "declined" ? "border border-destructive/30 bg-destructive/5 px-2 py-0.5 text-[0.6rem] font-semibold text-destructive" : "border border-amber-300 bg-amber-50 px-2 py-0.5 text-[0.6rem] font-semibold text-amber-800"}>
+                  {r.requestStatus === "completed" ? "Everyone has signed" : r.outcome === "declined" ? "Declined" : `${r.signed} of ${r.total} signed`}
+                </span>
+                <Button asChild size="sm" variant="outline" className="h-8 cursor-pointer rounded-none border-navy text-[0.66rem] font-semibold text-navy hover:bg-navy hover:text-paper">
+                  <Link to={`/signatures/${r.requestId}`}>{r.requestStatus === "completed" ? "View signed copy" : "View"}</Link>
+                </Button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}

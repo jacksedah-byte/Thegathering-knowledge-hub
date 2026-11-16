@@ -13,6 +13,7 @@ import {
 } from "./_generated/server";
 import { canEditDocument, canReadDocument, getViewer, logAudit, type Viewer } from "./access";
 import { brandedEmail, sendEmail, siteUrl } from "./emails";
+import { fillFields, findFields } from "../lib/merge-fields";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -69,6 +70,8 @@ export const create = mutation({
       v.object({ name: v.string(), email: v.string(), capacity: v.optional(v.string()) }),
     ),
     message: v.optional(v.string()),
+    /** Values for the document's blanks: today's date, names and other details. */
+    fields: v.optional(v.array(v.object({ key: v.string(), value: v.string() }))),
   },
   handler: async (ctx, args) => {
     const viewer = await getViewer(ctx);
@@ -78,10 +81,19 @@ export const create = mutation({
     if (!canEditDocument(viewer.role, doc, viewer.policy, viewer.userId)) {
       throw new Error("Your role cannot send this document for signature.");
     }
-    const content = (doc.content ?? "").trim();
-    if (!content) {
+    const original = (doc.content ?? "").trim();
+    if (!original) {
       throw new Error("This record has no text to sign. Add the document text first.");
     }
+    if ((args.fields?.length ?? 0) > 400) throw new Error("Too many details.");
+    const values: Record<string, string> = {};
+    for (const f of args.fields ?? []) if (f.value.trim()) values[f.key] = f.value;
+    const labels = new Map(findFields(original).map((f) => [f.key, f.label]));
+    const filled = Object.entries(values)
+      .filter(([key]) => labels.has(key))
+      .map(([key, value]) => ({ label: labels.get(key)!, value: value.trim().slice(0, 400) }));
+    // Everyone signs the text with the details written in, not the blank template.
+    const content = fillFields(original, values);
     const signers = args.signers
       .map((s) => ({ name: s.name.trim(), email: s.email.trim().toLowerCase(), capacity: s.capacity?.trim() }))
       .filter((s) => s.name || s.email);
@@ -110,6 +122,7 @@ export const create = mutation({
       createdByEmail: me?.email ?? undefined,
       createdAt: now,
       status: "pending",
+      fields: filled.length ? filled : undefined,
     });
     for (let i = 0; i < signers.length; i++) {
       const s = signers[i];
@@ -173,6 +186,57 @@ export const cancel = mutation({
       detail: req.documentTitle,
     });
     return { ok: true };
+  },
+});
+
+/** What the Send for signature dialog needs: the text with its blanks, and who is sending. */
+export const prepare = query({
+  args: { documentId: v.id("documents") },
+  handler: async (ctx, args) => {
+    const viewer = await getViewer(ctx);
+    if (!viewer) return null;
+    const doc = await ctx.db.get(args.documentId);
+    if (!doc || !canEditDocument(viewer.role, doc, viewer.policy, viewer.userId)) return null;
+    return { content: (doc.content ?? "").trim(), senderName: viewer.name };
+  },
+});
+
+/** The latest signatures to come back, newest first, for the dashboard. */
+export const returned = query({
+  args: { limit: v.optional(v.number()) },
+  handler: async (ctx, args) => {
+    const viewer = await getViewer(ctx);
+    if (!viewer) return [];
+    const limit = Math.min(Math.max(args.limit ?? 8, 1), 30);
+    const requests = await ctx.db.query("signatureRequests").order("desc").take(200);
+    const rows = [];
+    for (const req of requests) {
+      if (!(await canSeeRequest(ctx, viewer, req))) continue;
+      const signers = await ctx.db
+        .query("signatureSigners")
+        .withIndex("by_request", (q) => q.eq("requestId", req._id))
+        .collect();
+      const signed = signers.filter((s) => s.status === "signed").length;
+      for (const s of signers) {
+        const at = s.status === "signed" ? s.signedAt : s.status === "declined" ? s.declinedAt : undefined;
+        if (!at) continue;
+        rows.push({
+          key: s._id as string,
+          requestId: req._id,
+          documentRef: req.documentRef,
+          documentTitle: req.documentTitle,
+          version: req.version,
+          signerName: s.signedName ?? s.name,
+          signerEmail: s.email,
+          outcome: s.status as "signed" | "declined",
+          at,
+          requestStatus: req.status,
+          signed,
+          total: signers.length,
+        });
+      }
+    }
+    return rows.sort((a, b) => b.at - a.at).slice(0, limit);
   },
 });
 
@@ -258,6 +322,7 @@ export const get = query({
         createdAt: req.createdAt,
         completedAt: req.completedAt ?? null,
         closedReason: req.closedReason ?? null,
+        fields: req.fields ?? [],
       },
       signers: signers.sort((a, b) => a.order - b.order).map((s) => signerShape(s, true)),
       canManage: viewer.role === "admin" || viewer.role === "ceo" || req.createdById === viewer.userId,
