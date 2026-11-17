@@ -13,7 +13,7 @@ export const list = query({
     const rows = [];
     for (const d of docs) {
       if (d.status === "archived" || d.status === "superseded") continue;
-      if (!canReadDocument(viewer.role, d, viewer.policy)) continue;
+      if (!canReadDocument(viewer, d, viewer.policy)) continue;
       const files = (d.files ?? []).map((f) => ({ label: f.label, url: f.url, format: formatKey(f.format) }));
       const formats = new Set(files.map((f) => f.format));
       // Every record with text can be downloaded as a branded Word file from its page.
