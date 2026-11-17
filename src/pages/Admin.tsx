@@ -1,3 +1,4 @@
+import { DepartmentsAdmin, DepartmentSelect } from "@/components/departments-admin";
 import { TwoStepSettings } from "@/components/security";
 import { LibraryExport } from "@/components/library-export";
 import { useState } from "react";
@@ -184,6 +185,7 @@ export default function AdminPage() {
           {[
             ["overview", "Overview"],
             ["members", "Members & roles"],
+            ["departments", "Departments"],
             ["access", "Access levels"],
             ["requests", `Access requests${requests?.filter((r) => r.status === "pending").length ? ` (${requests.filter((r) => r.status === "pending").length})` : ""}`],
             ["audit", "Audit trail"],
@@ -382,6 +384,10 @@ export default function AdminPage() {
           </div>
 
           <Invitations onInvite={() => setInviting(true)} />
+        </TabsContent>
+
+        <TabsContent value="departments" className="mt-6">
+          <DepartmentsAdmin />
         </TabsContent>
 
         <TabsContent value="access" className="mt-6">
@@ -758,12 +764,7 @@ function MemberDialog({
               <Label htmlFor="member-department" className="eyebrow text-navy/60">
                 Department
               </Label>
-              <Input
-                id="member-department"
-                value={department}
-                onChange={(e) => setDepartment(e.target.value)}
-                className="rounded-none"
-              />
+              <DepartmentSelect id="member-department" value={department} onChange={setDepartment} />
             </div>
           </div>
           <div className="space-y-2">
@@ -1212,7 +1213,7 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
             </div>
             <div className="space-y-2">
               <Label htmlFor="invite-department" className="eyebrow text-navy/60">Department</Label>
-              <Input id="invite-department" value={department} onChange={(e) => setDepartment(e.target.value)} className="rounded-none" />
+              <DepartmentSelect id="invite-department" value={department} onChange={setDepartment} />
             </div>
           </div>
           <div className="space-y-2">

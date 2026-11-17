@@ -6,8 +6,16 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { X } from "lucide-react";
 
-export type ShareValue = { roles: string[]; users: Id<"users">[]; departments: string[] };
-export const EMPTY_SHARE: ShareValue = { roles: [], users: [], departments: [] };
+export type ShareValue = { roles: string[]; users: Id<"users">[]; departments: string[]; until: Record<string, number> };
+export const EMPTY_SHARE: ShareValue = { roles: [], users: [], departments: [], until: {} };
+
+/** End of the chosen day in Nairobi (23:59), as a timestamp. */
+export function endOfDay(iso: string) {
+  return new Date(`${iso}T23:59:00+03:00`).getTime();
+}
+export function isoDay(ts: number) {
+  return new Date(ts + 3 * 3600_000).toISOString().slice(0, 10);
+}
 
 export const SHARE_ROLES: [string, string][] = [
   ["ops", "Operations"],
@@ -54,10 +62,25 @@ export function SharePicker({ value, onChange, disabled }: { value: ShareValue; 
           <div className="flex flex-wrap gap-1.5">
             {value.users.map((id) => {
               const p = byId.get(id);
+              const until = value.until[id];
+              const { [id]: _drop, ...restUntil } = value.until;
+              void _drop;
               return (
-                <span key={id} className="inline-flex items-center gap-1 border border-navy/30 bg-paper px-2 py-1 text-[0.66rem] text-navy">
+                <span key={id} className="inline-flex flex-wrap items-center gap-1.5 border border-navy/30 bg-paper px-2 py-1 text-[0.66rem] text-navy">
                   {p?.name ?? "Member"}
-                  <button type="button" disabled={disabled} aria-label={`Remove ${p?.name ?? "member"}`} className="cursor-pointer text-navy/60 hover:text-navy" onClick={() => onChange({ ...value, users: value.users.filter((u) => u !== id) })}>
+                  <label className="inline-flex items-center gap-1 text-[0.6rem] text-muted-foreground">
+                    until
+                    <input
+                      type="date"
+                      disabled={disabled}
+                      min={isoDay(Date.now())}
+                      value={until ? isoDay(until) : ""}
+                      onChange={(e) => onChange({ ...value, until: e.target.value ? { ...value.until, [id]: endOfDay(e.target.value) } : restUntil })}
+                      aria-label={`Access for ${p?.name ?? "member"} ends on`}
+                      className="h-6 border border-border bg-card px-1 text-[0.6rem]"
+                    />
+                  </label>
+                  <button type="button" disabled={disabled} aria-label={`Remove ${p?.name ?? "member"}`} className="cursor-pointer text-navy/60 hover:text-navy" onClick={() => onChange({ ...value, users: value.users.filter((u) => u !== id), until: restUntil })}>
                     <X className="size-3" />
                   </button>
                 </span>
@@ -79,12 +102,13 @@ export function SharePicker({ value, onChange, disabled }: { value: ShareValue; 
           </ul>
         )}
         {query.trim() && matches.length === 0 && <p className="text-[0.62rem] text-muted-foreground">No member matches. People must be invited to the Hub first.</p>}
+        {value.users.length > 0 && <p className="text-[0.6rem] text-muted-foreground">Leave "until" empty for access with no end date. Access ends at midnight on the day chosen.</p>}
       </div>
 
       <div className="space-y-2">
         <p className="eyebrow text-navy/60">Departments</p>
         {targets.departments.length === 0 ? (
-          <p className="text-[0.62rem] text-muted-foreground">No departments yet. Set each member's department in Administration → Members.</p>
+          <p className="text-[0.62rem] text-muted-foreground">No departments yet. Add them in Administration → Departments.</p>
         ) : (
           <div className="grid gap-1.5 sm:grid-cols-2">
             {targets.departments.map((d) => (

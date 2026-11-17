@@ -203,6 +203,12 @@ const schema = defineSchema(
     favourites: defineTable({ userId: v.id("users"), documentId: v.id("documents"), at: v.number() })
       .index("by_user", ["userId"])
       .index("by_user_document", ["userId", "documentId"]),
+    /** The organisation's departments, managed in Administration. Members and sharing pick from this list. */
+    departments: defineTable({ name: v.string(), description: v.optional(v.string()), order: v.number(), createdAt: v.number() }).index("by_order", ["order"]),
+    /** Who opened a record that was shared with specific people, departments or roles. */
+    shareReceipts: defineTable({ documentId: v.id("documents"), userId: v.id("users"), firstOpenedAt: v.number(), lastOpenedAt: v.number(), opens: v.number() })
+      .index("by_document", ["documentId"])
+      .index("by_document_user", ["documentId", "userId"]),
     recentViews: defineTable({ userId: v.id("users"), documentId: v.id("documents"), at: v.number() })
       .index("by_user", ["userId"])
       .index("by_user_document", ["userId", "documentId"]),
@@ -245,6 +251,10 @@ const schema = defineSchema(
       accessRoles: v.optional(v.array(v.string())),
       /** Named people who may open the record. With roles and departments, these limit who sees it. */
       accessUsers: v.optional(v.array(v.id("users"))),
+      /** When a named person's access ends (timestamp), keyed by their account id. */
+      accessUntil: v.optional(v.record(v.string(), v.number())),
+      /** SHA-256 of the uploaded file, used to warn about duplicates. */
+      contentHash: v.optional(v.string()),
       /** Departments (as written on each member's profile) whose members may open the record. */
       accessDepartments: v.optional(v.array(v.string())),
       /** Set on records created by a folder or ZIP import, so a batch can be found together. */
@@ -275,7 +285,8 @@ const schema = defineSchema(
       .index("by_status", ["status"])
       .index("by_project", ["projectId"])
       .index("by_last_modified", ["lastModifiedAt"])
-      .index("by_classification", ["classification"]),
+      .index("by_classification", ["classification"])
+      .index("by_hash", ["contentHash"]),
 
     documentVersions: defineTable({
       documentId: v.id("documents"),

@@ -5,6 +5,10 @@ import { api } from "@/convex/_generated/api";
 import { AppShell } from "@/components/app-shell";
 import { CreateDocumentDialog } from "@/components/create-document-dialog";
 import { ImportDialog } from "@/components/import-dialog";
+import { BulkBar } from "@/components/bulk-bar";
+import { ImportedFolders } from "@/components/import-folders";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useAuth } from "@/hooks/use-auth";
 import {
   ClassificationBadge,
   DemoBadge,
@@ -51,6 +55,11 @@ export default function DocumentsPage() {
   const [sort, setSort] = useState<SortKey>("modified");
   const [layout, setLayout] = useState<"list" | "grid">("list");
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [importPath, setImportPath] = useState("");
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const { user } = useAuth();
+  const role = user?.role ?? "";
+  const toggle = (id: string) => setSelected((prev) => { const next = new Set(prev); if (next.has(id)) next.delete(id); else next.add(id); return next; });
 
   useEffect(() => {
     const timeout = setTimeout(() => setDebounced(term), 220);
@@ -75,7 +84,7 @@ export default function DocumentsPage() {
 
   const sorted = useMemo(() => {
     if (!documents) return [];
-    const copy = folder ? documents.filter((d) => folderOf(d) === folder) : [...documents];
+    const copy = documents.filter((d) => (!folder || folderOf(d) === folder) && (!importPath || d.sourcePath === importPath || (d.sourcePath ?? "").startsWith(`${importPath}/`)));
     switch (sort) {
       case "title":
         return copy.sort((a, b) => a.title.localeCompare(b.title));
@@ -88,7 +97,7 @@ export default function DocumentsPage() {
       default:
         return copy.sort((a, b) => b.lastModifiedAt - a.lastModifiedAt);
     }
-  }, [documents, sort, folder]);
+  }, [documents, sort, folder, importPath]);
 
   const activeFilters = [
     folder,
@@ -98,11 +107,13 @@ export default function DocumentsPage() {
     owner,
     projectId,
     view,
+    importPath,
   ].filter(Boolean).length;
 
   function clearAll() {
     setTerm("");
     setFolder("");
+    setImportPath("");
     setCategory("");
     setStatus("");
     setClassification("");
@@ -299,6 +310,7 @@ export default function DocumentsPage() {
                 onClear={() => setClassification("")}
               />
             )}
+            {importPath && <FilterChip label={`Folder: ${importPath}`} onClear={() => setImportPath("")} />}
             <button
               type="button"
               onClick={clearAll}
@@ -315,6 +327,12 @@ export default function DocumentsPage() {
         active={folder}
         onPick={(k) => setFolder(k === folder ? "" : k)}
       />
+
+      <ImportedFolders paths={(documents ?? []).map((d) => d.sourcePath)} active={importPath} onPick={setImportPath} />
+
+      {selected.size > 0 && (
+        <BulkBar ids={Array.from(selected)} role={role} archivedView={folder === "15" || view === "archived"} onClear={() => setSelected(new Set())} />
+      )}
 
       <div className="mt-4 flex items-center justify-between">
         <p className="text-[0.7rem] text-muted-foreground">
@@ -359,6 +377,14 @@ export default function DocumentsPage() {
           <table className="w-full min-w-[820px] border-collapse text-left">
             <thead>
               <tr className="border-b border-border bg-card/60">
+                <th className="w-8 px-3 py-2.5">
+                  <Checkbox
+                    aria-label="Select all shown"
+                    checked={sorted.length > 0 && sorted.every((d) => selected.has(d._id))}
+                    onCheckedChange={(c) => setSelected(c === true ? new Set(sorted.map((d) => d._id)) : new Set())}
+                    className="size-3.5"
+                  />
+                </th>
                 {["Record", "Collection", "Owner", "Version", "Status", "Modified"].map(
                   (h) => (
                     <th
@@ -373,7 +399,7 @@ export default function DocumentsPage() {
             </thead>
             <tbody>
               {sorted.map((doc) => (
-                <DocumentRow key={doc._id} doc={doc} />
+                <DocumentRow key={doc._id} doc={doc} checked={selected.has(doc._id)} onToggle={() => toggle(doc._id)} />
               ))}
             </tbody>
           </table>
@@ -381,10 +407,16 @@ export default function DocumentsPage() {
       ) : (
         <div className="mt-4 grid gap-px border border-border bg-border sm:grid-cols-2 xl:grid-cols-3">
           {sorted.map((doc) => (
+            <div key={doc._id} className="relative bg-card">
+            <Checkbox
+              aria-label={`Select ${doc.title}`}
+              checked={selected.has(doc._id)}
+              onCheckedChange={() => toggle(doc._id)}
+              className="absolute left-2 top-2 z-10 size-3.5 bg-card"
+            />
             <Link
-              key={doc._id}
               to={`/documents/${doc._id}`}
-              className="group flex flex-col justify-between bg-card p-5 transition-colors hover:bg-paper"
+              className="group flex h-full flex-col justify-between bg-card p-5 transition-colors hover:bg-paper"
             >
               <div>
                 <div className="flex items-start justify-between gap-3">
@@ -409,6 +441,7 @@ export default function DocumentsPage() {
                 </span>
               </div>
             </Link>
+            </div>
           ))}
         </div>
       )}
@@ -427,9 +460,12 @@ function FilterChip({ label, onClear }: { label: string; onClear: () => void }) 
   );
 }
 
-function DocumentRow({ doc }: { doc: DocumentItem }) {
+function DocumentRow({ doc, checked, onToggle }: { doc: DocumentItem; checked: boolean; onToggle: () => void }) {
   return (
-    <tr className="group border-b border-border last:border-b-0 hover:bg-card/60">
+    <tr className={cn("group border-b border-border last:border-b-0 hover:bg-card/60", checked && "bg-[#33CC7A]/10")}>
+      <td className="px-3 py-3.5 align-top">
+        <Checkbox aria-label={`Select ${doc.title}`} checked={checked} onCheckedChange={onToggle} className="mt-1 size-3.5" />
+      </td>
       <td className="px-3 py-3.5 align-top">
         <Link to={`/documents/${doc._id}`} className="flex items-start gap-3">
           <FileTypeMark format={doc.fileFormat} className="mt-0.5 hidden sm:flex" />
@@ -442,6 +478,8 @@ function DocumentRow({ doc }: { doc: DocumentItem }) {
             </span>
             <span className="mt-0.5 block font-mono text-[0.6rem] text-muted-foreground">
               {doc.ref}
+              {doc.sourcePath && <span className="ml-2 font-sans">· {doc.sourcePath}</span>}
+              {doc.shared && <span className="ml-2 font-sans text-[#1A8F52]">· Shared</span>}
             </span>
             <span className="mt-1 block max-w-xl text-[0.68rem] leading-5 text-muted-foreground">
               {doc.description}

@@ -1,4 +1,4 @@
-import { EMPTY_SHARE, SHARE_ROLES, SharePicker, shareCount, type ShareValue } from "@/components/share-picker";
+import { EMPTY_SHARE, SHARE_ROLES, SharePicker, isoDay, shareCount, type ShareValue } from "@/components/share-picker";
 import { useEffect, useRef, useState, lazy, Suspense } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import type { Id } from "@/convex/_generated/dataModel";
@@ -1833,7 +1833,12 @@ function DocumentSharing({ documentId, canManage }: { documentId: Id<"documents"
   const [value, setValue] = useState<ShareValue>(EMPTY_SHARE);
   const [busy, setBusy] = useState(false);
   if (!details) return null;
-  const current: ShareValue = { roles: details.roles, users: details.people.map((p) => p._id), departments: details.departments };
+  const current: ShareValue = {
+    roles: details.roles,
+    users: details.people.filter((p) => !p.expired).map((p) => p._id),
+    departments: details.departments,
+    until: Object.fromEntries(details.people.filter((p) => p.until && !p.expired).map((p) => [p._id, p.until as number])),
+  };
   const shared = shareCount(current) > 0;
   return (
     <div className="mt-3 space-y-2 border-t border-border pt-3">
@@ -1841,12 +1846,34 @@ function DocumentSharing({ documentId, canManage }: { documentId: Id<"documents"
       <p className="font-display text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-navy/60">Shared with</p>
       {shared ? (
         <ul className="space-y-1 text-[0.64rem] text-navy">
-          {details.people.map((p) => <li key={p._id}>{p.name}<span className="text-muted-foreground"> · {p.email}</span></li>)}
+          {details.people.map((p) => (
+            <li key={p._id} className={p.expired ? "text-muted-foreground line-through" : undefined}>
+              {p.name}
+              <span className="text-muted-foreground"> · {p.until ? `${p.expired ? "ended" : "until"} ${isoDay(p.until)}` : p.email}</span>
+            </li>
+          ))}
           {details.departments.map((d) => <li key={d}>{d} department</li>)}
           {details.roles.map((r) => <li key={r}>{SHARE_ROLES.find(([k]) => k === r)?.[1] ?? r}</li>)}
         </ul>
       ) : (
         <p className="text-[0.62rem] text-muted-foreground">No one specific: the classification default applies.</p>
+      )}
+      {details.canManage && shared && (
+        <div className="space-y-1 pt-1">
+          <p className="font-display text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-navy/60">Opened by</p>
+          {details.receipts.length === 0 ? (
+            <p className="text-[0.62rem] text-muted-foreground">No one it was shared with has opened it yet.</p>
+          ) : (
+            <ul className="space-y-1 text-[0.62rem] text-navy">
+              {details.receipts.map((r) => (
+                <li key={r.userId}>
+                  {r.name}
+                  <span className="text-muted-foreground"> · first {formatDateTime(r.firstOpenedAt)}{r.opens > 1 ? ` · ${r.opens} times, last ${formatDateTime(r.lastOpenedAt)}` : ""}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       )}
       {canManage && !editing && (
         <Button size="sm" variant="outline" className="w-full cursor-pointer rounded-none border-navy text-[0.62rem] text-navy hover:bg-navy hover:text-paper" onClick={() => { setValue(current); setEditing(true); }}>
@@ -1860,7 +1887,7 @@ function DocumentSharing({ documentId, canManage }: { documentId: Id<"documents"
             <Button size="sm" disabled={busy} className="flex-1 cursor-pointer rounded-none bg-deep-navy text-[0.62rem] text-paper hover:bg-navy" onClick={async () => {
               setBusy(true);
               try {
-                await save({ documentIds: [documentId], accessRoles: value.roles, accessUsers: value.users, accessDepartments: value.departments });
+                await save({ documentIds: [documentId], accessRoles: value.roles, accessUsers: value.users, accessDepartments: value.departments, accessUntil: value.until });
                 toast.success("Sharing updated.");
                 setEditing(false);
               } catch (error) {
