@@ -107,6 +107,9 @@ export async function docxToMarkdown(file: File): Promise<string> {
   const { value: html } = await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() });
   const td = new TurndownService({ headingStyle: "atx", bulletListMarker: "-", codeBlockStyle: "fenced" });
   td.use(gfm.gfm);
+  // Keep blanks such as [ ] and [date] readable: the escapes Turndown adds break the Hub's fill-in fields.
+  const escape = td.escape.bind(td);
+  td.escape = (text: string) => escape(text).replace(/\\([[\]])/g, "$1");
   // Word tables often have no header row; promote the first row so they stay Markdown tables.
   const dom = new DOMParser().parseFromString(`<body>${html}</body>`, "text/html");
   dom.querySelectorAll("table").forEach((table) => {
