@@ -4,4 +4,6 @@ import { internal } from "./_generated/api";
 const crons = cronJobs();
 // Review dates, renewals, data requests and retention: once a day at 06:00 East Africa Time.
 crons.daily("daily reminders", { hourUTC: 3, minuteUTC: 0 }, internal.work.dailyReminders, {});
+// Access shared with a person until a set date: removed once the date has passed.
+crons.daily("expire shared access", { hourUTC: 21, minuteUTC: 5 }, internal.documents.expireAccess, {});
 export default crons;

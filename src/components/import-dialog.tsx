@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type DragEvent } from "react";
 import { Link } from "react-router";
-import { useMutation, useQuery } from "convex/react";
+import { useConvex, useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { toast } from "sonner";
@@ -12,7 +12,8 @@ import { Progress } from "@/components/ui/progress";
 import { CATEGORIES } from "@/lib/taxonomy";
 import { useAuth } from "@/hooks/use-auth";
 import { EMPTY_SHARE, SharePicker, type ShareValue } from "@/components/share-picker";
-import { FolderUp, Loader2 } from "lucide-react";
+import { FolderUp, HardDrive, Loader2 } from "lucide-react";
+import { driveConfigured, pickFromDrive } from "@/lib/google-drive";
 import { cn } from "@/lib/utils";
 
 const ALLOWED = ["pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "csv", "txt", "md", "png", "jpg", "jpeg", "webp", "svg"];
@@ -31,7 +32,14 @@ type Entry = {
   reason?: string;
   documentId?: Id<"documents">;
   ref?: string;
+  hash?: string;
+  duplicate?: { ref: string; title: string; documentId: Id<"documents"> | null; how: string };
 };
+
+async function sha256(blob: Blob) {
+  const digest = await crypto.subtle.digest("SHA-256", await blob.arrayBuffer());
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
 
 const extOf = (name: string) => name.split(".").pop()?.toLowerCase() ?? "";
 const folderOf = (path: string) => path.split("/").slice(0, -1).join("/");
@@ -138,6 +146,9 @@ export function ImportDialog() {
   const [projectId, setProjectId] = useState("");
   const [share, setShare] = useState<ShareValue>(EMPTY_SHARE);
   const [dragging, setDragging] = useState(false);
+  const [skipDuplicates, setSkipDuplicates] = useState(true);
+  const [checking, setChecking] = useState(0);
+  const convex = useConvex();
   const cancel = useRef(false);
   const folderInput = useRef<HTMLInputElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -146,7 +157,9 @@ export function ImportDialog() {
   const uploadUrl = useMutation(api.documents.generateUploadUrl);
   const importFile = useMutation(api.documents.importFile);
 
-  const ready = entries.filter((e) => e.status === "ready");
+  const isSkippedDuplicate = (e: Entry) => skipDuplicates && Boolean(e.duplicate);
+  const ready = entries.filter((e) => e.status === "ready" && !isSkippedDuplicate(e));
+  const duplicates = entries.filter((e) => e.status === "ready" && e.duplicate);
   const done = entries.filter((e) => e.status === "done");
   const failed = entries.filter((e) => e.status === "error");
   const skipped = entries.filter((e) => e.status === "skipped");
@@ -155,11 +168,58 @@ export function ImportDialog() {
 
   if (!CONTRIBUTORS.includes(role)) return null;
 
+  /** Fingerprint each new file and ask the Hub which ones it already has. */
+  const checkDuplicates = async (fresh: Entry[], earlier: Entry[]) => {
+    const todo = fresh.filter((e) => e.status === "ready");
+    if (!todo.length) return;
+    setChecking(todo.length);
+    const seen = new Map(earlier.filter((e) => e.hash).map((e) => [e.hash!, e]));
+    const hashed: { key: string; hash: string; name: string; size: number }[] = [];
+    for (const e of todo) {
+      try {
+        const blob = await e.load();
+        const hash = await sha256(blob);
+        const size = e.size || blob.size;
+        const twin = seen.get(hash);
+        patch(e.key, { hash, size, ...(twin ? { duplicate: { ref: "this batch", title: twin.name, documentId: null, how: "same file twice in this import" } } : {}) });
+        if (!twin) seen.set(hash, e);
+        hashed.push({ key: e.key, hash, name: e.name, size });
+      } catch {
+        /* Unreadable here; it will report its own error at import. */
+      }
+      setChecking((n) => Math.max(0, n - 1));
+    }
+    try {
+      for (let i = 0; i < hashed.length; i += 100) {
+        const hits = await convex.query(api.documents.findDuplicates, { files: hashed.slice(i, i + 100) });
+        for (const h of hits) patch(h.key, { duplicate: { ref: h.ref, title: h.title, documentId: h.documentId, how: h.how } });
+      }
+    } catch {
+      toast.warning("Couldn't check for duplicates; the files can still be imported.");
+    }
+    setChecking(0);
+  };
+
+  const addDrive = async () => {
+    setReading(true);
+    try {
+      const files = await pickFromDrive();
+      const next = files.map((f) => makeEntry(f.path, f.size, f.load));
+      setEntries((prev) => [...prev, ...next]);
+      void checkDuplicates(next, entries);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Couldn't open Google Drive.");
+    } finally {
+      setReading(false);
+    }
+  };
+
   const add = async (files: File[]) => {
     if (!files.length) return;
     setReading(true);
     try {
       const next = await fromFiles(files);
+      void checkDuplicates(next, entries);
       setEntries((prev) => {
         const all = [...prev, ...next];
         if (all.filter((e) => e.status === "ready").length > MAX_FILES) toast.warning(`Up to ${MAX_FILES} files at a time; import the rest in another batch.`);
@@ -210,6 +270,8 @@ export function ImportDialog() {
             accessRoles: share.roles,
             accessUsers: share.users,
             accessDepartments: share.departments,
+            accessUntil: share.until,
+            contentHash: entry.hash,
           });
           patch(entry.key, { status: "done", documentId: result.documentId, ref: result.ref });
         } catch (error) {
@@ -255,11 +317,22 @@ export function ImportDialog() {
               <div className="flex flex-wrap justify-center gap-2">
                 <Button type="button" size="sm" disabled={running || reading} onClick={() => folderInput.current?.click()} className="cursor-pointer rounded-none bg-navy text-[0.7rem] text-paper hover:bg-deep-navy">Choose a folder</Button>
                 <Button type="button" size="sm" variant="outline" disabled={running || reading} onClick={() => fileInput.current?.click()} className="cursor-pointer rounded-none border-navy text-[0.7rem] text-navy">Choose ZIP or files</Button>
+                <Button type="button" size="sm" variant="outline" disabled={running || reading || !driveConfigured} title={driveConfigured ? "Pick files and folders from Google Drive" : "Google Drive isn't connected yet: an administrator adds the Google keys in Vercel"} onClick={() => void addDrive()} className="cursor-pointer rounded-none border-navy text-[0.7rem] text-navy">
+                  <HardDrive className="mr-1.5 size-3.5" /> From Google Drive
+                </Button>
               </div>
+              {!driveConfigured && <p className="text-[0.6rem] text-muted-foreground">Google Drive isn't connected yet. Until it is, download a Drive folder as a ZIP and choose it here.</p>}
               <p className="text-[0.6rem] leading-4 text-muted-foreground">PDF, Word, Excel, PowerPoint, CSV, text and images, up to 25 MB each and 500 per batch. Google Docs shortcuts must be downloaded from Drive first.</p>
             </div>
 
             {reading && <p className="flex items-center gap-2 text-[0.7rem] text-muted-foreground"><Loader2 className="size-3.5 animate-spin" /> Reading files…</p>}
+            {checking > 0 && <p className="flex items-center gap-2 text-[0.7rem] text-muted-foreground"><Loader2 className="size-3.5 animate-spin" /> Checking for files already in the Hub… {checking} left</p>}
+            {duplicates.length > 0 && (
+              <label className="flex items-start gap-2 border-l-2 border-amber-500 bg-amber-50 px-3 py-2 text-[0.68rem] text-navy">
+                <Checkbox checked={skipDuplicates} disabled={running} onCheckedChange={(c) => setSkipDuplicates(c === true)} className="mt-0.5 size-3.5" />
+                <span>{duplicates.length} {duplicates.length === 1 ? "file is" : "files are"} already in the Hub. Skip {duplicates.length === 1 ? "it" : "them"} (recommended)</span>
+              </label>
+            )}
 
             {entries.length > 0 && (
               <div className="space-y-2">
@@ -277,12 +350,18 @@ export function ImportDialog() {
                       <div className="min-w-0">
                         <p className={cn("truncate font-medium", e.status === "skipped" ? "text-muted-foreground line-through" : "text-navy")}>{e.name}</p>
                         <p className="truncate text-[0.6rem] text-muted-foreground">{folderOf(e.path) || "Top level"}{e.size ? ` · ${kb(e.size)}` : ""}{e.reason ? ` · ${e.reason}` : ""}</p>
+                        {e.duplicate && e.status !== "done" && (
+                          <p className="truncate text-[0.6rem] text-amber-700">
+                            Already in the Hub ({e.duplicate.how}):{" "}
+                            {e.duplicate.documentId ? <Link to={`/documents/${e.duplicate.documentId}`} target="_blank" className="underline">{e.duplicate.ref} · {e.duplicate.title}</Link> : `${e.duplicate.ref === "this batch" ? "" : `${e.duplicate.ref} · `}${e.duplicate.title}`}
+                          </p>
+                        )}
                       </div>
                       <span className="shrink-0 text-[0.58rem] font-semibold uppercase tracking-[0.08em]">
                         {e.status === "done" && e.documentId ? <Link to={`/documents/${e.documentId}`} className="text-[#1A8F52] underline" target="_blank">{e.ref}</Link>
                           : e.status === "uploading" ? <Loader2 className="size-3.5 animate-spin text-navy" />
                           : e.status === "error" ? <span className="text-red-700">Failed</span>
-                          : e.status === "skipped" ? <span className="text-muted-foreground">Skipped</span>
+                          : e.status === "skipped" || isSkippedDuplicate(e) ? <span className="text-muted-foreground">Skipped</span>
                           : <button type="button" disabled={running} className="cursor-pointer text-muted-foreground hover:text-navy" onClick={() => setEntries((prev) => prev.filter((x) => x.key !== e.key))}>Remove</button>}
                       </span>
                     </li>
@@ -337,8 +416,8 @@ export function ImportDialog() {
           {running ? (
             <Button type="button" variant="outline" className="cursor-pointer rounded-none" onClick={() => { cancel.current = true; }}>Stop after current files</Button>
           ) : (
-            <Button type="button" disabled={ready.length === 0 || reading} onClick={() => void run()} className="cursor-pointer rounded-none bg-navy font-display text-[0.72rem] font-semibold text-paper hover:bg-deep-navy">
-              Import {ready.length} {ready.length === 1 ? "file" : "files"}
+            <Button type="button" disabled={ready.length === 0 || reading || checking > 0} onClick={() => void run()} className="cursor-pointer rounded-none bg-navy font-display text-[0.72rem] font-semibold text-paper hover:bg-deep-navy">
+              {checking > 0 ? "Checking…" : `Import ${ready.length} ${ready.length === 1 ? "file" : "files"}`}
             </Button>
           )}
           {!running && entries.length > 0 && <Button type="button" variant="ghost" className="cursor-pointer rounded-none" onClick={reset}>Clear list</Button>}

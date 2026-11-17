@@ -1,6 +1,6 @@
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
-import { mutation, query } from "./_generated/server";
+import { internalMutation, mutation, query } from "./_generated/server";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import {
@@ -12,12 +12,14 @@ import {
   canReadDocument,
   canReview,
   getViewer,
+  grantLive,
   isPrivileged,
   logAudit,
   type Viewer,
 } from "./access";
 import { classificationValidator, documentStatusValidator } from "./schema";
 import { defined } from "./utils";
+import { departmentNames } from "./departments";
 
 const CATEGORY_PREFIX: Record<string, string> = {
   governance: "GOV",
@@ -146,7 +148,10 @@ const itemShape = (doc: {
   publishedAt?: number;
   legalHold?: boolean;
   accessRoles?: string[];
+  accessUsers?: Id<"users">[];
+  accessDepartments?: string[];
   folder?: string;
+  sourcePath?: string;
 }) => ({
   _id: doc._id,
   title: doc.title,
@@ -173,6 +178,8 @@ const itemShape = (doc: {
   legalHold: doc.legalHold ?? false,
   accessRoles: doc.accessRoles ?? [],
   folder: doc.folder ?? null,
+  sourcePath: doc.sourcePath ?? null,
+  shared: (doc.accessRoles?.length ?? 0) + (doc.accessUsers?.length ?? 0) + (doc.accessDepartments?.length ?? 0) > 0,
 });
 
 export const list = query({
@@ -189,8 +196,9 @@ export const list = query({
   handler: async (ctx, args) => {
     const viewer = await getViewer(ctx);
     if (!viewer) return [];
-    const all = await ctx.db.query("documents").take(600);
-    const limit = Math.min(args.limit ?? 200, 300);
+    // Newest first, so recent imports always appear.
+    const all = await ctx.db.query("documents").withIndex("by_last_modified").order("desc").take(800);
+    const limit = Math.min(args.limit ?? 200, 800);
     const search = (args.q ?? "").trim().toLowerCase();
 
     const filtered = all.filter((doc) => {
@@ -1445,7 +1453,7 @@ const IMPORT_GRANT_ROLES = ["admin", "ceo", "ops", "lead", "manager", "finance",
 
 async function cleanGrants(
   ctx: MutationCtx,
-  grants: { accessRoles?: string[]; accessUsers?: Id<"users">[]; accessDepartments?: string[] },
+  grants: { accessRoles?: string[]; accessUsers?: Id<"users">[]; accessDepartments?: string[]; accessUntil?: Record<string, number> },
 ) {
   const accessRoles = Array.from(new Set(grants.accessRoles ?? [])).filter((r) => IMPORT_GRANT_ROLES.includes(r));
   const accessUsers: Id<"users">[] = [];
@@ -1456,7 +1464,12 @@ async function cleanGrants(
   const accessDepartments = Array.from(
     new Map((grants.accessDepartments ?? []).map((d) => d.trim()).filter(Boolean).map((d) => [d.toLowerCase(), d.slice(0, 80)])).values(),
   );
-  return { accessRoles, accessUsers, accessDepartments };
+  const accessUntil: Record<string, number> = {};
+  for (const id of accessUsers) {
+    const end = grants.accessUntil?.[id];
+    if (end && end > Date.now()) accessUntil[id] = end;
+  }
+  return { accessRoles, accessUsers, accessDepartments, accessUntil };
 }
 
 /** People and departments a record can be shared with. Super Administrators and the CEO only. */
@@ -1466,14 +1479,13 @@ export const shareTargets = query({
     const viewer = await getViewer(ctx);
     if (!viewer || !isPrivileged(viewer.role)) return { canShare: false, people: [], departments: [] };
     const users = (await ctx.db.query("users").take(500)).filter((u) => u.role && !u.accessRevoked && !u.isAnonymous);
-    const departments = new Map<string, string>();
-    for (const u of users) if (u.department?.trim()) departments.set(u.department.trim().toLowerCase(), u.department.trim());
+    const { names } = await departmentNames(ctx);
     return {
       canShare: true,
       people: users
         .map((u) => ({ _id: u._id, name: u.name ?? u.email ?? "Member", email: u.email ?? "", department: u.department ?? "", role: (u.role as string) ?? "" }))
         .sort((a, b) => a.name.localeCompare(b.name)),
-      departments: Array.from(departments.values()).sort((a, b) => a.localeCompare(b)),
+      departments: names,
     };
   },
 });
@@ -1488,9 +1500,21 @@ export const accessDetails = query({
     const people = [];
     for (const id of doc.accessUsers ?? []) {
       const u = await ctx.db.get(id);
-      if (u) people.push({ _id: u._id, name: u.name ?? u.email ?? "Member", email: u.email ?? "" });
+      if (u) people.push({ _id: u._id, name: u.name ?? u.email ?? "Member", email: u.email ?? "", until: doc.accessUntil?.[id] ?? null, expired: !grantLive(doc.accessUntil, id) });
+    }
+    // Read receipts: shown only to the people who manage sharing.
+    const receipts = [];
+    if (isPrivileged(viewer.role)) {
+      const rows = await ctx.db.query("shareReceipts").withIndex("by_document", (q) => q.eq("documentId", documentId)).take(300);
+      for (const r of rows) {
+        const u = await ctx.db.get(r.userId);
+        receipts.push({ userId: r.userId, name: u?.name ?? u?.email ?? "Member", firstOpenedAt: r.firstOpenedAt, lastOpenedAt: r.lastOpenedAt, opens: r.opens });
+      }
+      receipts.sort((a, b) => b.lastOpenedAt - a.lastOpenedAt);
     }
     return {
+      canManage: isPrivileged(viewer.role),
+      receipts,
       roles: doc.accessRoles ?? [],
       people,
       departments: doc.accessDepartments ?? [],
@@ -1507,6 +1531,7 @@ export const setAccess = mutation({
     accessRoles: v.array(v.string()),
     accessUsers: v.array(v.id("users")),
     accessDepartments: v.array(v.string()),
+    accessUntil: v.optional(v.record(v.string(), v.number())),
   },
   handler: async (ctx, args) => {
     const viewer = await requireViewer(ctx);
@@ -1559,6 +1584,8 @@ export const importFile = mutation({
     accessRoles: v.optional(v.array(v.string())),
     accessUsers: v.optional(v.array(v.id("users"))),
     accessDepartments: v.optional(v.array(v.string())),
+    accessUntil: v.optional(v.record(v.string(), v.number())),
+    contentHash: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const viewer = await requireViewer(ctx);
@@ -1580,7 +1607,7 @@ export const importFile = mutation({
     const retention = RETENTION_DEFAULT[args.category] ?? { category: "Administrative records", years: 5 };
     const project = args.projectId ? await ctx.db.get(args.projectId) : null;
     // Only the Super Administrator or CEO can share at import; for others the classification default applies.
-    const grants = isPrivileged(viewer.role) ? await cleanGrants(ctx, args) : { accessRoles: [], accessUsers: [], accessDepartments: [] };
+    const grants = isPrivileged(viewer.role) ? await cleanGrants(ctx, args) : { accessRoles: [], accessUsers: [], accessDepartments: [], accessUntil: {} };
     const publish = args.publish && canPublish(viewer.role);
     const content = (args.content ?? "").slice(0, 300_000);
     const fileText = (args.fileText ?? "").replace(/\s+/g, " ").slice(0, 200_000);
@@ -1615,6 +1642,7 @@ export const importFile = mutation({
       lastModifiedAt: now,
       publishedAt: publish ? now : undefined,
       importBatch: args.batch.slice(0, 60),
+      contentHash: args.contentHash && /^[a-f0-9]{64}$/.test(args.contentHash) ? args.contentHash : undefined,
       sourcePath: path || undefined,
       ...grants,
       demo: false,
@@ -1637,5 +1665,100 @@ export const importFile = mutation({
       detail: `${path ? `${path}/` : ""}${args.fileName} (${Math.round(args.fileSize / 1024)} KB)`,
     });
     return { documentId: id, ref };
+  },
+});
+
+/** Files already in the Hub, matched by their SHA-256 fingerprint, or by name and size for older records. */
+export const findDuplicates = query({
+  args: { files: v.array(v.object({ key: v.string(), hash: v.string(), name: v.string(), size: v.number() })) },
+  handler: async (ctx, { files }) => {
+    const viewer = await getViewer(ctx);
+    if (!viewer) return [];
+    const out: { key: string; ref: string; title: string; documentId: Id<"documents"> | null; how: "same file" | "same name and size" }[] = [];
+    let byName: Map<string, { ref: string; title: string; _id: Id<"documents">; ok: boolean }> | null = null;
+    for (const f of files.slice(0, 500)) {
+      const hit = /^[a-f0-9]{64}$/.test(f.hash)
+        ? await ctx.db.query("documents").withIndex("by_hash", (q) => q.eq("contentHash", f.hash)).first()
+        : null;
+      if (hit && hit.status !== "archived") {
+        const ok = canReadDocument(viewer, hit, viewer.policy);
+        out.push({ key: f.key, ref: hit.ref, title: ok ? hit.title : "a record you can't open", documentId: ok ? hit._id : null, how: "same file" });
+        continue;
+      }
+      if (!byName) {
+        byName = new Map();
+        for (const d of await ctx.db.query("documents").withIndex("by_last_modified").order("desc").take(1500)) {
+          if (d.fileName && d.fileSize && d.status !== "archived") byName.set(`${d.fileName.toLowerCase()}#${d.fileSize}`, { ref: d.ref, title: d.title, _id: d._id, ok: canReadDocument(viewer, d, viewer.policy) });
+        }
+      }
+      const m = byName.get(`${f.name.toLowerCase()}#${f.size}`);
+      if (m) out.push({ key: f.key, ref: m.ref, title: m.ok ? m.title : "a record you can't open", documentId: m.ok ? m._id : null, how: "same name and size" });
+    }
+    return out;
+  },
+});
+
+/** Act on many records at once: publish, archive, restore or move to another collection. */
+export const bulkAction = mutation({
+  args: {
+    documentIds: v.array(v.id("documents")),
+    action: v.union(v.literal("publish"), v.literal("archive"), v.literal("restore"), v.literal("move")),
+    category: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const viewer = await requireViewer(ctx);
+    if (args.documentIds.length > 500) throw new Error("Choose up to 500 records at a time.");
+    if (args.action === "move" && !args.category) throw new Error("Choose the collection to move them to.");
+    const now = Date.now();
+    let done = 0;
+    const skipped: string[] = [];
+    for (const id of args.documentIds) {
+      const doc = await ctx.db.get(id);
+      if (!doc || !canReadDocument(viewer, doc, viewer.policy)) continue;
+      if (args.action === "move") {
+        if (!canEditDocument(viewer, doc, viewer.policy, viewer.userId)) { skipped.push(`${doc.ref}: you can't edit it`); continue; }
+        if (doc.category === args.category) continue;
+        await ctx.db.patch(id, { category: args.category!, folder: undefined, lastModifiedAt: now, lastModifiedBy: viewer.name });
+        await logAudit(ctx, { actor: viewer.name, actorId: viewer.userId, action: "document.moved", targetType: "document", targetId: doc.ref, detail: `${doc.category} → ${args.category}` });
+      } else if (args.action === "publish") {
+        if (!canPublish(viewer.role)) throw new Error("Your role does not permit publication.");
+        if (doc.status === "published") continue;
+        // Reviewers publish approved records; the Super Administrator and CEO may publish drafts directly.
+        if (doc.status !== "approved" && !isPrivileged(viewer.role)) { skipped.push(`${doc.ref}: needs approval first`); continue; }
+        if (doc.status === "archived") { skipped.push(`${doc.ref}: archived`); continue; }
+        await ctx.db.patch(id, { status: "published", publishedAt: now, version: doc.version.startsWith("0.") ? "1.0" : doc.version, lastModifiedAt: now, lastModifiedBy: viewer.name });
+        await logAudit(ctx, { actor: viewer.name, actorId: viewer.userId, action: "document.published", targetType: "document", targetId: doc.ref, detail: `${doc.title} (bulk)` });
+      } else if (args.action === "archive") {
+        if (!canPublish(viewer.role)) throw new Error("Your role does not permit archive actions.");
+        if (doc.legalHold) { skipped.push(`${doc.ref}: under legal hold`); continue; }
+        if (doc.status === "archived") continue;
+        await ctx.db.patch(id, { status: "archived", archivedAt: now, lastModifiedAt: now, lastModifiedBy: viewer.name });
+        await logAudit(ctx, { actor: viewer.name, actorId: viewer.userId, action: "document.archived", targetType: "document", targetId: doc.ref, detail: `${doc.title} (bulk)` });
+      } else {
+        if (!canPublish(viewer.role)) throw new Error("Your role does not permit archive actions.");
+        if (doc.status !== "archived") continue;
+        await ctx.db.patch(id, { status: "draft", archivedAt: undefined, lastModifiedAt: now, lastModifiedBy: viewer.name });
+        await logAudit(ctx, { actor: viewer.name, actorId: viewer.userId, action: "document.restored", targetType: "document", targetId: doc.ref, detail: `${doc.title} (bulk)` });
+      }
+      done++;
+    }
+    return { done, skipped };
+  },
+});
+
+/** Daily: take away a named person's access once its end date has passed. */
+export const expireAccess = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const now = Date.now();
+    const docs = await ctx.db.query("documents").take(5000);
+    for (const doc of docs) {
+      const until = doc.accessUntil ?? {};
+      const ended = Object.entries(until).filter(([, end]) => end <= now).map(([id]) => id);
+      if (!ended.length) continue;
+      const nextUntil = Object.fromEntries(Object.entries(until).filter(([id]) => !ended.includes(id)));
+      await ctx.db.patch(doc._id, { accessUsers: (doc.accessUsers ?? []).filter((id) => !ended.includes(id)), accessUntil: nextUntil });
+      await logAudit(ctx, { actor: "System", action: "permission.access_expired", targetType: "document", targetId: doc.ref, detail: `${ended.length} ${ended.length === 1 ? "person's" : "people's"} access ended` });
+    }
   },
 });

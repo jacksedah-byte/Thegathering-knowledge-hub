@@ -35,8 +35,17 @@ export const recordView = mutation({
     const viewer = await getViewer(ctx);
     if (!viewer) return;
     const row = await ctx.db.query("recentViews").withIndex("by_user_document", (q) => q.eq("userId", viewer.userId).eq("documentId", documentId)).first();
-    if (row) await ctx.db.patch(row._id, { at: Date.now() });
-    else await ctx.db.insert("recentViews", { userId: viewer.userId, documentId, at: Date.now() });
+    const now = Date.now();
+    if (row) await ctx.db.patch(row._id, { at: now });
+    else await ctx.db.insert("recentViews", { userId: viewer.userId, documentId, at: now });
+    // Read receipt, for records shared with specific people, departments or roles.
+    const doc = await ctx.db.get(documentId);
+    const shared = doc && (doc.accessRoles?.length || doc.accessUsers?.length || doc.accessDepartments?.length);
+    if (shared && doc.createdBy !== viewer.userId) {
+      const receipt = await ctx.db.query("shareReceipts").withIndex("by_document_user", (q) => q.eq("documentId", documentId).eq("userId", viewer.userId)).first();
+      if (receipt) await ctx.db.patch(receipt._id, { lastOpenedAt: now, opens: receipt.opens + 1 });
+      else await ctx.db.insert("shareReceipts", { documentId, userId: viewer.userId, firstOpenedAt: now, lastOpenedAt: now, opens: 1 });
+    }
   },
 });
 
