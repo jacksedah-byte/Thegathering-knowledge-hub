@@ -64,21 +64,47 @@ export function isPrivileged(role: string) {
  * interface. The Super Administrator always has full access; everyone else
  * follows the access policy set in Administration > Access levels.
  */
+/** Who is asking: a role on its own, or a signed-in person (role, account and department). */
+export type Who = string | { role: string; userId?: Id<"users">; department?: string };
+
+function whoOf(who: Who) {
+  return typeof who === "string" ? { role: who, userId: undefined, department: "" } : { role: who.role, userId: who.userId, department: who.department ?? "" };
+}
+
+export function sameDepartment(a?: string, b?: string) {
+  return Boolean(a && b && a.trim().toLowerCase() === b.trim().toLowerCase());
+}
+
 export function canReadDocument(
-  role: string,
+  who: Who,
   doc: {
     classification: string;
     category: string;
     accessRoles?: string[];
+    accessUsers?: Id<"users">[];
+    accessDepartments?: string[];
+    createdBy?: Id<"users">;
     owner?: string;
   },
   policy?: Policy,
 ): boolean {
+  const { role, userId, department } = whoOf(who);
   if (role === "admin") return true;
+  // The person who added a record can always open it.
+  if (userId && doc.createdBy === userId) return true;
 
-  // A document shared with named roles is visible to those roles only.
-  const grants = doc.accessRoles ?? [];
-  if (grants.length > 0) return grants.includes(role) || role === "ceo";
+  // A document shared with named roles, people or departments is visible to them only.
+  const roles = doc.accessRoles ?? [];
+  const people = doc.accessUsers ?? [];
+  const departments = doc.accessDepartments ?? [];
+  if (roles.length > 0 || people.length > 0 || departments.length > 0) {
+    return (
+      role === "ceo" ||
+      roles.includes(role) ||
+      Boolean(userId && people.includes(userId)) ||
+      departments.some((d) => sameDepartment(d, department))
+    );
+  }
 
   // Functional leads always see their own area's records.
   const area = FUNCTION_AREAS[role];
@@ -93,15 +119,17 @@ export function canReadDocument(
 
 /** May this role change the document (new versions, files, submitting it)? */
 export function canEditDocument(
-  role: string,
-  doc: { classification: string; category: string; accessRoles?: string[]; editRestricted?: boolean; editors?: Id<"users">[] },
+  who: Who,
+  doc: { classification: string; category: string; accessRoles?: string[]; accessUsers?: Id<"users">[]; accessDepartments?: string[]; createdBy?: Id<"users">; editRestricted?: boolean; editors?: Id<"users">[] },
   policy?: Policy,
-  userId?: Id<"users">,
+  userIdArg?: Id<"users">,
 ): boolean {
+  const { role } = whoOf(who);
+  const userId = userIdArg ?? whoOf(who).userId;
   if (role === "admin") return true;
   // Editing limited to named people by the Super Administrator.
   if (doc.editRestricted) return Boolean(userId && (doc.editors ?? []).includes(userId));
-  if (!canReadDocument(role, doc, policy)) return false;
+  if (!canReadDocument(who, doc, policy)) return false;
   const area = FUNCTION_AREAS[role];
   if (area && area.includes(doc.category)) return true;
   return cellFor(policy, role, doc.classification).edit;

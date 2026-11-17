@@ -11,7 +11,7 @@ export const pack = query({
     const viewer = await getViewer(ctx);
     if (!viewer) return null;
     const docs = (await ctx.db.query("documents").withIndex("by_category", (q) => q.eq("category", "onboarding")).collect())
-      .filter((d) => d.status !== "archived" && canReadDocument(viewer.role, d, viewer.policy))
+      .filter((d) => d.status !== "archived" && canReadDocument(viewer, d, viewer.policy))
       .sort((a, b) => a.ref.localeCompare(b.ref));
     const progress = await ctx.db.query("onboardingProgress").withIndex("by_user", (q) => q.eq("userId", viewer.userId)).collect();
     const acks = await ctx.db.query("acknowledgements").withIndex("by_user", (q) => q.eq("userId", viewer.userId)).collect();
@@ -69,7 +69,7 @@ export const team = query({
     for (const u of users) {
       const progress = await ctx.db.query("onboardingProgress").withIndex("by_user", (q) => q.eq("userId", u._id)).collect();
       const acks = await ctx.db.query("acknowledgements").withIndex("by_user", (q) => q.eq("userId", u._id)).collect();
-      const relevant = live.filter((d) => canReadDocument((u.role as string | undefined) ?? "collaborator", d, viewer.policy));
+      const relevant = live.filter((d) => canReadDocument({ role: (u.role as string | undefined) ?? "collaborator", userId: u._id, department: u.department }, d, viewer.policy));
       const done = relevant.filter((d) => progress.some((p) => p.ref === d.ref) || acks.some((a) => a.documentId === d._id && a.version === d.version));
       const policies = relevant.filter((d) => d.requiresAck);
       rows.push({

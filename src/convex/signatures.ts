@@ -36,7 +36,7 @@ async function canSeeRequest(ctx: QueryCtx | MutationCtx, viewer: Viewer, req: D
   if (viewer.role === "admin" || viewer.role === "ceo") return true;
   if (req.createdById === viewer.userId) return true;
   const doc = await ctx.db.get(req.documentId);
-  return doc ? canReadDocument(viewer.role, doc, viewer.policy) : false;
+  return doc ? canReadDocument(viewer, doc, viewer.policy) : false;
 }
 
 function signerShape(s: Doc<"signatureSigners">, withSignature: boolean) {
@@ -78,7 +78,7 @@ export const create = mutation({
     if (!viewer) throw new Error("Not signed in.");
     const doc = await ctx.db.get(args.documentId);
     if (!doc) throw new Error("Document not found.");
-    if (!canEditDocument(viewer.role, doc, viewer.policy, viewer.userId)) {
+    if (!canEditDocument(viewer, doc, viewer.policy, viewer.userId)) {
       throw new Error("Your role cannot send this document for signature.");
     }
     const original = (doc.content ?? "").trim();
@@ -196,7 +196,7 @@ export const prepare = query({
     const viewer = await getViewer(ctx);
     if (!viewer) return null;
     const doc = await ctx.db.get(args.documentId);
-    if (!doc || !canEditDocument(viewer.role, doc, viewer.policy, viewer.userId)) return null;
+    if (!doc || !canEditDocument(viewer, doc, viewer.policy, viewer.userId)) return null;
     return { content: (doc.content ?? "").trim(), senderName: viewer.name };
   },
 });

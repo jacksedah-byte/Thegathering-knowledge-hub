@@ -4,6 +4,7 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { AppShell } from "@/components/app-shell";
 import { CreateDocumentDialog } from "@/components/create-document-dialog";
+import { ImportDialog } from "@/components/import-dialog";
 import {
   ClassificationBadge,
   DemoBadge,
@@ -121,6 +122,7 @@ export default function DocumentsPage() {
             <Button asChild variant="outline" className="rounded-none border-border">
               <Link to="/archives">Archived records</Link>
             </Button>
+            <ImportDialog />
             <CreateDocumentDialog />
           </>
         }

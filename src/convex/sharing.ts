@@ -22,7 +22,7 @@ async function canShare(ctx: MutationCtx, documentId: Id<"documents">) {
   const viewer = await getViewer(ctx);
   if (!viewer || !SHARERS.includes(viewer.role)) throw new Error("Your role can't share documents outside the team.");
   const doc = await ctx.db.get(documentId);
-  if (!doc || !canReadDocument(viewer.role, doc, viewer.policy)) throw new Error("Document not found.");
+  if (!doc || !canReadDocument(viewer, doc, viewer.policy)) throw new Error("Document not found.");
   if (doc.classification === "restricted" && !["admin", "ceo"].includes(viewer.role)) throw new Error("Only administrators can share restricted records.");
   return { viewer, doc };
 }
@@ -139,7 +139,7 @@ export const history = query({
     const viewer = await getViewer(ctx);
     if (!viewer || !SHARERS.includes(viewer.role)) return null;
     const doc = await ctx.db.get(documentId);
-    if (!doc || !canReadDocument(viewer.role, doc, viewer.policy)) return null;
+    if (!doc || !canReadDocument(viewer, doc, viewer.policy)) return null;
     const links = await ctx.db.query("shareLinks").withIndex("by_document", (q) => q.eq("documentId", documentId)).take(200);
     const events = await ctx.db.query("shareEvents").withIndex("by_document", (q) => q.eq("documentId", documentId)).order("desc").take(200);
     const grants = await ctx.db.query("portalAccess").withIndex("by_document", (q) => q.eq("documentId", documentId)).take(200);

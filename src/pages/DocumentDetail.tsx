@@ -1,3 +1,4 @@
+import { EMPTY_SHARE, SHARE_ROLES, SharePicker, shareCount, type ShareValue } from "@/components/share-picker";
 import { useEffect, useRef, useState, lazy, Suspense } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import type { Id } from "@/convex/_generated/dataModel";
@@ -634,15 +635,11 @@ export default function DocumentDetailPage() {
               <h3 className="eyebrow text-navy/60">Access</h3>
             </div>
             <p className="mt-2 text-[0.68rem] leading-5 text-muted-foreground">
-              {doc.accessRoles.length > 0
-                ? `Explicitly granted to roles: ${doc.accessRoles.join(", ")}.`
-                : `Governed by the ${doc.classification} classification.`}{" "}
-              You are signed in as{" "}
+              Governed by the {doc.classification} classification unless shared below. You are signed in as{" "}
               <span className="font-medium text-navy">{data.viewer.role}</span>.
             </p>
-            <AccessGrants
+            <DocumentSharing
               documentId={documentId}
-              current={doc.accessRoles}
               canManage={["admin", "ceo"].includes(data.viewer.role)}
             />
             <LegalHoldToggle
@@ -1707,88 +1704,6 @@ function AccessRequestForm({
   );
 }
 
-const GRANTABLE_ROLES = [
-  ["ops", "Director of Operations"],
-  ["lead", "Functional Lead"],
-  ["manager", "Project / Event Manager"],
-  ["collaborator", "Collaborator"],
-  ["volunteer", "Volunteer"],
-  ["partner", "External Partner"],
-] as const;
-
-function AccessGrants({
-  documentId,
-  current,
-  canManage,
-}: {
-  documentId: Id<"documents">;
-  current: string[];
-  canManage: boolean;
-}) {
-  const saveRoles = useMutation(api.documents.setAccessRoles);
-  const [roles, setRoles] = useState<string[]>(current);
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    setRoles(current);
-  }, [current]);
-
-  if (!canManage) return null;
-
-  const dirty =
-    roles.slice().sort().join(",") !== current.slice().sort().join(",");
-
-  return (
-    <div className="mt-3 border-t border-border pt-3">
-      <p className="font-display text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-navy/60">
-        Role grants
-      </p>
-      <p className="mt-1 text-[0.6rem] leading-4 text-muted-foreground">
-        Leave all unchecked to rely on the classification default. Explicit
-        grants replace the default for the roles selected.
-      </p>
-      <div className="mt-2 space-y-1.5">
-        {GRANTABLE_ROLES.map(([value, label]) => (
-          <label key={value} className="flex items-center gap-2 text-[0.64rem] text-navy">
-            <Checkbox
-              checked={roles.includes(value)}
-              onCheckedChange={(checked) => {
-                setRoles((prev) =>
-                  checked === true
-                    ? [...prev, value]
-                    : prev.filter((r) => r !== value),
-                );
-              }}
-              className="size-3.5"
-            />
-            {label}
-          </label>
-        ))}
-      </div>
-      <Button
-        size="sm"
-        disabled={!dirty || busy}
-        className="mt-2 w-full rounded-none bg-deep-navy font-display text-[0.62rem] text-paper hover:bg-navy"
-        onClick={async () => {
-          setBusy(true);
-          try {
-            await saveRoles({ documentId, accessRoles: roles });
-            toast.success("Document access grants updated.");
-          } catch (error) {
-            toast.error(
-              error instanceof Error ? error.message : "Permission update failed.",
-            );
-          } finally {
-            setBusy(false);
-          }
-        }}
-      >
-        {busy ? "Saving…" : "Save role grants"}
-      </Button>
-    </div>
-  );
-}
-
 function LegalHoldToggle({
   documentId,
   current,
@@ -1906,6 +1821,58 @@ function UploadAttachment({ documentId }: { documentId: Id<"documents"> }) {
         PDF, Office, CSV, text and images. Maximum 25 MB. Unsupported types are
         rejected server-side.
       </p>
+    </div>
+  );
+}
+
+/** Who can open this record: named people, departments and roles. */
+function DocumentSharing({ documentId, canManage }: { documentId: Id<"documents">; canManage: boolean }) {
+  const details = useQuery(api.documents.accessDetails, { documentId });
+  const save = useMutation(api.documents.setAccess);
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState<ShareValue>(EMPTY_SHARE);
+  const [busy, setBusy] = useState(false);
+  if (!details) return null;
+  const current: ShareValue = { roles: details.roles, users: details.people.map((p) => p._id), departments: details.departments };
+  const shared = shareCount(current) > 0;
+  return (
+    <div className="mt-3 space-y-2 border-t border-border pt-3">
+      {details.sourcePath && <p className="text-[0.62rem] text-muted-foreground">Imported from <span className="font-medium text-navy">{details.sourcePath}</span></p>}
+      <p className="font-display text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-navy/60">Shared with</p>
+      {shared ? (
+        <ul className="space-y-1 text-[0.64rem] text-navy">
+          {details.people.map((p) => <li key={p._id}>{p.name}<span className="text-muted-foreground"> · {p.email}</span></li>)}
+          {details.departments.map((d) => <li key={d}>{d} department</li>)}
+          {details.roles.map((r) => <li key={r}>{SHARE_ROLES.find(([k]) => k === r)?.[1] ?? r}</li>)}
+        </ul>
+      ) : (
+        <p className="text-[0.62rem] text-muted-foreground">No one specific: the classification default applies.</p>
+      )}
+      {canManage && !editing && (
+        <Button size="sm" variant="outline" className="w-full cursor-pointer rounded-none border-navy text-[0.62rem] text-navy hover:bg-navy hover:text-paper" onClick={() => { setValue(current); setEditing(true); }}>
+          {shared ? "Change who can open it" : "Share with people or departments"}
+        </Button>
+      )}
+      {canManage && editing && (
+        <div className="space-y-3 border border-border bg-paper p-3">
+          <SharePicker value={value} onChange={setValue} disabled={busy} />
+          <div className="flex gap-2">
+            <Button size="sm" disabled={busy} className="flex-1 cursor-pointer rounded-none bg-deep-navy text-[0.62rem] text-paper hover:bg-navy" onClick={async () => {
+              setBusy(true);
+              try {
+                await save({ documentIds: [documentId], accessRoles: value.roles, accessUsers: value.users, accessDepartments: value.departments });
+                toast.success("Sharing updated.");
+                setEditing(false);
+              } catch (error) {
+                toast.error(error instanceof Error ? error.message : "Could not update sharing.");
+              } finally {
+                setBusy(false);
+              }
+            }}>{busy ? "Saving…" : "Save"}</Button>
+            <Button size="sm" variant="ghost" disabled={busy} className="cursor-pointer rounded-none text-[0.62rem]" onClick={() => setEditing(false)}>Cancel</Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
