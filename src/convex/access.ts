@@ -75,6 +75,12 @@ export function sameDepartment(a?: string, b?: string) {
   return Boolean(a && b && a.trim().toLowerCase() === b.trim().toLowerCase());
 }
 
+/** A named person's access is live until its end date, if one was set. */
+export function grantLive(until: Record<string, number> | undefined, userId: string) {
+  const end = until?.[userId];
+  return !end || end > Date.now();
+}
+
 export function canReadDocument(
   who: Who,
   doc: {
@@ -83,6 +89,7 @@ export function canReadDocument(
     accessRoles?: string[];
     accessUsers?: Id<"users">[];
     accessDepartments?: string[];
+    accessUntil?: Record<string, number>;
     createdBy?: Id<"users">;
     owner?: string;
   },
@@ -101,7 +108,7 @@ export function canReadDocument(
     return (
       role === "ceo" ||
       roles.includes(role) ||
-      Boolean(userId && people.includes(userId)) ||
+      Boolean(userId && people.includes(userId) && grantLive(doc.accessUntil, userId)) ||
       departments.some((d) => sameDepartment(d, department))
     );
   }
@@ -120,7 +127,7 @@ export function canReadDocument(
 /** May this role change the document (new versions, files, submitting it)? */
 export function canEditDocument(
   who: Who,
-  doc: { classification: string; category: string; accessRoles?: string[]; accessUsers?: Id<"users">[]; accessDepartments?: string[]; createdBy?: Id<"users">; editRestricted?: boolean; editors?: Id<"users">[] },
+  doc: { classification: string; category: string; accessRoles?: string[]; accessUsers?: Id<"users">[]; accessDepartments?: string[]; accessUntil?: Record<string, number>; createdBy?: Id<"users">; editRestricted?: boolean; editors?: Id<"users">[] },
   policy?: Policy,
   userIdArg?: Id<"users">,
 ): boolean {
