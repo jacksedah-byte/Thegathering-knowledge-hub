@@ -18,7 +18,7 @@ export const myActions = query({
     const role = viewer.role;
     const admin = role === "admin" || role === "ceo";
     const docs = await ctx.db.query("documents").take(2000);
-    const readable = docs.filter((d) => canReadDocument(role, d, viewer.policy));
+    const readable = docs.filter((d) => canReadDocument(viewer, d, viewer.policy));
 
     const approvals = canReview(role)
       ? readable
@@ -95,7 +95,7 @@ export const bulkApprove = mutation({
     let approved = 0;
     for (const id of documentIds) {
       const doc = await ctx.db.get(id);
-      if (!doc || !canReadDocument(viewer.role, doc, viewer.policy)) continue;
+      if (!doc || !canReadDocument(viewer, doc, viewer.policy)) continue;
       if (!["submitted", "under_review"].includes(doc.status)) continue;
       await ctx.db.patch(id, { status: "approved", approvedBy: viewer.name, approvedAt: now, lastModifiedAt: now, lastModifiedBy: viewer.name });
       await ctx.db.insert("approvals", { documentId: id, reviewer: viewer.name, reviewerId: viewer.userId, decision: "approved", comments: comments.trim(), version: doc.version, createdAt: now });

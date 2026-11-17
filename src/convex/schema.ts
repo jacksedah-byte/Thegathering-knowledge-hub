@@ -243,6 +243,14 @@ const schema = defineSchema(
       archivedAt: v.optional(v.number()),
       legalHold: v.optional(v.boolean()),
       accessRoles: v.optional(v.array(v.string())),
+      /** Named people who may open the record. With roles and departments, these limit who sees it. */
+      accessUsers: v.optional(v.array(v.id("users"))),
+      /** Departments (as written on each member's profile) whose members may open the record. */
+      accessDepartments: v.optional(v.array(v.string())),
+      /** Set on records created by a folder or ZIP import, so a batch can be found together. */
+      importBatch: v.optional(v.string()),
+      /** Where the file sat inside the imported folder or ZIP, e.g. "Contracts/2026". */
+      sourcePath: v.optional(v.string()),
       /** One of the 15 library folders ("01".."15"); derived from the collection when absent. */
       folder: v.optional(v.string()),
       /** What the document is for (pre-engagement, onboarding and so on); worked out from the reference when absent. */

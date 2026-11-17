@@ -86,7 +86,7 @@ export const share = mutation({
     const viewer = await getViewer(ctx);
     if (!viewer) throw new Error("Not signed in.");
     const doc = await ctx.db.get(args.documentId);
-    if (!doc || !canReadDocument(viewer.role, doc, viewer.policy)) throw new Error("Document not found.");
+    if (!doc || !canReadDocument(viewer, doc, viewer.policy)) throw new Error("Document not found.");
     if (doc.classification === "restricted" && !["admin", "ceo"].includes(viewer.role)) {
       throw new Error("Restricted records can only be emailed by an administrator.");
     }

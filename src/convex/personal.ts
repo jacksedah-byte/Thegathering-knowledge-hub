@@ -49,7 +49,7 @@ export const shelves = query({
       const out = [];
       for (const r of rows) {
         const d = await ctx.db.get(r.documentId);
-        if (d && canReadDocument(viewer.role, d, viewer.policy)) out.push({ id: d._id, ref: d.ref, title: d.title, status: d.status, at: r.at });
+        if (d && canReadDocument(viewer, d, viewer.policy)) out.push({ id: d._id, ref: d.ref, title: d.title, status: d.status, at: r.at });
       }
       return out;
     };
@@ -127,7 +127,7 @@ export const setFileText = mutation({
   handler: async (ctx, { documentId, text }) => {
     const viewer = await getViewer(ctx);
     const doc = await ctx.db.get(documentId);
-    if (!viewer || !doc || !canEditDocument(viewer.role, doc, viewer.policy, viewer.userId)) throw new Error("Not allowed.");
+    if (!viewer || !doc || !canEditDocument(viewer, doc, viewer.policy, viewer.userId)) throw new Error("Not allowed.");
     await ctx.db.patch(documentId, { fileText: text.replace(/\s+/g, " ").slice(0, 200_000) });
   },
 });
@@ -139,6 +139,6 @@ export const idByRef = query({
     const viewer = await getViewer(ctx);
     if (!viewer) return null;
     const d = await ctx.db.query("documents").withIndex("by_ref", (q) => q.eq("ref", ref.toUpperCase())).first();
-    return d && canReadDocument(viewer.role, d, viewer.policy) ? d._id : null;
+    return d && canReadDocument(viewer, d, viewer.policy) ? d._id : null;
   },
 });
