@@ -12,7 +12,8 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { DocumentWatermark, FooterBand, LetterheadHeader } from "@/components/brand";
 import { DocMarkdown } from "@/lib/doc-markdown";
 import { formatDateTime } from "@/lib/taxonomy";
-import { autoValues, fillFields, findFields, todayLong } from "@/lib/merge-fields";
+import { autoValues, fillFields, findFields, isoToLong, longToIso, todayLong, type MergeField } from "@/lib/merge-fields";
+import { inputFor } from "@/lib/field-inputs";
 import { cn } from "@/lib/utils";
 import { CheckCircle2, Clock, PenLine, Plus, Trash2, XCircle } from "lucide-react";
 
@@ -192,6 +193,17 @@ export function SendForSignatureDialog({
   const values = useMemo(() => ({ ...auto, ...typed }), [auto, typed]);
   const preview = useMemo(() => fillFields(content, values), [content, values]);
   const open = fields.filter((f) => !(values[f.key] ?? "").trim()).length;
+  /** Blanks grouped by whose column they are in, so a two-party signature block reads as two short forms. */
+  const groups = useMemo(() => {
+    const order: string[] = [];
+    const map = new Map<string, MergeField[]>();
+    for (const f of fields) {
+      const name = f.group ?? "Details in the text";
+      if (!map.has(name)) { map.set(name, []); order.push(name); }
+      map.get(name)!.push(f);
+    }
+    return order.map((name) => ({ name, fields: map.get(name)! }));
+  }, [fields]);
 
   function update(i: number, patch: Partial<SignerDraft>) {
     setSigners((rows) => rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
@@ -211,6 +223,7 @@ export function SendForSignatureDialog({
           className="grid gap-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]"
           onSubmit={async (e) => {
             e.preventDefault();
+            if (open > 0 && !window.confirm(`${open} ${open === 1 ? "detail is" : "details are"} still blank and will stay blank in the document. Send anyway?`)) return;
             setBusy(true);
             try {
               await create({
@@ -286,35 +299,27 @@ export function SendForSignatureDialog({
                   <p className="text-[0.66rem] leading-5 text-muted-foreground">
                     Dates are set to today ({todayLong()}) and the first signer's name and email are filled in for you. Change anything that isn't right. A blank you leave empty stays as a blank in the document.
                   </p>
-                  <div className="max-h-[22rem] space-y-2.5 overflow-y-auto border border-border bg-paper p-3">
-                    {fields.map((f, i) => {
-                      const id = `merge-${i}`;
-                      const isAuto = !(f.key in typed) && Boolean(auto[f.key]);
-                      return (
-                        <div key={f.key} className="space-y-1">
-                          <div className="flex items-baseline justify-between gap-2">
-                            <Label htmlFor={id} className="text-[0.66rem] font-semibold text-navy">
-                              {f.label}
-                              {f.count > 1 && <span className="font-normal text-muted-foreground"> · fills {f.count} places</span>}
-                            </Label>
-                            {isAuto && <span className="shrink-0 text-[0.58rem] font-semibold uppercase tracking-[0.1em] text-[#1A8F52]">Filled for you</span>}
-                          </div>
-                          <Input
-                            id={id}
-                            list={f.options.length ? `${id}-options` : undefined}
-                            value={values[f.key] ?? ""}
-                            onChange={(e) => setTyped((t) => ({ ...t, [f.key]: e.target.value }))}
-                            className="h-9 rounded-none bg-card"
-                          />
-                          {f.options.length > 0 && (
-                            <datalist id={`${id}-options`}>
-                              {f.options.map((o) => <option key={o} value={o} />)}
-                            </datalist>
-                          )}
-                          <p className="text-[0.6rem] leading-4 text-muted-foreground">{f.context}</p>
+                  <div className="max-h-[26rem] space-y-5 overflow-y-auto border border-border bg-paper p-3">
+                    {groups.map((g) => (
+                      <div key={g.name} className="space-y-2.5">
+                        {groups.length > 1 && <p className="border-b border-border pb-1 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-navy/70">{g.name}</p>}
+                        <div className="grid gap-x-3 gap-y-3 sm:grid-cols-2">
+                          {g.fields.map((f) => {
+                            const isAuto = !(f.key in typed) && Boolean(auto[f.key]);
+                            return (
+                              <FieldControl
+                                key={f.key}
+                                field={f}
+                                id={`merge-${f.key.replace(/[^a-z0-9]+/gi, "-")}`}
+                                value={values[f.key] ?? ""}
+                                filledForYou={isAuto}
+                                onChange={(v) => setTyped((t) => ({ ...t, [f.key]: v }))}
+                              />
+                            );
+                          })}
                         </div>
-                      );
-                    })}
+                      </div>
+                    ))}
                   </div>
                 </>
               )}
@@ -349,6 +354,51 @@ export function SendForSignatureDialog({
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+const OTHER = "__other__";
+const controlClass = "h-9 w-full rounded-none border border-input bg-card px-3 text-[0.78rem] text-deep-navy outline-none focus-visible:ring-2 focus-visible:ring-navy/40";
+
+/** One blank, shown as the control that suits it: a date picker, a dropdown of choices, or a text box. */
+function FieldControl({ field, id, value, filledForYou, onChange }: { field: MergeField; id: string; value: string; filledForYou: boolean; onChange: (value: string) => void }) {
+  const input = inputFor(field);
+  const inOptions = input.options.includes(value);
+  const [custom, setCustom] = useState(false);
+  const showCustom = custom || (value !== "" && !inOptions);
+  return (
+    <div className={cn("space-y-1", input.type === "textarea" && "sm:col-span-2")}>
+      <div className="flex items-baseline justify-between gap-2">
+        <Label htmlFor={id} className="text-[0.66rem] font-semibold text-navy">
+          {field.label}
+          {field.count > 1 && <span className="font-normal text-muted-foreground"> · {field.count} places</span>}
+        </Label>
+        {filledForYou && <span className="shrink-0 text-[0.56rem] font-semibold uppercase tracking-[0.1em] text-[#1A8F52]">Filled</span>}
+      </div>
+      {input.type === "select" ? (
+        <>
+          <select
+            id={id}
+            className={controlClass}
+            value={showCustom ? OTHER : value}
+            onChange={(e) => {
+              if (e.target.value === OTHER) { setCustom(true); onChange(""); } else { setCustom(false); onChange(e.target.value); }
+            }}
+          >
+            <option value="">Choose…</option>
+            {input.options.map((o) => <option key={o} value={o}>{o}</option>)}
+            <option value={OTHER}>Other (type it)…</option>
+          </select>
+          {showCustom && <Input aria-label={`${field.label}, other`} autoFocus={custom && value === ""} value={value} onChange={(e) => onChange(e.target.value)} placeholder="Type it here" className="h-9 rounded-none bg-card" />}
+        </>
+      ) : input.type === "date" ? (
+        <input id={id} type="date" className={controlClass} value={longToIso(value)} onChange={(e) => onChange(e.target.value ? isoToLong(e.target.value) : "")} />
+      ) : input.type === "textarea" ? (
+        <Textarea id={id} rows={2} value={value} onChange={(e) => onChange(e.target.value)} className="rounded-none bg-card" />
+      ) : (
+        <Input id={id} type={input.type} placeholder={input.placeholder} value={value} onChange={(e) => onChange(e.target.value)} className="h-9 rounded-none bg-card" />
+      )}
+    </div>
   );
 }
 

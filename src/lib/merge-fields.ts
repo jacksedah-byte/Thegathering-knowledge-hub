@@ -16,7 +16,37 @@ export type MergeField = {
   options: string[];
   /** True when the blank sits in a table, such as a signature block. */
   inTable: boolean;
+  /** For blanks in a table: the heading of the column they sit in, e.g. "The Gathering & Co." or "Recipient". */
+  group?: string;
+  /** Plain label with no "(2)" suffix; the group tells the two apart. */
+  base: string;
 };
+
+/** Word and other converters write [ ] as \[ \]; the blanks are the same either way. */
+export function unescapeBlanks(content: string) {
+  return content.replace(/\\([[\]])/g, "$1");
+}
+
+function stripMarks(text: string) {
+  return text.replace(/[*_`]/g, "").replace(/\s+/g, " ").trim();
+}
+
+/** The heading of the table column holding position `at`, when it is in a table with a header row. */
+function columnGroup(text: string, at: number): string | undefined {
+  const lines = text.slice(0, at).split("\n");
+  const current = lines[lines.length - 1];
+  if (!current.trimStart().startsWith("|")) return undefined;
+  const column = current.slice(0, current.length).split("|").length - 2;
+  let i = lines.length - 2;
+  while (i >= 0 && lines[i].trimStart().startsWith("|")) i--;
+  const header = lines[i + 1];
+  if (!header || i + 1 === lines.length - 1) return undefined;
+  const cells = header.split("|").slice(1, -1).map(stripMarks);
+  if (cells.length < 2 || column < 0 || column >= cells.length) return undefined;
+  const name = cells[column];
+  if (!name || /^(details?|party|item|field|particulars)$/i.test(name) || /^-+$/.test(name)) return undefined;
+  return name;
+}
 
 const TOKEN = /\[([^[\]\n]{2,140})\](?!\()/g;
 const BLANK = /(\*\*)?([A-Za-z][^:|\n*[\]]{1,80}?):(\*\*)?[ \t]*\[ \]/g;
@@ -42,7 +72,8 @@ function tokenKey(inner: string) {
 }
 
 /** Every blank in the document, in reading order. */
-export function findFields(content: string): MergeField[] {
+export function findFields(raw: string): MergeField[] {
+  const content = unescapeBlanks(raw);
   const found: { at: number; field: MergeField }[] = [];
   const byKey = new Map<string, MergeField>();
 
@@ -53,7 +84,8 @@ export function findFields(content: string): MergeField[] {
     const base = label.toLowerCase();
     const n = seen.get(base) ?? 0;
     seen.set(base, n + 1);
-    const field: MergeField = { key: `b:${base}#${n}`, label: n === 0 ? label : `${label} (${n + 1})`, kind: "blank", context: snippet(content, m.index ?? 0, m[0].length), count: 1, options: [], inTable: lineOf(content, m.index ?? 0).trimStart().startsWith("|") };
+    const group = columnGroup(content, m.index ?? 0);
+    const field: MergeField = { key: `b:${base}#${n}`, label: n === 0 || group ? label : `${label} (${n + 1})`, base, group, kind: "blank", context: snippet(content, m.index ?? 0, m[0].length), count: 1, options: [], inTable: lineOf(content, m.index ?? 0).trimStart().startsWith("|") };
     found.push({ at: m.index ?? 0, field });
   }
 
@@ -67,7 +99,9 @@ export function findFields(content: string): MergeField[] {
       continue;
     }
     const parts = inner.split(" / ").map((p) => p.trim()).filter(Boolean);
-    const field: MergeField = { key, label: inner.charAt(0).toUpperCase() + inner.slice(1), kind: "token", context: snippet(content, m.index ?? 0, m[0].length), count: 1, options: parts.length >= 3 ? parts : [], inTable: false };
+    const choices = parts.length >= 3 || (parts.length === 2 && parts.every((p) => p.length <= 40 && !/\s{2,}/.test(p)) && /^(yes|no|male|female|true|false|monthly|weekly|daily|paid|unpaid|new|renewal)\b/i.test(parts[0]));
+    const label = inner.charAt(0).toUpperCase() + inner.slice(1);
+    const field: MergeField = { key, label, base: label, kind: "token", context: snippet(content, m.index ?? 0, m[0].length), count: 1, options: choices ? parts : [], inTable: false };
     byKey.set(key, field);
     found.push({ at: m.index ?? 0, field });
   }
@@ -79,7 +113,8 @@ function clean(value: string) {
 }
 
 /** The document with the given values written into its blanks. Blanks with no value are left as they are. */
-export function fillFields(content: string, values: Record<string, string>): string {
+export function fillFields(raw: string, values: Record<string, string>): string {
+  const content = unescapeBlanks(raw);
   const seen = new Map<string, number>();
   let out = content.replace(BLANK, (whole, open: string | undefined, rawLabel: string, close: string | undefined) => {
     const label = rawLabel.trim();
@@ -105,8 +140,9 @@ export function todayLong(now: number = Date.now()) {
 
 const DATE_LABEL = /^(date|today'?s date|effective date|date of signing|date signed|date of this (agreement|letter))$/;
 const SIGNER_NAME = /^(full legal name|full name|recipient'?s? name|name of (the )?(recipient|volunteer|collaborator)|volunteer name|collaborator name)$/;
+const ORGANISATION = /gathering/i;
 
-/** Values the Hub can work out by itself: today's date, the year, and the first signer's name and email. */
+/** Values the Hub can work out by itself: today's date, the year, the signer's name and email, and the sender's name. */
 export function autoValues(
   fields: MergeField[],
   known: { now?: number; signerName?: string; signerEmail?: string; senderName?: string },
@@ -114,19 +150,40 @@ export function autoValues(
   const today = todayLong(known.now);
   const year = today.slice(-4);
   const out: Record<string, string> = {};
+  const hasGroups = fields.some((f) => f.group);
   for (const f of fields) {
     const base = f.key.slice(2).replace(/^\^/, "").replace(/#\d+$/, "");
-    const first = f.kind === "token" || f.key.endsWith("#0");
+    const org = Boolean(f.group && ORGANISATION.test(f.group));
+    // With column headings we know whose column it is; without them the first blank of a kind is the signer's.
+    const first = f.kind === "token" || (hasGroups ? !org : f.key.endsWith("#0"));
     let value = "";
     if (DATE_LABEL.test(base)) value = today;
     else if (base === "year") value = year;
     else if (SIGNER_NAME.test(base) && first) value = known.signerName?.trim() ?? "";
     else if (base === "first name") value = known.signerName?.trim().split(/\s+/)[0] ?? "";
     else if ((base === "email" || (base === "email address" && f.kind === "blank")) && first) value = known.signerEmail?.trim() ?? "";
-    else if (base === "name" && f.kind === "blank" && f.inTable && first) value = known.senderName?.trim() ?? "";
+    else if (base === "name" && f.kind === "blank" && (org || (!hasGroups && f.inTable && first))) value = known.senderName?.trim() ?? "";
     if (value) out[f.key] = value;
   }
   return out;
+}
+
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/** 2026-11-17 to 17 November 2026. */
+export function isoToLong(iso: string) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!m) return "";
+  const month = MONTHS[Number(m[2]) - 1];
+  return month ? `${Number(m[3])} ${month} ${m[1]}` : "";
+}
+
+/** 17 November 2026 to 2026-11-17, for a date picker. Anything else gives "". */
+export function longToIso(text: string) {
+  const m = /^(\d{1,2}) ([A-Za-z]+) (\d{4})$/.exec(text.trim());
+  if (!m) return "";
+  const month = MONTHS.findIndex((x) => x.toLowerCase() === m[2].toLowerCase());
+  return month < 0 ? "" : `${m[3]}-${String(month + 1).padStart(2, "0")}-${m[1].padStart(2, "0")}`;
 }
 
 /** How many blanks are still open after filling. */
