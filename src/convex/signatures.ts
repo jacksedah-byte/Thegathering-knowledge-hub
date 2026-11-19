@@ -197,7 +197,7 @@ export const prepare = query({
     if (!viewer) return null;
     const doc = await ctx.db.get(args.documentId);
     if (!doc || !canEditDocument(viewer, doc, viewer.policy, viewer.userId)) return null;
-    return { content: (doc.content ?? "").trim(), senderName: viewer.name };
+    return { content: (doc.content ?? "").trim(), senderName: viewer.name, senderTitle: viewer.title || undefined };
   },
 });
 

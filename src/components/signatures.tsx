@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { DocumentWatermark, FooterBand, LetterheadHeader } from "@/components/brand";
 import { DocMarkdown } from "@/lib/doc-markdown";
 import { formatDateTime } from "@/lib/taxonomy";
-import { autoValues, fillFields, findFields, isoToLong, longToIso, todayLong, type MergeField } from "@/lib/merge-fields";
+import { autoValues, fieldsForSigner, fillFields, findFields, isoToLong, longToIso, resolveSigningDates, todayLong, type MergeField } from "@/lib/merge-fields";
 import { inputFor } from "@/lib/field-inputs";
 import { cn } from "@/lib/utils";
 import { CheckCircle2, Clock, PenLine, Plus, Trash2, XCircle } from "lucide-react";
@@ -185,13 +185,20 @@ export function SendForSignatureDialog({
 
   const content = prepared?.content ?? "";
   const fields = useMemo(() => findFields(content), [content]);
-  const first = signers[0];
+  // Worked out afresh on every keystroke: today's date, each signer's name, email and role, and the sender's details.
   const auto = useMemo(
-    () => autoValues(fields, { signerName: first?.name, signerEmail: first?.email, senderName: prepared?.senderName }),
-    [fields, first?.name, first?.email, prepared?.senderName],
+    () =>
+      autoValues(fields, {
+        signers: signers.map((s) => ({ name: s.name, email: s.email, title: s.capacity })),
+        sender: { name: prepared?.senderName, title: prepared?.senderTitle },
+      }),
+    [fields, signers, prepared?.senderName, prepared?.senderTitle],
   );
   const values = useMemo(() => ({ ...auto, ...typed }), [auto, typed]);
-  const preview = useMemo(() => fillFields(content, values), [content, values]);
+  const preview = useMemo(
+    () => resolveSigningDates(fillFields(content, values), signers.map((s) => ({ name: s.name, signedAt: null }))),
+    [content, values, signers],
+  );
   const open = fields.filter((f) => !(values[f.key] ?? "").trim()).length;
   /** Blanks grouped by whose column they are in, so a two-party signature block reads as two short forms. */
   const groups = useMemo(() => {
@@ -205,8 +212,20 @@ export function SendForSignatureDialog({
     return order.map((name) => ({ name, fields: map.get(name)! }));
   }, [fields]);
 
+  /** Forget anything typed over a signer's own details, so the blanks follow the person now entered. */
+  function release(indexes: number[]) {
+    const keys = new Set(indexes.flatMap((i) => fieldsForSigner(fields, i)));
+    if (keys.size) setTyped((t) => Object.fromEntries(Object.entries(t).filter(([k]) => !keys.has(k))));
+  }
+
   function update(i: number, patch: Partial<SignerDraft>) {
     setSigners((rows) => rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+    release([i]);
+  }
+
+  function remove(i: number) {
+    setSigners((rows) => rows.filter((_, j) => j !== i));
+    release(signers.map((_, j) => j).filter((j) => j >= i));
   }
 
   return (
@@ -264,7 +283,7 @@ export function SendForSignatureDialog({
                     disabled={signers.length === 1}
                     aria-label={`Remove signer ${i + 1}`}
                     className="h-9 cursor-pointer rounded-none border-border px-3"
-                    onClick={() => setSigners((rows) => rows.filter((_, j) => j !== i))}
+                    onClick={() => remove(i)}
                   >
                     <Trash2 className="size-3.5" />
                   </Button>
@@ -297,7 +316,7 @@ export function SendForSignatureDialog({
               ) : (
                 <>
                   <p className="text-[0.66rem] leading-5 text-muted-foreground">
-                    Dates are set to today ({todayLong()}) and the first signer's name and email are filled in for you. Change anything that isn't right. A blank you leave empty stays as a blank in the document.
+                    Names, emails and roles follow what you type in step 1, your own details fill The Gathering & Co.'s side, and the date is today ({todayLong()}). Each signer's date of signing is added by itself when they sign. Change anything that isn't right; a blank you leave empty stays blank.
                   </p>
                   <div className="max-h-[26rem] space-y-5 overflow-y-auto border border-border bg-paper p-3">
                     {groups.map((g) => (
@@ -306,6 +325,18 @@ export function SendForSignatureDialog({
                         <div className="grid gap-x-3 gap-y-3 sm:grid-cols-2">
                           {g.fields.map((f) => {
                             const isAuto = !(f.key in typed) && Boolean(auto[f.key]);
+                            if (f.role === "signingDate" && isAuto && f.party?.who === "signer") {
+                              const who = signers[f.party.index]?.name.trim() || `signer ${f.party.index + 1}`;
+                              return (
+                                <div key={f.key} className="space-y-1">
+                                  <div className="flex items-baseline justify-between gap-2">
+                                    <Label className="text-[0.66rem] font-semibold text-navy">{f.label}</Label>
+                                    <span className="shrink-0 text-[0.56rem] font-semibold uppercase tracking-[0.1em] text-[#1A8F52]">Automatic</span>
+                                  </div>
+                                  <p className="flex h-9 items-center border border-dashed border-border bg-card px-3 text-[0.72rem] text-muted-foreground">Added when {who} signs</p>
+                                </div>
+                              );
+                            }
                             return (
                               <FieldControl
                                 key={f.key}
@@ -484,7 +515,7 @@ export function SignedCopy({
       <div className="relative px-7 py-8 sm:px-10">
         <h1 className="font-display text-2xl font-bold text-navy">{request.documentTitle}</h1>
         <div className="mt-6">
-          <DocMarkdown content={request.content} />
+          <DocMarkdown content={resolveSigningDates(request.content, signers)} />
         </div>
 
         <section className="mt-10 break-inside-avoid border-t-2 border-navy pt-6">
