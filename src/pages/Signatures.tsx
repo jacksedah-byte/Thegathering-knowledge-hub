@@ -25,7 +25,10 @@ type RequestTab = "completed" | "pending" | "closed";
 
 /** The signed documents repository, and requests still waiting. */
 export default function SignaturesPage() {
-  const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("completed");
+  const [tab, setTab] = useState<(typeof TABS)[number]["key"]>(() => {
+    const t = new URLSearchParams(window.location.search).get("tab");
+    return (TABS.find((x) => x.key === t)?.key ?? "completed") as (typeof TABS)[number]["key"];
+  });
   const [q, setQ] = useState("");
   const listTab = tab === "starters" || tab === "emails" ? null : (tab as RequestTab);
   const rows = useQuery(api.signatures.list, listTab ? { status: listTab } : "skip");

@@ -8,4 +8,6 @@ crons.daily("daily reminders", { hourUTC: 3, minuteUTC: 0 }, internal.work.daily
 crons.daily("expire shared access", { hourUTC: 21, minuteUTC: 5 }, internal.documents.expireAccess, {});
 // The website's public organisation facts (team, roles, contacts, services): read every 15 minutes.
 crons.interval("sync from website", { minutes: 15 }, internal.orgSync.pull, {});
+// Messages to GatherOS and the website that are due for another try.
+crons.interval("deliver to connected systems", { minutes: 5 }, internal.tgc.retryDue, {});
 export default crons;
