@@ -7,6 +7,7 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { toast } from "sonner";
+import { WebsiteSyncPanel } from "@/components/website-sync";
 import { AppShell } from "@/components/app-shell";
 import { LogoMark } from "@/components/brand";
 import { EmptyState } from "@/components/institutional";
@@ -180,7 +181,7 @@ export default function AdminPage() {
         </div>
       )}
 
-      <Tabs defaultValue="overview" className="mt-8">
+      <Tabs defaultValue={new URLSearchParams(window.location.search).get("tab") || "overview"} className="mt-8">
         <TabsList className="h-auto w-full justify-start gap-0 overflow-x-auto rounded-none border-b border-border bg-transparent p-0">
           {[
             ["overview", "Overview"],
@@ -193,6 +194,7 @@ export default function AdminPage() {
             ["retention", "Retention"],
             ["continuity", "Export & continuity"],
             ["notices", "Announcements"],
+            ["website", "Website sync"],
           ].map(([value, label]) => (
             <TabsTrigger
               key={value}
@@ -203,6 +205,10 @@ export default function AdminPage() {
             </TabsTrigger>
           ))}
         </TabsList>
+
+        <TabsContent value="website" className="mt-6">
+          <WebsiteSyncPanel />
+        </TabsContent>
 
         <TabsContent value="overview" className="mt-6">
           <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">

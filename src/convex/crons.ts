@@ -6,4 +6,6 @@ const crons = cronJobs();
 crons.daily("daily reminders", { hourUTC: 3, minuteUTC: 0 }, internal.work.dailyReminders, {});
 // Access shared with a person until a set date: removed once the date has passed.
 crons.daily("expire shared access", { hourUTC: 21, minuteUTC: 5 }, internal.documents.expireAccess, {});
+// The website's public organisation facts (team, roles, contacts, services): read every 15 minutes.
+crons.interval("sync from website", { minutes: 15 }, internal.orgSync.pull, {});
 export default crons;
