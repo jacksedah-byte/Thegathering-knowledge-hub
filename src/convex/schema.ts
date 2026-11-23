@@ -107,6 +107,8 @@ const schema = defineSchema(
       name: v.string(),
       email: v.string(),
       capacity: v.optional(v.string()), // e.g. "For the Company", "Collaborator"
+      /** The role pack they are signing for (see lib/role-packs), chosen in "Signing as". */
+      roleKey: v.optional(v.string()),
       order: v.number(),
       token: v.string(),
       status: v.union(v.literal("pending"), v.literal("signed"), v.literal("declined")),
@@ -124,6 +126,37 @@ const schema = defineSchema(
       .index("by_request", ["requestId"])
       .index("by_token", ["token"])
       .index("by_email", ["email"]),
+
+    /** Every email the Hub sends on someone's behalf: signature requests, reminders and document packs. */
+    sentEmails: defineTable({
+      kind: v.union(v.literal("signature"), v.literal("reminder"), v.literal("pack"), v.literal("starter-pack")),
+      toName: v.string(),
+      toEmail: v.string(),
+      subject: v.string(),
+      sentBy: v.string(),
+      sentById: v.optional(v.id("users")),
+      sentAt: v.number(),
+      status: v.union(v.literal("sent"), v.literal("failed")),
+      error: v.optional(v.string()),
+      documents: v.array(v.object({ ref: v.string(), title: v.string(), action: v.union(v.literal("sign"), v.literal("read")) })),
+      packLabel: v.optional(v.string()),
+      signerId: v.optional(v.id("signatureSigners")),
+      /** Signers whose signing links went out in this email (starter packs hold several). */
+      signerIds: v.optional(v.array(v.id("signatureSigners"))),
+      requestId: v.optional(v.id("signatureRequests")),
+    })
+      .index("by_sent", ["sentAt"])
+      .index("by_email", ["toEmail"]),
+
+    /** The documents sent to someone after they signed the NDA, as one pack for their role. */
+    starterPacks: defineTable({
+      email: v.string(),
+      name: v.string(),
+      roleKey: v.string(),
+      sentAt: v.number(),
+      sentBy: v.string(),
+      documents: v.array(v.object({ ref: v.string(), title: v.string(), action: v.union(v.literal("sign"), v.literal("read")) })),
+    }).index("by_email", ["email"]),
 
     /** Access levels: what each role may read, edit and delete at each classification. */
     accessPolicy: defineTable({
