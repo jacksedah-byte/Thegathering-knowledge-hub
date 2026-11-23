@@ -148,6 +148,18 @@ const schema = defineSchema(
       .index("by_sent", ["sentAt"])
       .index("by_email", ["toEmail"]),
 
+    /** The organisation's public facts as last read from the website (one row, key "current"). */
+    orgFacts: defineTable({
+      key: v.string(),
+      facts: v.any(),
+      hash: v.string(),
+      syncedAt: v.number(),
+      changedAt: v.number(),
+      lastError: v.optional(v.string()),
+      lastErrorAt: v.optional(v.number()),
+      changes: v.array(v.object({ at: v.number(), summary: v.string() })),
+    }).index("by_key", ["key"]),
+
     /** The documents sent to someone after they signed the NDA, as one pack for their role. */
     starterPacks: defineTable({
       email: v.string(),
