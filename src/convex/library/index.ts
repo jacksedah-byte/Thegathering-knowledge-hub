@@ -11,7 +11,10 @@ import { OPERATIONS_CONTENT } from "./operations";
 import { RECORDS_CONTENT } from "./records";
 import { RULES_OF_ENGAGEMENT } from "./rules";
 import { PACK_DOCUMENTS, type PackDocument, type PackFile } from "./pack";
-import { ADDITIONS, type AdditionDocument } from "./additions";
+import { ADDITIONS as BASE_ADDITIONS, type AdditionDocument } from "./additions";
+import { ROLE_ADDITIONS } from "./roles";
+
+const ADDITIONS: AdditionDocument[] = [...BASE_ADDITIONS, ...ROLE_ADDITIONS];
 
 export { templateBody } from "./templates";
 export { KNOWLEDGE_CONTENT } from "./knowledge";
@@ -22,7 +25,7 @@ export { PACK_DOCUMENTS, ADDITIONS };
 export type { PackDocument, PackFile, AdditionDocument };
 
 /** Bump when the library content changes, so Administration can offer the update. */
-export const LIBRARY_EDITION = "2026.11.7";
+export const LIBRARY_EDITION = "2026.11.8";
 
 export const EXPANDED_CONTENT: Record<string, string> = {
   ...GOVERNANCE_CONTENT,

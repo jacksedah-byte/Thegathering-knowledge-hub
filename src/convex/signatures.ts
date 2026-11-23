@@ -14,6 +14,7 @@ import {
 import { canEditDocument, canReadDocument, getViewer, logAudit, type Viewer } from "./access";
 import { brandedEmail, sendEmail, siteUrl } from "./emails";
 import { fillFields, findFields } from "../lib/merge-fields";
+import { packForCapacity, ROLE_PACK_BY_KEY } from "../lib/role-packs";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -25,7 +26,7 @@ export function hashContent(text: string) {
   return hex(sha256(new TextEncoder().encode(text)));
 }
 
-function newToken() {
+export function newToken() {
   const bytes = new Uint8Array(32);
   crypto.getRandomValues(bytes);
   return hex(bytes);
@@ -67,7 +68,7 @@ export const create = mutation({
   args: {
     documentId: v.id("documents"),
     signers: v.array(
-      v.object({ name: v.string(), email: v.string(), capacity: v.optional(v.string()) }),
+      v.object({ name: v.string(), email: v.string(), capacity: v.optional(v.string()), roleKey: v.optional(v.string()) }),
     ),
     message: v.optional(v.string()),
     /** Values for the document's blanks: today's date, names and other details. */
@@ -95,7 +96,7 @@ export const create = mutation({
     // Everyone signs the text with the details written in, not the blank template.
     const content = fillFields(original, values);
     const signers = args.signers
-      .map((s) => ({ name: s.name.trim(), email: s.email.trim().toLowerCase(), capacity: s.capacity?.trim() }))
+      .map((s) => ({ name: s.name.trim(), email: s.email.trim().toLowerCase(), capacity: s.capacity?.trim(), roleKey: s.roleKey && ROLE_PACK_BY_KEY[s.roleKey] ? s.roleKey : packForCapacity(s.capacity)?.key }))
       .filter((s) => s.name || s.email);
     if (signers.length === 0) throw new Error("Add at least one person to sign.");
     if (signers.length > 20) throw new Error("A request can have up to 20 signers.");
@@ -131,6 +132,7 @@ export const create = mutation({
         name: s.name,
         email: s.email,
         capacity: s.capacity || undefined,
+        roleKey: s.roleKey,
         order: i + 1,
         token: newToken(),
         status: "pending",
@@ -399,6 +401,18 @@ export const emailSigner = internalAction({
       text: [...paragraphs, "", `Review and sign: ${link}`].join("\n"),
     });
     await ctx.runMutation(internal.signatures.recordEmail, { signerId: args.signerId, error: error ?? undefined });
+    await ctx.runMutation(internal.mailLog.record, {
+      kind: args.kind === "reminder" ? "reminder" : "signature",
+      toName: signer.name,
+      toEmail: signer.email,
+      subject: `${args.kind === "reminder" ? "Reminder: " : ""}Please sign: ${req.documentTitle}`,
+      sentBy: req.createdBy,
+      sentById: req.createdById,
+      error: error ?? undefined,
+      documents: [{ ref: req.documentRef, title: req.documentTitle, action: "sign" }],
+      signerId: signer._id,
+      requestId: req._id,
+    });
   },
 });
 
