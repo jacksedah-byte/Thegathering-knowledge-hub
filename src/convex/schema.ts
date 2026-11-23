@@ -148,6 +148,67 @@ const schema = defineSchema(
       .index("by_sent", ["sentAt"])
       .index("by_email", ["toEmail"]),
 
+    /** The connection to GatherOS and the website: the shared key and where each system lives. */
+    tgcSettings: defineTable({
+      key: v.string(),
+      secret: v.optional(v.string()),
+      peers: v.array(v.object({ name: v.string(), url: v.string(), connectedAt: v.optional(v.number()), lastSeenAt: v.optional(v.number()) })),
+    }).index("by_key", ["key"]),
+    /** Messages to the other systems, kept and retried until delivered. */
+    tgcOutbox: defineTable({
+      msgId: v.string(),
+      to: v.string(),
+      type: v.string(),
+      payload: v.any(),
+      status: v.union(v.literal("pending"), v.literal("sent"), v.literal("failed")),
+      attempts: v.number(),
+      nextAt: v.number(),
+      lastError: v.optional(v.string()),
+      createdAt: v.number(),
+      sentAt: v.optional(v.number()),
+    }).index("by_status_next", ["status", "nextAt"]),
+    /** Messages received from the other systems, recorded once by id. */
+    tgcInbox: defineTable({
+      msgId: v.string(),
+      from: v.string(),
+      type: v.string(),
+      receivedAt: v.number(),
+      status: v.union(v.literal("done"), v.literal("failed")),
+      error: v.optional(v.string()),
+    }).index("by_msg", ["msgId"]),
+
+    /** Calendar entries people add themselves: meetings, deadlines, reminders, with who may see them. */
+    calendarEntries: defineTable({
+      title: v.string(),
+      notes: v.optional(v.string()),
+      start: v.number(),
+      end: v.optional(v.number()),
+      allDay: v.boolean(),
+      /** Empty for entries the systems add themselves (for example, "send the starter pack"). */
+      ownerId: v.optional(v.id("users")),
+      ownerEmail: v.string(),
+      ownerName: v.string(),
+      audience: v.union(v.literal("private"), v.literal("founder"), v.literal("leadership"), v.literal("department"), v.literal("everyone")),
+      department: v.optional(v.string()),
+      assigneeEmails: v.array(v.string()),
+      kind: v.optional(v.string()),
+      done: v.optional(v.boolean()),
+      createdAt: v.number(),
+    })
+      .index("by_start", ["start"])
+      .index("by_owner", ["ownerEmail"]),
+
+    /** People's GatherOS details as last sent by GatherOS (role, department, status), by email. */
+    osPeople: defineTable({
+      email: v.string(),
+      name: v.string(),
+      roleTitle: v.optional(v.string()),
+      department: v.optional(v.string()),
+      status: v.string(),
+      tier: v.optional(v.string()),
+      updatedAt: v.number(),
+    }).index("by_email", ["email"]),
+
     /** The organisation's public facts as last read from the website (one row, key "current"). */
     orgFacts: defineTable({
       key: v.string(),
