@@ -30,6 +30,7 @@ const Admin = lazy(() => import("./pages/Admin.tsx"));
 const Onboarding = lazy(() => import("./pages/Onboarding.tsx"));
 const Brand = lazy(() => import("./pages/Brand.tsx"));
 const Signatures = lazy(() => import("./pages/Signatures.tsx"));
+const CalendarPage = lazy(() => import("./pages/Calendar.tsx"));
 const SignatureDetail = lazy(() => import("./pages/Signatures.tsx").then((m) => ({ default: m.SignatureDetailPage })));
 const Sign = lazy(() => import("./pages/Sign.tsx"));
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
@@ -255,6 +256,14 @@ createRoot(document.getElementById("root")!).render(
                 element={
                   <RequireAuth title="Sign in to open the library" description="Every document by file type and by purpose, ready to send as a pack.">
                     <Library />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/calendar"
+                element={
+                  <RequireAuth title="Sign in to see your calendar" description="Your tasks, deadlines and meetings from the Hub and GatherOS.">
+                    <CalendarPage />
                   </RequireAuth>
                 }
               />

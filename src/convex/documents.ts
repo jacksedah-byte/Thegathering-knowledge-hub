@@ -1,4 +1,5 @@
 import { v } from "convex/values";
+import { afterPublishing } from "./tgcEvents";
 import { internal } from "./_generated/api";
 import { internalMutation, mutation, query } from "./_generated/server";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
@@ -1026,6 +1027,7 @@ export const publish = mutation({
       lastModifiedAt: now,
       lastModifiedBy: viewer.name,
     });
+    await afterPublishing(ctx, { ...doc, status: "published" });
     await logAudit(ctx, {
       actor: viewer.name,
       actorId: viewer.userId,
@@ -1728,6 +1730,7 @@ export const bulkAction = mutation({
         if (doc.status === "archived") { skipped.push(`${doc.ref}: archived`); continue; }
         await ctx.db.patch(id, { status: "published", publishedAt: now, version: doc.version.startsWith("0.") ? "1.0" : doc.version, lastModifiedAt: now, lastModifiedBy: viewer.name });
         await logAudit(ctx, { actor: viewer.name, actorId: viewer.userId, action: "document.published", targetType: "document", targetId: doc.ref, detail: `${doc.title} (bulk)` });
+        await afterPublishing(ctx, { ...doc, status: "published" });
       } else if (args.action === "archive") {
         if (!canPublish(viewer.role)) throw new Error("Your role does not permit archive actions.");
         if (doc.legalHold) { skipped.push(`${doc.ref}: under legal hold`); continue; }

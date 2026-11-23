@@ -8,6 +8,7 @@ import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { toast } from "sonner";
 import { WebsiteSyncPanel } from "@/components/website-sync";
+import { ConnectionsPanel } from "@/components/connections";
 import { AppShell } from "@/components/app-shell";
 import { LogoMark } from "@/components/brand";
 import { EmptyState } from "@/components/institutional";
@@ -195,6 +196,7 @@ export default function AdminPage() {
             ["continuity", "Export & continuity"],
             ["notices", "Announcements"],
             ["website", "Website sync"],
+            ["connections", "Connections"],
           ].map(([value, label]) => (
             <TabsTrigger
               key={value}
@@ -205,6 +207,10 @@ export default function AdminPage() {
             </TabsTrigger>
           ))}
         </TabsList>
+
+        <TabsContent value="connections" className="mt-6">
+          <ConnectionsPanel />
+        </TabsContent>
 
         <TabsContent value="website" className="mt-6">
           <WebsiteSyncPanel />
