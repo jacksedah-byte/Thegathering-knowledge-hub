@@ -7,6 +7,7 @@ import type { Id } from "@/convex/_generated/dataModel";
 import { AppShell } from "@/components/app-shell";
 import { OpenChip, PageHeader } from "@/components/institutional";
 import { RequestStatus, SignedCopy, SignerStatus } from "@/components/signatures";
+import { SentEmailsPanel, StartersPanel } from "@/components/starters";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatDate, formatDateTime } from "@/lib/taxonomy";
@@ -17,13 +18,17 @@ const TABS = [
   { key: "completed", label: "Signed documents" },
   { key: "pending", label: "Awaiting signatures" },
   { key: "closed", label: "Declined & cancelled" },
+  { key: "starters", label: "New starters (NDA signed)" },
+  { key: "emails", label: "Sent emails" },
 ] as const;
+type RequestTab = "completed" | "pending" | "closed";
 
 /** The signed documents repository, and requests still waiting. */
 export default function SignaturesPage() {
   const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("completed");
   const [q, setQ] = useState("");
-  const rows = useQuery(api.signatures.list, { status: tab });
+  const listTab = tab === "starters" || tab === "emails" ? null : (tab as RequestTab);
+  const rows = useQuery(api.signatures.list, listTab ? { status: listTab } : "skip");
   const counts = useQuery(api.signatures.counts);
   const term = q.trim().toLowerCase();
   const visible = (rows ?? []).filter(
@@ -39,7 +44,7 @@ export default function SignaturesPage() {
       <PageHeader
         eyebrow="Electronic signatures"
         title="Signatures"
-        description="Every document sent for signature. Fully signed documents are kept here as the signed documents repository, each with its signature certificate. To send a document, open it in the library and choose Send for signature."
+        description="Every document sent for signature, the people who have signed the NDA and are ready for their role's documents, and a record of every email sent. To send a document, open it in the library and choose Send for signature."
       />
 
       <div className="mt-7 flex flex-col gap-3 border-b border-border sm:flex-row sm:items-end sm:justify-between">
@@ -62,11 +67,15 @@ export default function SignaturesPage() {
         </div>
         <div className="relative mb-2 w-full sm:w-72">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title, reference or signer" className="h-9 rounded-none pl-8 text-[0.74rem]" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tab === "starters" ? "Search name, email or role" : tab === "emails" ? "Search person, email or document" : "Search title, reference or signer"} className="h-9 rounded-none pl-8 text-[0.74rem]" />
         </div>
       </div>
 
-      {rows === undefined ? (
+      {tab === "starters" ? (
+        <StartersPanel search={q} />
+      ) : tab === "emails" ? (
+        <SentEmailsPanel search={q} />
+      ) : rows === undefined ? (
         <div className="flex justify-center py-16"><Loader2 className="size-5 animate-spin text-navy" /></div>
       ) : visible.length === 0 ? (
         <div className="mt-8 border border-dashed border-border px-6 py-12 text-center">

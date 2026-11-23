@@ -8,17 +8,17 @@ import { canReadDocument, getViewer, logAudit } from "./access";
 import { brandedEmail, sendEmail, siteUrl } from "./emails";
 import { STAGE_BY_KEY, needsSignature, stagesFor } from "../lib/stages";
 
-const SHARERS = ["admin", "ceo", "ops", "partnerships", "lead"];
-function token() {
+export const SHARERS = ["admin", "ceo", "ops", "partnerships", "lead"];
+export function token() {
   const bytes = new Uint8Array(24);
   crypto.getRandomValues(bytes);
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
-async function event(ctx: MutationCtx, documentId: Id<"documents">, kind: string, detail: string, by?: string) {
+export async function event(ctx: MutationCtx, documentId: Id<"documents">, kind: string, detail: string, by?: string) {
   await ctx.db.insert("shareEvents", { documentId, kind, detail, by, at: Date.now() });
 }
 
-async function canShare(ctx: MutationCtx, documentId: Id<"documents">) {
+export async function canShare(ctx: MutationCtx, documentId: Id<"documents">) {
   const viewer = await getViewer(ctx);
   if (!viewer || !SHARERS.includes(viewer.role)) throw new Error("Your role can't share documents outside the team.");
   const doc = await ctx.db.get(documentId);
@@ -91,7 +91,8 @@ export const sendPack = mutation({
       const beforeNda = stagesFor(doc).some((s) => STAGE_BY_KEY[s]?.beforeNda);
       items.push({ title: doc.title, ref: doc.ref, token: t, note: needsSignature(doc) ? "To read now. We will send this separately for your signature." : beforeNda ? doc.description.slice(0, 140) : doc.description.slice(0, 140) });
     }
-    await ctx.scheduler.runAfter(0, internal.sharing.emailPack, { name, email, sender, purpose: packName, message: a.message?.trim().slice(0, 1500) || undefined, days, items });
+    const me = await getViewer(ctx);
+    await ctx.scheduler.runAfter(0, internal.sharing.emailPack, { name, email, sender, senderId: me?.userId, purpose: packName, message: a.message?.trim().slice(0, 1500) || undefined, days, items });
     return { sent: items.length };
   },
 });
@@ -108,6 +109,7 @@ export const emailPack = internalAction({
     name: v.string(),
     email: v.string(),
     sender: v.string(),
+    senderId: v.optional(v.id("users")),
     purpose: v.optional(v.string()),
     message: v.optional(v.string()),
     days: v.number(),
@@ -129,6 +131,17 @@ export const emailPack = internalAction({
       text: [...paragraphs, "", ...links.map((l) => `${l.label}: ${l.url}`)].join("\n"),
     });
     if (error) await ctx.runMutation(internal.sharing.packEmailResult, { email: a.email, error, sender: a.sender });
+    await ctx.runMutation(internal.mailLog.record, {
+      kind: "pack",
+      toName: a.name,
+      toEmail: a.email,
+      subject: `${a.items.length === 1 ? "A document" : "Documents"} for you from The Gathering & Co.`,
+      sentBy: a.sender,
+      sentById: a.senderId,
+      error: error ?? undefined,
+      documents: a.items.map((i) => ({ ref: i.ref, title: i.title, action: "read" as const })),
+      packLabel: a.purpose,
+    });
   },
 });
 

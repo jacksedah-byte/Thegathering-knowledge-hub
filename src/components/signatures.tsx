@@ -14,6 +14,7 @@ import { DocMarkdown } from "@/lib/doc-markdown";
 import { formatDateTime } from "@/lib/taxonomy";
 import { autoValues, fieldsForSigner, fillFields, findFields, isoToLong, longToIso, resolveSigningDates, todayLong, type MergeField } from "@/lib/merge-fields";
 import { inputFor } from "@/lib/field-inputs";
+import { ROLE_PACKS } from "@/lib/role-packs";
 import { cn } from "@/lib/utils";
 import { CheckCircle2, Clock, PenLine, Plus, Trash2, XCircle } from "lucide-react";
 
@@ -162,7 +163,9 @@ export function SignatureMark({
 /* Sending                                                             */
 /* ------------------------------------------------------------------ */
 
-type SignerDraft = { name: string; email: string; capacity: string };
+type SignerDraft = { name: string; email: string; capacity: string; roleKey?: string; other?: boolean };
+
+const ROLE_GROUPS = [...new Set(ROLE_PACKS.map((p) => p.group))];
 
 export function SendForSignatureDialog({
   documentId,
@@ -247,7 +250,7 @@ export function SendForSignatureDialog({
             try {
               await create({
                 documentId,
-                signers: signers.map((s) => ({ name: s.name, email: s.email, capacity: s.capacity || undefined })),
+                signers: signers.map((s) => ({ name: s.name, email: s.email, capacity: s.capacity || undefined, roleKey: s.roleKey || undefined })),
                 message: message || undefined,
                 fields: Object.entries(values).filter(([, value]) => value.trim()).map(([key, value]) => ({ key, value })),
               });
@@ -274,8 +277,26 @@ export function SendForSignatureDialog({
                     <Input id={`signer-email-${i}`} type="email" required value={s.email} onChange={(e) => update(i, { email: e.target.value })} className="h-9 rounded-none bg-card" />
                   </div>
                   <div className="space-y-1">
-                    <Label htmlFor={`signer-cap-${i}`} className="text-[0.62rem] text-navy/70">Signing as (optional)</Label>
-                    <Input id={`signer-cap-${i}`} placeholder="e.g. Volunteer" value={s.capacity} onChange={(e) => update(i, { capacity: e.target.value })} className="h-9 rounded-none bg-card" />
+                    <Label htmlFor={`signer-cap-${i}`} className="text-[0.62rem] text-navy/70">Signing as</Label>
+                    <select
+                      id={`signer-cap-${i}`}
+                      value={s.other ? "__other" : s.roleKey ?? ""}
+                      onChange={(e) => {
+                        const key = e.target.value;
+                        if (key === "__other") update(i, { other: true, roleKey: undefined, capacity: "" });
+                        else update(i, { other: false, roleKey: key || undefined, capacity: ROLE_PACKS.find((p) => p.key === key)?.label ?? "" });
+                      }}
+                      className="h-9 w-full cursor-pointer rounded-none border border-input bg-card px-2 text-[0.74rem] text-foreground"
+                    >
+                      <option value="">Choose their role…</option>
+                      {ROLE_GROUPS.map((g) => (
+                        <optgroup key={g} label={g}>
+                          {ROLE_PACKS.filter((p) => p.group === g).map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
+                        </optgroup>
+                      ))}
+                      <option value="__other">Other (type it)</option>
+                    </select>
+                    {s.other && <Input aria-label="Signing as" placeholder="e.g. Guest speaker" value={s.capacity} onChange={(e) => update(i, { capacity: e.target.value })} className="mt-1 h-9 rounded-none bg-card" />}
                   </div>
                   <Button
                     type="button"
