@@ -4,7 +4,7 @@ import { Link, useParams } from "react-router";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
-import { DocMarkdown } from "@/lib/doc-markdown";
+import { LiveDocMarkdown } from "@/components/live-doc";
 import { LogoHorizontal } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { AppShell } from "@/components/app-shell";
@@ -35,7 +35,7 @@ function ReadOnlyDocument({ doc, currentFileUrl, banner }: { doc: SharedDoc; cur
             {doc.files.map((f) => <Button key={f.url} asChild size="sm" variant="outline" className="rounded-none"><a href={f.url} download><FileText className="mr-1.5 size-3.5" /> {f.format}</a></Button>)}
           </div>
         )}
-        <DocMarkdown content={doc.content} className="document-prose mt-6" />
+        <LiveDocMarkdown content={doc.content} docRef={doc.ref} className="document-prose mt-6" />
       </div>
       <footer className="flex justify-between bg-navy px-8 py-3 text-[0.62rem] text-paper">
         <span>Good things happen when <span className="text-green">people come together.</span></span>
@@ -173,7 +173,7 @@ export function EventDayPage() {
           <article className="bg-white px-4 py-4">
             <p className="eyebrow text-green-dark">Event Personnel Briefing Pack</p>
             <p className="text-[0.62rem] text-muted-foreground">{live ? "Live copy, saved to this phone for offline use." : `Saved copy from ${cached ? new Date(cached.savedAt).toLocaleString("en-GB") : ""}.`}</p>
-            <DocMarkdown content={shown.content} className="document-prose mt-3 text-[0.82rem]" />
+            <LiveDocMarkdown content={shown.content} docRef="TGC-EVT-007" className="document-prose mt-3 text-[0.82rem]" />
           </article>
         ) : (
           <p className="bg-white px-4 py-6 text-center text-[0.78rem] text-muted-foreground">{online ? "Loading the briefing pack… (sign in if this takes long)" : "No saved copy yet. Open this page once while online and signed in to save it."}</p>

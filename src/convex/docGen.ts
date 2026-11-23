@@ -4,6 +4,8 @@ import { internal } from "./_generated/api";
 import { internalMutation, internalQuery, mutation } from "./_generated/server";
 import { getViewer, logAudit } from "./access";
 import { categoryLabel, folderLabel, folderOf } from "../lib/taxonomy";
+import { applyOrgFacts } from "../lib/org-facts";
+import { currentFacts } from "./orgSync";
 
 export const forGen = internalQuery({
   args: { documentId: v.id("documents") },
@@ -23,7 +25,7 @@ export const forGen = internalQuery({
       approvalAuthority: doc.approvalAuthority ?? null,
       effectiveDate: doc.effectiveDate ?? null,
       reviewDate: doc.reviewDate ?? null,
-      content: doc.content,
+      content: applyOrgFacts(doc.content, doc.ref, await currentFacts(ctx)),
       previous: doc.currentFile?.storageId ?? null,
     };
   },

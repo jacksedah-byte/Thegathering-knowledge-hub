@@ -8,6 +8,8 @@ import { canShare, event, SHARERS, token } from "./sharing";
 import { hashContent, newToken } from "./signatures";
 import { autoValues, fillFields, findFields } from "../lib/merge-fields";
 import { needsSignature } from "../lib/stages";
+import { applyOrgFacts } from "../lib/org-facts";
+import { currentFacts } from "./orgSync";
 import { packForCapacity, ROLE_PACK_BY_KEY, ROLE_PACKS, type RolePack } from "../lib/role-packs";
 
 /**
@@ -135,10 +137,11 @@ export const send = mutation({
     const toSign: { title: string; ref: string; url: string; signerId: Id<"signatureSigners"> }[] = [];
     const toRead: { title: string; ref: string; url: string }[] = [];
     const site = siteUrl();
+    const facts = await currentFacts(ctx);
     for (const id of ids) {
       const { doc } = await canShare(ctx, id);
       if (needsSignature(doc) && (doc.content ?? "").trim()) {
-        const original = (doc.content ?? "").trim();
+        const original = applyOrgFacts((doc.content ?? "").trim(), doc.ref, facts);
         const fields = findFields(original);
         const values = autoValues(fields, { signers: [{ name, email, title: pack.label }], sender: { name: viewer.name, title: viewer.title } });
         const labels = new Map(fields.map((f) => [f.key, f.label]));

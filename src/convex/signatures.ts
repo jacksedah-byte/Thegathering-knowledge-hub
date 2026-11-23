@@ -15,6 +15,8 @@ import { canEditDocument, canReadDocument, getViewer, logAudit, type Viewer } fr
 import { brandedEmail, sendEmail, siteUrl } from "./emails";
 import { fillFields, findFields } from "../lib/merge-fields";
 import { packForCapacity, ROLE_PACK_BY_KEY } from "../lib/role-packs";
+import { applyOrgFacts } from "../lib/org-facts";
+import { currentFacts } from "./orgSync";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -82,7 +84,7 @@ export const create = mutation({
     if (!canEditDocument(viewer, doc, viewer.policy, viewer.userId)) {
       throw new Error("Your role cannot send this document for signature.");
     }
-    const original = (doc.content ?? "").trim();
+    const original = applyOrgFacts((doc.content ?? "").trim(), doc.ref, await currentFacts(ctx));
     if (!original) {
       throw new Error("This record has no text to sign. Add the document text first.");
     }
@@ -199,7 +201,7 @@ export const prepare = query({
     if (!viewer) return null;
     const doc = await ctx.db.get(args.documentId);
     if (!doc || !canEditDocument(viewer, doc, viewer.policy, viewer.userId)) return null;
-    return { content: (doc.content ?? "").trim(), senderName: viewer.name, senderTitle: viewer.title || undefined };
+    return { content: applyOrgFacts((doc.content ?? "").trim(), doc.ref, await currentFacts(ctx)), senderName: viewer.name, senderTitle: viewer.title || undefined };
   },
 });
 

@@ -9,6 +9,7 @@ import { AppShell } from "@/components/app-shell";
 import { DocumentWatermark, FooterBand, LetterheadHeader } from "@/components/brand";
 import { DemoBadge, StatusBadge } from "@/components/institutional";
 import { DocMarkdown } from "@/lib/doc-markdown";
+import { LiveDocMarkdown } from "@/components/live-doc";
 import { DocumentSignatures, SendForSignatureDialog } from "@/components/signatures";
 import { DownloadWordButton, EditorsPanel, ShareByEmailDialog } from "@/components/doc-tools";
 const RichEditor = lazy(() => import("@/components/rich-editor").then((m) => ({ default: m.RichEditor })));
@@ -462,7 +463,7 @@ export default function DocumentDetailPage() {
 
                   <div className="mt-8">
                     {doc.content ? (
-                      <DocMarkdown content={doc.content} />
+                      <LiveDocMarkdown content={doc.content} docRef={doc.ref} />
                     ) : (
                       <p className="text-sm text-muted-foreground">
                         No text content has been entered for this record. Attach
