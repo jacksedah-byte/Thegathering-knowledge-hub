@@ -103,6 +103,7 @@ export const setNotificationPreferences = mutation({
       "access",
       "contract",
       "acknowledgement",
+      "digest",
     ];
     const mutedKinds = Array.from(new Set(args.mutedKinds)).filter((kind) =>
       allowed.includes(kind),
