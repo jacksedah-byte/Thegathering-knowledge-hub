@@ -281,3 +281,27 @@ export const forRemote = internalQuery({
 });
 
 const rank = (t: Tier) => (t === "founder" ? 2 : t === "leadership" ? 1 : 0);
+
+/* ---------------- daily digest ---------------- */
+
+/** Everyone who should get a morning summary, with their calendar view. */
+export const digestRecipients = internalQuery({
+  args: {},
+  handler: async (ctx) => {
+    const out = [];
+    for (const u of await ctx.db.query("users").take(1000)) {
+      if (!u.email || !u.role || u.accessRevoked || String(u.role) === "partner") continue;
+      if ((u.notificationMutes ?? []).includes("digest")) continue;
+      out.push({ name: u.name ?? u.email, viewer: calViewerOf({ email: u.email, role: String(u.role), department: u.department }) });
+    }
+    return out;
+  },
+});
+
+export const digestItems = internalQuery({
+  args: { viewer: v.any(), from: v.number(), to: v.number() },
+  handler: async (ctx, a) => {
+    const all = await allHubItems(ctx, a.from, a.to);
+    return forScope(all, a.viewer as CalViewer, { kind: "me" });
+  },
+});

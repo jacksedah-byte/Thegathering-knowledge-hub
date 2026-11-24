@@ -28,8 +28,8 @@ const toLocalInput = (t: number) => { const d = new Date(t - new Date(t).getTime
 function tone(item: CalItem) {
   if (item.busy) return "bg-muted text-muted-foreground border-border";
   if (item.overdue || item.priority === "high") return "bg-red-50 text-red-800 border-red-200";
-  if (item.source === "os") return "bg-[#1F3954]/10 text-[#1F3954] border-[#1F3954]/25";
   if (item.kind === "Entry" || item.editable) return "bg-[#33CC7A]/15 text-[#13643A] border-[#33CC7A]/40";
+  if (item.source === "os") return "bg-[#1F3954]/10 text-[#1F3954] border-[#1F3954]/25";
   return "bg-amber-50 text-amber-900 border-amber-200";
 }
 

@@ -65,6 +65,13 @@ export const handle = internalMutation({
         await logAudit(ctx, { actor: "GatherOS", action: "person.left", targetType: "person", targetId: email, detail: `Access closed; ${links} link(s) withdrawn` });
         return;
       }
+      /** An applicant is accepted in GatherOS: the NDA goes out next, with their role. */
+      case "person.accepted": {
+        const email = emailOf(p.email);
+        if (!email) return;
+        await task(ctx, { title: `Send the NDA to ${str(p.name) || email}`, notes: `Accepted in GatherOS as ${str(p.roleTitle) || "a new team member"}. Send the Confidentiality, Non-Disclosure and Information Protection Agreement (TGC-PACK-005) for signature to ${email}, choosing their role in "Signing as". Once signed, their starter pack appears under Signatures › New starters.`, due: now + DAY, department: "People", kind: "Onboarding", link: "/library" });
+        return;
+      }
       /** A deal is won in GatherOS: the agreement needs preparing and sending for signature. */
       case "deal.won": {
         const client = str(p.client) || str(p.title) || "the client";

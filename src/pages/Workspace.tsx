@@ -252,6 +252,7 @@ export default function WorkspacePage() {
                 ["acknowledgement", "Acknowledgement reminders"],
                 ["access", "Access changes"],
                 ["contract", "Contract expiry alerts"],
+                ["digest", "Morning summary email"],
               ].map(([kind, label]) => {
                 const muted = (user?.notificationMutes ?? []).includes(kind);
                 return (
