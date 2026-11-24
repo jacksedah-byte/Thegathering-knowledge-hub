@@ -10,4 +10,6 @@ crons.daily("expire shared access", { hourUTC: 21, minuteUTC: 5 }, internal.docu
 crons.interval("sync from website", { minutes: 15 }, internal.orgSync.pull, {});
 // Messages to GatherOS and the website that are due for another try.
 crons.interval("deliver to connected systems", { minutes: 5 }, internal.tgc.retryDue, {});
+// Each person's morning summary from both systems: 06:30 East Africa Time.
+crons.daily("morning digest", { hourUTC: 3, minuteUTC: 30 }, internal.digest.send, {});
 export default crons;
