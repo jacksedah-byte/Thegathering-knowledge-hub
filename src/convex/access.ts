@@ -2,6 +2,7 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { cellFor, loadPolicy, type Policy } from "./policy";
+import { addressMayEnter } from "./orgDomain";
 
 export type Viewer = {
   userId: Id<"users">;
@@ -26,6 +27,8 @@ export async function getViewer(
   if (user.accessRevoked) return null;
   // An account with no role has not been let in yet (see accounts.ensureProfile).
   if (!user.role) return null;
+  // Company addresses only, unless the Super Administrator allowed this one.
+  if (!(await addressMayEnter(ctx, user))) return null;
   const raw = user.role as string;
   const role = raw === "user" || raw === "member" ? "collaborator" : raw;
   return {

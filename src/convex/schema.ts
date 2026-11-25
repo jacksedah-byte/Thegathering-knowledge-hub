@@ -72,6 +72,8 @@ const schema = defineSchema(
       accessRevoked: v.optional(v.boolean()),
       notificationMutes: v.optional(v.array(v.string())),
       onboardedAt: v.optional(v.number()),
+      /** An address outside @thegatheringandco.online that the Super Administrator has allowed in. */
+      externalAllowed: v.optional(v.boolean()),
     }).index("email", ["email"]), // index for the email. do not remove or modify
 
     /** A document sent to one or more people to sign. The content is frozen when sent. */
@@ -257,6 +259,8 @@ const schema = defineSchema(
       acceptedAt: v.optional(v.number()),
       acceptedUserId: v.optional(v.id("users")),
       cancelledAt: v.optional(v.number()),
+      /** The Super Administrator allowed this address although it is not a company address. */
+      allowExternal: v.optional(v.boolean()),
     }).index("by_email", ["email"]),
 
     /** Live registers kept in the Hub: risks, decisions, sponsorship, income and expenditure, claims, renewals, data requests, complaints. */

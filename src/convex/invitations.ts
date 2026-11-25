@@ -5,6 +5,7 @@ import { internalAction, internalMutation, internalQuery, mutation, query } from
 import { getViewer, logAudit } from "./access";
 import { roleValidator } from "./schema";
 import { defined } from "./utils";
+import { ORG_DOMAIN, isOrgEmail, isOwnerEmail, ownerAccountExists } from "./orgDomain";
 
 const ROLE_LABELS: Record<string, string> = {
   admin: "Super Administrator",
@@ -69,11 +70,17 @@ export const invite = mutation({
     department: v.optional(v.string()),
     engagementEnd: v.optional(v.string()),
     sendEmail: v.optional(v.boolean()),
+    /** Required for an address that is not @thegatheringandco.online. */
+    allowExternal: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     const admin = await requireAdmin(ctx);
     const email = args.email.trim().toLowerCase();
     if (!EMAIL_RE.test(email)) throw new Error("Enter a valid email address.");
+    const external = !isOrgEmail(email);
+    if (external && !args.allowExternal) {
+      throw new Error(`Only @${ORG_DOMAIN} addresses can use the Hub. To let this outside address in, tick “Allow this non-company address”.`);
+    }
     if (args.role === "user" || args.role === "member") {
       throw new Error("Choose one of the current roles.");
     }
@@ -108,6 +115,7 @@ export const invite = mutation({
         title: args.title?.trim() || undefined,
         department: args.department?.trim() || undefined,
         engagementEnd: args.engagementEnd || undefined,
+        allowExternal: external ? true : undefined,
         invitedBy: admin.name,
         invitedAt: Date.now(),
       }),
@@ -118,7 +126,7 @@ export const invite = mutation({
       action: "member.invited",
       targetType: "invitation",
       targetId: id,
-      detail: `${email} as ${ROLE_LABELS[args.role] ?? args.role}`,
+      detail: `${email} as ${ROLE_LABELS[args.role] ?? args.role}${external ? " (non-company address allowed)" : ""}`,
     });
     if (args.sendEmail !== false) {
       await ctx.scheduler.runAfter(0, internal.invitations.sendEmail, { id });
@@ -184,12 +192,18 @@ export const codeAllowed = internalQuery({
       accounts.push(...(await ctx.db.query("users").withIndex("email", (q) => q.eq("email", address)).collect()));
     }
     if (accounts.some((u) => u.accessRevoked)) return false;
+    // The owner addresses are always the Super Administrator.
+    if (isOwnerEmail(email)) return true;
+    const invites = (await ctx.db.query("invitations").withIndex("by_email", (q) => q.eq("email", email)).collect()).filter((i) => invitationOpen(i, Date.now()));
+    if (!isOrgEmail(email)) {
+      // A personal or outside address only gets in when the Super Administrator allowed it.
+      if (accounts.some((u) => u.role && u.externalAllowed)) return true;
+      if (invites.some((i) => i.allowExternal)) return true;
+      if (accounts.some((u) => u.role === "admin")) return !(await ownerAccountExists(ctx));
+      return false;
+    }
     if (accounts.some((u) => u.role)) return true;
-    const invites = await ctx.db
-      .query("invitations")
-      .withIndex("by_email", (q) => q.eq("email", email))
-      .collect();
-    if (invites.some((i) => invitationOpen(i, Date.now()))) return true;
+    if (invites.length) return true;
     const members = await ctx.db.query("users").take(500);
     return !members.some((m) => m.role === "admin");
   },
@@ -205,7 +219,7 @@ export const recordBlocked = internalMutation({
     const sameHour = recent.filter((r) => r.action === "signin.blocked" && r.createdAt > hourAgo);
     // One entry an hour per address, and a ceiling overall, so the log cannot be flooded.
     if (sameHour.some((r) => r.targetId === email) || sameHour.length >= 30) return;
-    await logAudit(ctx, { actor: "Sign-in page", action: "signin.blocked", targetType: "user", targetId: email, detail: "A sign-in code was requested for an address that has not been invited. No code was sent." });
+    await logAudit(ctx, { actor: "Sign-in page", action: "signin.blocked", targetType: "user", targetId: email, detail: isOrgEmail(email) ? "A sign-in code was requested for a company address that has not been invited. No code was sent." : "A sign-in code was requested for a non-company address. Only company addresses can use the Hub. No code was sent." });
     if (sameHour.length === 0) {
       await ctx.db.insert("notifications", { title: "Sign-in attempt from an uninvited address", body: `${email} asked for a sign-in code and was not sent one. If this is someone you want in the Hub, invite them from Administration.`, kind: "security", link: "/admin", audienceRole: "admin", readBy: [], createdAt: Date.now() });
     }

@@ -366,7 +366,11 @@ export default function AdminPage() {
                     <td className="px-3 py-3">
                       {member.accessRevoked ? (
                         <span className="font-display text-[0.6rem] uppercase tracking-[0.06em] text-destructive">
-                          Access revoked
+                          Removed from the Hub
+                        </span>
+                      ) : member.external && !member.externalAllowed && !member.owner ? (
+                        <span className="font-display text-[0.6rem] uppercase tracking-[0.06em] text-destructive" title="Not a company address. Allow it in the member's settings, or ask them to use their company email.">
+                          Blocked: personal email
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 font-display text-[0.6rem] uppercase tracking-[0.06em] text-navy/70">
@@ -721,6 +725,7 @@ function MemberDialog({
 }) {
   const assignRole = useMutation(api.accounts.setRole);
   const setRevoked = useMutation(api.accounts.setAccessRevoked);
+  const setExternal = useMutation(api.accounts.setExternalAllowed);
   const [role, setRole] = useState<AssignableRole>(member.role as AssignableRole);
   const [title, setTitle] = useState(member.title);
   const [department, setDepartment] = useState(member.department);
@@ -796,6 +801,29 @@ function MemberDialog({
             </p>
           </div>
 
+          {member.external && !member.owner && (
+            <label className="flex cursor-pointer items-start gap-2 border border-border bg-paper/60 p-3 text-[0.68rem] leading-5 text-navy">
+              <input
+                type="checkbox"
+                className="mt-0.5 size-4 accent-[#1F3954]"
+                checked={member.externalAllowed}
+                disabled={busy}
+                onChange={async (e) => {
+                  setBusy(true);
+                  try {
+                    await setExternal({ userId: member._id, allowed: e.target.checked });
+                    toast.success(e.target.checked ? "This address may now use the Hub." : "This address can no longer use the Hub. They have been signed out.");
+                    onClose();
+                  } catch (error) {
+                    toast.error(error instanceof Error ? error.message : "Update failed.");
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              />
+              <span><b>Allow this non-company address.</b> The Hub only accepts @thegatheringandco.online addresses. Tick this only for someone you have approved to use another email.</span>
+            </label>
+          )}
           <div className="flex flex-col gap-2 border-t border-border pt-4">
             <Button
               disabled={busy}
@@ -837,7 +865,7 @@ function MemberDialog({
                   toast.success(
                     member.accessRevoked
                       ? "Access restored."
-                      : "Access revoked. The member can no longer read institutional records.",
+                      : "Removed from the Hub and signed out of every device.",
                   );
                   onClose();
                 } catch (error) {
@@ -849,7 +877,7 @@ function MemberDialog({
                 }
               }}
             >
-              {member.accessRevoked ? "Restore access" : "Revoke access"}
+              {member.accessRevoked ? "Restore access" : member.owner ? "Owner account (cannot be removed)" : "Remove from the Hub and sign out now"}
             </Button>
           </div>
         </div>
@@ -1156,7 +1184,9 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
   const [department, setDepartment] = useState("");
   const [engagementEnd, setEngagementEnd] = useState("");
   const [sendEmail, setSendEmail] = useState(true);
+  const [allowExternal, setAllowExternal] = useState(false);
   const [busy, setBusy] = useState(false);
+  const external = /@/.test(email) && !email.trim().toLowerCase().endsWith("@thegatheringandco.online");
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -1182,6 +1212,7 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
                 department: department || undefined,
                 engagementEnd: engagementEnd || undefined,
                 sendEmail,
+                allowExternal: external ? allowExternal : undefined,
               });
               toast.success(sendEmail ? `Invitation emailed to ${email}.` : `Invitation saved for ${email}.`);
               onClose();
@@ -1232,6 +1263,12 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
             <Label htmlFor="invite-end" className="eyebrow text-navy/60">Engagement end date (optional)</Label>
             <Input id="invite-end" type="date" value={engagementEnd} onChange={(e) => setEngagementEnd(e.target.value)} className="rounded-none" />
           </div>
+          {external && (
+            <label className="flex cursor-pointer items-start gap-2 border border-amber-300 bg-amber-50 p-3 text-[0.68rem] leading-5 text-navy">
+              <input type="checkbox" checked={allowExternal} onChange={(e) => setAllowExternal(e.target.checked)} className="mt-0.5 size-4 accent-[#1F3954]" />
+              <span><b>Allow this non-company address.</b> The Hub only accepts @thegatheringandco.online addresses. Tick this only if you approve this person using another email.</span>
+            </label>
+          )}
           <label className="flex cursor-pointer items-center gap-2 text-[0.72rem] text-navy">
             <input type="checkbox" checked={sendEmail} onChange={(e) => setSendEmail(e.target.checked)} className="size-4 accent-[#1F3954]" />
             Email them an invitation with a sign-in button

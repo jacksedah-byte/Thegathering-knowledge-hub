@@ -163,9 +163,11 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                   Access the institutional repository
                 </h2>
                 <p className="mt-3 text-[0.82rem] leading-6 text-muted-foreground">
-                  The Knowledge Hub is open by invitation only. Use the email
-                  address your invitation was sent to, and we will email you a
-                  one-time code.
+                  The Knowledge Hub is open by invitation only, and only to
+                  company addresses. Sign in with your
+                  <b className="text-deep-navy"> @thegatheringandco.online </b>
+                  email and we will email you a one-time code. Personal email
+                  addresses will not receive a code.
                 </p>
 
                 <form onSubmit={handleEmailSubmit} className="mt-7">
@@ -182,7 +184,7 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                         id="email"
                         name="email"
                         type="email"
-                        placeholder="name@organisation.com"
+                        placeholder="yourname@thegatheringandco.online"
                         autoComplete="email"
                         required
                         disabled={isLoading}
