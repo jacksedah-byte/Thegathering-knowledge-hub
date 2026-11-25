@@ -34,7 +34,7 @@ function clean(raw: Record<string, unknown>): OrgFacts {
       tagline: str(o.tagline) || "Good things happen when people come together.",
       hashtag: str(o.hashtag) || "#TheGatheringAndCo",
       website: str(o.website) || "https://thegatheringandco.online",
-      email: str(o.email) || "info@thegatheringandco.online",
+      email: str(o.email) || "hello@thegatheringandco.online",
       partnershipsEmail: str(o.partnershipsEmail) || "partnerships@thegatheringandco.online",
       phone: strOrNull(o.phone),
       whatsapp: strOrNull(o.whatsapp),

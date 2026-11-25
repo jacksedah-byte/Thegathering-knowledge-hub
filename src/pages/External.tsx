@@ -67,7 +67,7 @@ export function SharedLinkPage() {
           <h1 className="mt-6 font-display text-lg font-bold text-deep-navy">
             {data.state === "expired" ? "This link has expired" : data.state === "revoked" ? "This link has been switched off" : "This link isn't valid"}
           </h1>
-          <p className="mt-2 text-[0.78rem] text-muted-foreground">Ask the person who shared it with you for a new link, or write to info@thegatheringandco.online.</p>
+          <p className="mt-2 text-[0.78rem] text-muted-foreground">Ask the person who shared it with you for a new link, or write to hello@thegatheringandco.online.</p>
         </div>
       ) : (
         <ReadOnlyDocument doc={data.doc} currentFileUrl={data.currentFileUrl} banner={`Shared with you by The Gathering & Co. This link expires on ${new Date(data.expiresAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}. Please don't forward it.`} />

@@ -158,10 +158,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           A system administrator has revoked access to this account. If you
           believe this is in error, contact{" "}
           <a
-            href="mailto:info@thegatheringandco.online"
+            href="mailto:hello@thegatheringandco.online"
             className="text-navy underline underline-offset-2"
           >
-            info@thegatheringandco.online
+            hello@thegatheringandco.online
           </a>
           .
         </p>

@@ -42,7 +42,7 @@ export type OrgFacts = {
 
 /** What the library documents were written with. When the website differs, the website wins. */
 const BASELINE = {
-  email: "info@thegatheringandco.online",
+  email: "hello@thegatheringandco.online",
   partnershipsEmail: "partnerships@thegatheringandco.online",
   booking: "https://cal.com/thegathering-co",
   team: [

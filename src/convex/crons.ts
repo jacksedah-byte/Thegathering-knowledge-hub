@@ -12,4 +12,6 @@ crons.interval("sync from website", { minutes: 15 }, internal.orgSync.pull, {});
 crons.interval("deliver to connected systems", { minutes: 5 }, internal.tgc.retryDue, {});
 // Each person's morning summary from both systems: 06:30 East Africa Time.
 crons.daily("morning digest", { hourUTC: 3, minuteUTC: 30 }, internal.digest.send, {});
+// One-time updates to saved content: each runs once, then this is a quick no-op.
+crons.interval("apply one-time updates", { minutes: 10 }, internal.hubUpdates.apply, {});
 export default crons;

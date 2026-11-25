@@ -398,7 +398,7 @@ export const emailSigner = internalAction({
         heading: args.kind === "reminder" ? "A reminder to sign" : "A document for you to sign",
         paragraphs,
         button: { label: "Review and sign", url: link },
-        footnote: "This link is personal to you. Do not forward it. If you were not expecting this, reply to info@thegatheringandco.online.",
+        footnote: "This link is personal to you. Do not forward it. If you were not expecting this, reply to hello@thegatheringandco.online.",
       }),
       text: [...paragraphs, "", `Review and sign: ${link}`].join("\n"),
     });

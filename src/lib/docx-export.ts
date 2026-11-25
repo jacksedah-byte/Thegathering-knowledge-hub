@@ -253,7 +253,7 @@ export async function buildBrandedDocx(meta: ExportMeta, markdown: string, opts:
               new TableCell({
                 width: { size: CONTENT_W / 2, type: WidthType.DXA },
                 borders: { top: none, bottom: none, left: none, right: none },
-                children: ["The Gathering & Co.", "Nairobi, Kenya", "info@thegatheringandco.online", "thegatheringandco.online"].map(
+                children: ["The Gathering & Co.", "Nairobi, Kenya", "hello@thegatheringandco.online", "thegatheringandco.online"].map(
                   (t, k) => new Paragraph({ alignment: AlignmentType.RIGHT, spacing: { after: 0, line: 250 }, children: [run(t, { size: 15, color: k === 0 ? NAVY : MUTED, bold: k === 0 })] }),
                 ),
               }),

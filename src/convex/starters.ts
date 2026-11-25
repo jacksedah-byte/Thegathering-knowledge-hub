@@ -218,7 +218,7 @@ export const email = internalAction({
     const error = await sendEmail({
       to: a.email,
       subject,
-      html: brandedEmail({ eyebrow: "Welcome pack", heading: `Your documents as ${a.role}`, paragraphs, sections, footnote: "These links are personal to you. Please don't forward them. Questions: info@thegatheringandco.online." }),
+      html: brandedEmail({ eyebrow: "Welcome pack", heading: `Your documents as ${a.role}`, paragraphs, sections, footnote: "These links are personal to you. Please don't forward them. Questions: hello@thegatheringandco.online." }),
       text: [...paragraphs, "", "TO SIGN", ...a.toSign.map((d) => `${d.title}: ${d.url}`), "", "TO READ", ...a.toRead.map((d) => `${d.title}: ${d.url}`)].join("\n"),
     });
     for (const d of a.toSign) await ctx.runMutation(internal.signatures.recordEmail, { signerId: d.signerId, error: error ?? undefined });

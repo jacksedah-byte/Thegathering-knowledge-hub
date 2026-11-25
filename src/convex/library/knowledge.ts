@@ -242,7 +242,7 @@ Delete personal data from working folders, remove access that is no longer neede
 | Route | Use for |
 | --- | --- |
 | Your lead | Anything on the day |
-| info@thegatheringandco.online | Complaints and non-urgent concerns |
+| hello@thegatheringandco.online | Complaints and non-urgent concerns |
 | Director of Operations & Event Production | Incidents and serious concerns |
 | Founder & Chief Executive Officer | Concerns involving a lead, or if other routes have not worked |
 | Emergency services: 999 or 112 | Immediate danger |
