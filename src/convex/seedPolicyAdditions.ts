@@ -80,7 +80,7 @@ Leads and event managers must intervene when they witness prohibited conduct, re
 
 ## Raising a concern
 
-Concerns may be raised with the relevant lead, the Director of Operations & Event Production or the Founder & Chief Executive Officer, or by writing to info@thegatheringandco.online. The reporting route in the Complaints and Grievance Handling Procedure should be followed.
+Concerns may be raised with the relevant lead, the Director of Operations & Event Production or the Founder & Chief Executive Officer, or by writing to hello@thegatheringandco.online. The reporting route in the Complaints and Grievance Handling Procedure should be followed.
 
 ## Review
 
@@ -290,7 +290,7 @@ Suspected fraud, bribery, falsified records, undisclosed conflicts, safeguarding
 
 1. Raise the concern with the relevant lead or the Director of Operations & Event Production.
 2. If the concern involves that person, or the reporter is not comfortable using that route, write to the Founder & Chief Executive Officer.
-3. Concerns may also be sent to info@thegatheringandco.online with a request for confidential handling.
+3. Concerns may also be sent to hello@thegatheringandco.online with a request for confidential handling.
 
 ## Handling
 

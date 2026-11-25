@@ -50,7 +50,7 @@ export default function OnboardingPage() {
           <div className="w-full max-w-sm">
             <Progress value={percent} className="h-2 bg-paper/15 [&>div]:bg-green" />
             <p className="mt-2 text-[0.7rem] text-paper/70">
-              Questions? Ask your lead or email <a className="font-semibold text-green" href="mailto:info@thegatheringandco.online">info@thegatheringandco.online</a>.
+              Questions? Ask your lead or email <a className="font-semibold text-green" href="mailto:hello@thegatheringandco.online">hello@thegatheringandco.online</a>.
             </p>
           </div>
         </div>

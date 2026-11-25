@@ -43,7 +43,7 @@ export default function SignPage() {
       <Shell>
         <div className="mx-auto max-w-lg py-20 text-center">
           <p className="font-display text-lg font-bold text-navy">This signing link isn't valid</p>
-          <p className="mt-2 text-sm text-muted-foreground">Check you opened the whole link from your email. If it still doesn't work, reply to the email or write to info@thegatheringandco.online.</p>
+          <p className="mt-2 text-sm text-muted-foreground">Check you opened the whole link from your email. If it still doesn't work, reply to the email or write to hello@thegatheringandco.online.</p>
         </div>
       </Shell>
     );

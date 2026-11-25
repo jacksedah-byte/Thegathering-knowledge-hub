@@ -51,7 +51,7 @@ Where a programme involves people under 18, a parent or guardian gives consent, 
 
 ## 8. Rights of data subjects
 
-People may ask to be informed, to access their data, to object to processing, to have false or misleading data corrected and to have unlawfully held data deleted, and may withdraw consent at any time. Requests go to info@thegatheringandco.online and are answered within the time the law requires. Complaints may be made to the Office of the Data Protection Commissioner.
+People may ask to be informed, to access their data, to object to processing, to have false or misleading data corrected and to have unlawfully held data deleted, and may withdraw consent at any time. Requests go to hello@thegatheringandco.online and are answered within the time the law requires. Complaints may be made to the Office of the Data Protection Commissioner.
 
 ## 9. Sharing and processors
 
@@ -437,7 +437,7 @@ To make it easy for anyone to tell us when something has gone wrong, and to make
 | Channel | Use for |
 | --- | --- |
 | Your lead, in person or by phone | Anything on the day |
-| info@thegatheringandco.online | Complaints and non-urgent reports |
+| hello@thegatheringandco.online | Complaints and non-urgent reports |
 | Director of Operations & Event Production | Incidents and serious complaints |
 | Founder & CEO | Anything involving a lead, or if other routes have not worked |
 | Emergency services: 999 or 112 | Immediate danger |

@@ -517,7 +517,7 @@ Projects move through Concept, Proposed, Approved, Planning, Active, Completed, 
       "Confidential routes for safeguarding, conduct, safety and financial concerns.",
     status: "Published",
     order: 12,
-    body: `Concerns may be raised with the relevant project lead or through **info@thegatheringandco.online**. They may also be raised directly with the Director of Operations & Event Production or the Founder & Chief Executive Officer.
+    body: `Concerns may be raised with the relevant project lead or through **hello@thegatheringandco.online**. They may also be raised directly with the Director of Operations & Event Production or the Founder & Chief Executive Officer.
 
 ## Immediate risk
 

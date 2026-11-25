@@ -762,7 +762,7 @@ Follow venue rules, know your nearest exit and assembly point, and report hazard
 
 ## Raising a concern
 
-Speak to your reporting lead, or contact info@thegatheringandco.online. Concerns raised in good faith will be handled fairly and confidentially.
+Speak to your reporting lead, or contact hello@thegatheringandco.online. Concerns raised in good faith will be handled fairly and confidentially.
 
 ## Acknowledgement
 
@@ -1028,7 +1028,7 @@ The Gathering & Co. horizontal logo · document title · classification · versi
 3. **Platforms and experience** — [verified platforms only].
 4. **How we work** — engagement model and operating approach.
 5. **Selected references** — [only with written permission].
-6. **Contact** — info@thegatheringandco.online.
+6. **Contact** — hello@thegatheringandco.online.
 
 ## Production notes
 

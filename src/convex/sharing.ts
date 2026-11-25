@@ -127,7 +127,7 @@ export const emailPack = internalAction({
     const error = await sendEmail({
       to: a.email,
       subject: `${a.items.length === 1 ? "A document" : "Documents"} for you from The Gathering & Co.`,
-      html: brandedEmail({ eyebrow: "Shared with you", heading: a.items.length === 1 ? a.items[0].title : "Your documents from The Gathering & Co.", paragraphs, links, footnote: `These links are personal to you and expire in ${a.days} days. Please don't forward them. Questions: info@thegatheringandco.online.` }),
+      html: brandedEmail({ eyebrow: "Shared with you", heading: a.items.length === 1 ? a.items[0].title : "Your documents from The Gathering & Co.", paragraphs, links, footnote: `These links are personal to you and expire in ${a.days} days. Please don't forward them. Questions: hello@thegatheringandco.online.` }),
       text: [...paragraphs, "", ...links.map((l) => `${l.label}: ${l.url}`)].join("\n"),
     });
     if (error) await ctx.runMutation(internal.sharing.packEmailResult, { email: a.email, error, sender: a.sender });

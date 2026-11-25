@@ -335,7 +335,7 @@ ${DEMO("Structure of the capability statement. The live version is generated on 
 4. **How we work** — the six-stage delivery cycle.
 5. **Leadership** — the three confirmed leaders.
 6. **Why work with us** — one team from first idea to final report.
-7. **Contact** — info@ and partnerships@.
+7. **Contact** — hello@ and partnerships@.
 
 ## Rules
 
@@ -465,7 +465,7 @@ Follow venue rules, know your nearest exit and report hazards or injuries immedi
 
 ## Raising a concern
 
-Speak to your lead, or email info@thegatheringandco.online. Concerns raised in good faith are handled fairly and confidentially.
+Speak to your lead, or email hello@thegatheringandco.online. Concerns raised in good faith are handled fairly and confidentially.
 
 ## Acknowledgement
 
@@ -624,7 +624,7 @@ Navy cover with the white-and-green horizontal logo, the circular logo as a larg
 5. **Our platforms** — with their current status.
 6. **How we work** — the six-stage delivery cycle.
 7. **Leadership** — confirmed leaders only.
-8. **Contact** — info@thegatheringandco.online · partnerships@thegatheringandco.online.
+8. **Contact** — hello@thegatheringandco.online · partnerships@thegatheringandco.online.
 
 ${BRAND_NOTES}`,
 

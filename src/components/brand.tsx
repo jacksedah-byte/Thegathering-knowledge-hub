@@ -132,7 +132,7 @@ export function LetterheadHeader({ meta }: { meta?: ReactNode }) {
       <div className="text-[0.62rem] leading-[1.55] sm:text-right">
         <p className="font-display font-bold text-navy">The Gathering &amp; Co.</p>
         <p className="text-muted-foreground">Nairobi, Kenya</p>
-        <p className="font-display font-semibold text-[#1A8F52]">info@thegatheringandco.online</p>
+        <p className="font-display font-semibold text-[#1A8F52]">hello@thegatheringandco.online</p>
         <p className="text-muted-foreground">thegatheringandco.online</p>
         {meta}
       </div>

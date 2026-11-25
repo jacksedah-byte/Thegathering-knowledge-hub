@@ -422,7 +422,7 @@ To provide clear routes for raising concerns and to ensure incidents are recorde
 
 ## Raising a concern
 
-Concerns may be raised with the relevant project lead, through info@thegatheringandco.online, or directly with the Director of Operations & Event Production or the Founder & Chief Executive Officer.
+Concerns may be raised with the relevant project lead, through hello@thegatheringandco.online, or directly with the Director of Operations & Event Production or the Founder & Chief Executive Officer.
 
 ## Immediate risks
 

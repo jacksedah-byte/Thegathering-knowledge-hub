@@ -31,7 +31,7 @@ Staff, collaborators, volunteers, suppliers, partners, speakers and guests, at e
 ## 5. If it happens to you or you see it
 
 - If you feel able, tell the person their behaviour is unwelcome.
-- Report it to your lead, the event safeguarding contact, the Director of Operations or the Founder & CEO, or email info@thegatheringandco.online.
+- Report it to your lead, the event safeguarding contact, the Director of Operations or the Founder & CEO, or email hello@thegatheringandco.online.
 - At an event, guests may report to any badge-wearing team member, who passes it to the Event Manager immediately.
 
 ## 6. How we respond
@@ -259,7 +259,7 @@ Fraud, theft or financial misconduct; bribery or improper commissions; safeguard
 
 - Your lead, or the Director of Operations & Event Production.
 - The Founder & CEO directly, especially if the concern involves a lead.
-- info@thegatheringandco.online, marked "Confidential concern".
+- hello@thegatheringandco.online, marked "Confidential concern".
 - If the concern involves the Founder & CEO: [independent contact to be named].
 
 You do not need proof, only a reasonable belief.

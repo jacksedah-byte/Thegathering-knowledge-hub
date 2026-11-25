@@ -567,8 +567,8 @@ export default function Landing() {
             >
               thegatheringandco.online
             </a>
-            <a href="mailto:info@thegatheringandco.online" className="hover:text-navy">
-              info@thegatheringandco.online
+            <a href="mailto:hello@thegatheringandco.online" className="hover:text-navy">
+              hello@thegatheringandco.online
             </a>
             <span>Events · Experiences · Partnerships</span>
           </div>

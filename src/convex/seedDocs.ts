@@ -350,7 +350,7 @@ Project changes and cancellations should be communicated as early as possible. A
 
 ## 12. Raising a Concern
 
-Raise concerns with your relevant lead or through **info@thegatheringandco.online**. They may also be raised directly with the Director of Operations & Event Production or the Founder & Chief Executive Officer.
+Raise concerns with your relevant lead or through **hello@thegatheringandco.online**. They may also be raised directly with the Director of Operations & Event Production or the Founder & Chief Executive Officer.
 
 Concerns will be handled confidentially and fairly, without retaliation against anyone who raises them in good faith.
 
@@ -400,7 +400,7 @@ This code applies during on-site delivery, planning periods, online coordination
 
 ## Reporting
 
-Concerns can be raised with a project lead, through info@thegatheringandco.online, or directly with the Director of Operations & Event Production or the Founder & Chief Executive Officer.
+Concerns can be raised with a project lead, through hello@thegatheringandco.online, or directly with the Director of Operations & Event Production or the Founder & Chief Executive Officer.
 
 Retaliation against a person who raises a concern in good faith is itself a breach of this code.
 

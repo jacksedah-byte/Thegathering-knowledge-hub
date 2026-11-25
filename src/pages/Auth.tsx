@@ -227,10 +227,10 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                       administrator according to role and engagement. If you
                       believe you should have access, contact{" "}
                       <a
-                        href="mailto:info@thegatheringandco.online"
+                        href="mailto:hello@thegatheringandco.online"
                         className="text-navy underline underline-offset-2"
                       >
-                        info@thegatheringandco.online
+                        hello@thegatheringandco.online
                       </a>
                       .
                     </span>

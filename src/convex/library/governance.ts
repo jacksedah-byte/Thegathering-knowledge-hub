@@ -68,7 +68,7 @@ The Gathering & Co. works through a flexible network of internal personnel, proj
 
 ## Contact
 
-info@thegatheringandco.online · partnerships@thegatheringandco.online · thegatheringandco.online · Nairobi, Kenya
+hello@thegatheringandco.online · partnerships@thegatheringandco.online · thegatheringandco.online · Nairobi, Kenya
 
 This document is the approved internal introduction. Project-specific descriptions should be drawn from the Knowledge Hub rather than rewritten informally. When in doubt about a fact, check the Organisational Profile (TGC-GOV-002) or ask the document owner.`,
 
@@ -80,7 +80,7 @@ This document is the approved internal introduction. Project-specific descriptio
 | **Registered name and number** | [To be confirmed from registration records] |
 | **Location** | Nairobi, Kenya |
 | **Website** | thegatheringandco.online |
-| **General enquiries** | info@thegatheringandco.online |
+| **General enquiries** | hello@thegatheringandco.online |
 | **Partnerships** | partnerships@thegatheringandco.online |
 | **Booking** | cal.com/thegathering-co |
 | **Operating model** | Event strategy and experiences company; project-based delivery |
@@ -436,7 +436,7 @@ Declare any personal or financial interest in a supplier, venue, client, sponsor
 
 ## 7. Reporting
 
-Concerns can be raised with a project lead, through info@thegatheringandco.online, or directly with the Director of Operations & Event Production or the Founder & Chief Executive Officer. Concerns are handled confidentially and fairly. Retaliation against a person who raises a concern in good faith is itself a breach of this code.
+Concerns can be raised with a project lead, through hello@thegatheringandco.online, or directly with the Director of Operations & Event Production or the Founder & Chief Executive Officer. Concerns are handled confidentially and fairly. Retaliation against a person who raises a concern in good faith is itself a breach of this code.
 
 ## 8. Breaches
 
