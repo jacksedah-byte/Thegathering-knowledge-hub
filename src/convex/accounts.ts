@@ -5,6 +5,20 @@ import { logAudit } from "./access";
 import { roleValidator } from "./schema";
 import { invitationOpen } from "./invitations";
 import { defined } from "./utils";
+import type { MutationCtx } from "./_generated/server";
+import type { Id } from "./_generated/dataModel";
+import { ORG_DOMAIN, isOrgEmail, isOwnerEmail } from "./orgDomain";
+
+/** Ends every signed-in session of a member at once, so removing access takes effect immediately. */
+async function signOutEverywhere(ctx: MutationCtx, userId: Id<"users">) {
+  const sessions = await ctx.db.query("authSessions").withIndex("userId", (q) => q.eq("userId", userId)).collect();
+  for (const session of sessions) {
+    const tokens = await ctx.db.query("authRefreshTokens").withIndex("sessionId", (q) => q.eq("sessionId", session._id)).collect();
+    for (const token of tokens) await ctx.db.delete(token._id);
+    await ctx.db.delete(session._id);
+  }
+  return sessions.length;
+}
 
 /**
  * Establish the signed-in member's institutional profile. The first account to
@@ -18,6 +32,12 @@ export const ensureProfile = mutation({
     if (!userId) return null;
     const user = await ctx.db.get(userId);
     if (!user) return null;
+    // The owner addresses are always the Super Administrator.
+    if (isOwnerEmail(user.email) && user.role !== "admin") {
+      await ctx.db.patch(userId, { role: "admin", title: user.title || "Super Administrator", accessRevoked: false });
+      await logAudit(ctx, { actor: user.email ?? "Owner", actorId: userId, action: "account.created.admin", targetType: "user", targetId: userId, detail: "Owner address: Super Administrator" });
+      return { role: "admin" };
+    }
     if (user.role) return { role: user.role };
 
     const members = await ctx.db.query("users").take(200);
@@ -25,12 +45,13 @@ export const ensureProfile = mutation({
 
     // An administrator may have invited this address with a role already.
     const email = (user.email ?? "").trim().toLowerCase();
+    const external = !isOrgEmail(email);
     const invite = email
       ? (await ctx.db
           .query("invitations")
           .withIndex("by_email", (q) => q.eq("email", email))
           .collect())
-          .filter((i) => invitationOpen(i, Date.now()))
+          .filter((i) => invitationOpen(i, Date.now()) && (!external || i.allowExternal))
           .sort((a, b) => b.invitedAt - a.invitedAt)[0]
       : undefined;
     if (invite && hasAdmin) {
@@ -42,6 +63,7 @@ export const ensureProfile = mutation({
           title: invite.title,
           department: invite.department,
           engagementEnd: invite.engagementEnd,
+          externalAllowed: external ? true : undefined,
         }),
       );
       await ctx.db.patch(invite._id, { acceptedAt: Date.now(), acceptedUserId: userId });
@@ -58,7 +80,7 @@ export const ensureProfile = mutation({
 
     // Nobody joins without an invitation. The only exception is the very first
     // account, which sets the Hub up and becomes the Super Administrator.
-    if (hasAdmin) {
+    if (hasAdmin || external) {
       await ctx.db.patch(userId, { accessRevoked: true });
       await logAudit(ctx, {
         actor: user.name ?? user.email ?? "Unknown",
@@ -66,7 +88,7 @@ export const ensureProfile = mutation({
         action: "account.blocked",
         targetType: "user",
         targetId: userId,
-        detail: "Signed in without an invitation. Access was not given.",
+        detail: external ? `Signed in with a non-company address. Only @${ORG_DOMAIN} addresses can use the Hub.` : "Signed in without an invitation. Access was not given.",
       });
       return null;
     }
@@ -143,6 +165,9 @@ export const directory = query({
       isAnonymous: m.isAnonymous ?? false,
       accessRevoked: m.accessRevoked ?? false,
       engagementEnd: m.engagementEnd,
+      external: !isOrgEmail(m.email),
+      externalAllowed: m.externalAllowed ?? false,
+      owner: isOwnerEmail(m.email),
     }));
   },
 });
@@ -212,14 +237,42 @@ export const setAccessRevoked = mutation({
     }
     const target = await ctx.db.get(args.userId);
     if (!target) throw new Error("Member not found.");
+    if (args.revoked && isOwnerEmail(target.email)) throw new Error("The owner addresses cannot be removed from the Hub.");
     await ctx.db.patch(args.userId, { accessRevoked: args.revoked });
+    // Removing someone signs them out of every device straight away.
+    const ended = args.revoked ? await signOutEverywhere(ctx, args.userId) : 0;
     await logAudit(ctx, {
       actor: admin.name ?? admin.email ?? "Administrator",
       actorId: adminId,
       action: args.revoked ? "access.revoked" : "access.restored",
       targetType: "user",
       targetId: args.userId,
-      detail: target.name ?? target.email ?? "Member",
+      detail: `${target.name ?? target.email ?? "Member"}${args.revoked ? ` (signed out of ${ended} session${ended === 1 ? "" : "s"})` : ""}`,
+    });
+    return { ok: true };
+  },
+});
+
+/** Let a non-company address use the Hub, or stop it. Super Administrator only. */
+export const setExternalAllowed = mutation({
+  args: { userId: v.id("users"), allowed: v.boolean() },
+  handler: async (ctx, args) => {
+    const adminId = await getAuthUserId(ctx);
+    if (!adminId) throw new Error("Not signed in.");
+    const admin = await ctx.db.get(adminId);
+    if (!admin || admin.role !== "admin" || admin.accessRevoked) throw new Error("Only a Super Administrator may allow outside addresses.");
+    const target = await ctx.db.get(args.userId);
+    if (!target) throw new Error("Member not found.");
+    if (isOrgEmail(target.email)) return { ok: true };
+    await ctx.db.patch(args.userId, { externalAllowed: args.allowed });
+    if (!args.allowed) await signOutEverywhere(ctx, args.userId);
+    await logAudit(ctx, {
+      actor: admin.name ?? admin.email ?? "Administrator",
+      actorId: adminId,
+      action: args.allowed ? "access.external_allowed" : "access.external_removed",
+      targetType: "user",
+      targetId: args.userId,
+      detail: target.email ?? "Member",
     });
     return { ok: true };
   },
