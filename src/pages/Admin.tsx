@@ -1,4 +1,5 @@
 import { DepartmentsAdmin, DepartmentSelect } from "@/components/departments-admin";
+import { PositionPicker } from "@/components/position-picker";
 import { TwoStepSettings } from "@/components/security";
 import { LibraryExport } from "@/components/library-export";
 import { useState } from "react";
@@ -768,13 +769,16 @@ function MemberDialog({
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="member-title" className="eyebrow text-navy/60">
-                Functional title
+                Position
               </Label>
-              <Input
+              <PositionPicker
                 id="member-title"
                 value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                className="rounded-none"
+                onChange={(picked) => {
+                  setTitle(picked.title);
+                  if (picked.role) setRole(picked.role as AssignableRole);
+                  if (picked.department) setDepartment(picked.department);
+                }}
               />
             </div>
             <div className="space-y-2">
@@ -1234,7 +1238,22 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
             </div>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="invite-role" className="eyebrow text-navy/60">Role</Label>
+            <Label htmlFor="invite-position" className="eyebrow text-navy/60">Position</Label>
+            <PositionPicker
+              id="invite-position"
+              value={title}
+              onChange={(picked) => {
+                setTitle(picked.title);
+                if (picked.role) setRole(picked.role as AssignableRole);
+                if (picked.department) setDepartment(picked.department);
+              }}
+            />
+            <p className="text-[0.62rem] leading-5 text-muted-foreground">
+              Choosing a position fills in the title and suggests the role and department. You can still change them.
+            </p>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="invite-role" className="eyebrow text-navy/60">Role (what they can see and do)</Label>
             <select
               id="invite-role"
               value={role}
@@ -1249,15 +1268,9 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
               {ROLES.find((r) => r.value === role)?.description}
             </p>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="invite-title" className="eyebrow text-navy/60">Functional title</Label>
-              <Input id="invite-title" value={title} onChange={(e) => setTitle(e.target.value)} className="rounded-none" />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="invite-department" className="eyebrow text-navy/60">Department</Label>
-              <DepartmentSelect id="invite-department" value={department} onChange={setDepartment} />
-            </div>
+          <div className="space-y-2">
+            <Label htmlFor="invite-department" className="eyebrow text-navy/60">Department</Label>
+            <DepartmentSelect id="invite-department" value={department} onChange={setDepartment} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="invite-end" className="eyebrow text-navy/60">Engagement end date (optional)</Label>
