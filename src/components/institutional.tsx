@@ -87,6 +87,7 @@ export function PageHeader({
 }) {
   return (
     <header
+      data-tour="page-header"
       className={cn(
         "flex flex-col gap-5 border-b border-border pb-7 md:flex-row md:items-end md:justify-between",
         className,
@@ -103,7 +104,7 @@ export function PageHeader({
           </p>
         )}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div data-tour="page-actions" className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
   );
 }
