@@ -53,6 +53,7 @@ import {
 } from "@/lib/taxonomy";
 import type { NotificationItem } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { HelpMenu, TourProvider } from "@/components/tour/tour-provider";
 
 const NAV = [
   { href: "/dashboard", label: "Dashboard" },
@@ -176,6 +177,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
+    <TourProvider role={user?.role} toursDone={user ? user.toursDone ?? [] : undefined} autoStart={Boolean(user && !user.accessRevoked)}>
     <div className="flex min-h-screen flex-col bg-paper">
       <TwoStepGate />
       <IdleTimeout />
@@ -199,6 +201,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           <nav
             aria-label="Main navigation"
+            data-tour="nav"
             className="hidden items-center gap-0.5 xl:flex"
           >
             {navItems.map((item) => {
@@ -232,6 +235,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               onClick={() => setSearchOpen(true)}
               className="hidden items-center gap-2 border border-border bg-card px-3 py-2 text-xs text-muted-foreground transition-colors hover:border-navy/30 hover:text-navy sm:flex"
               aria-label="Search the institutional repository"
+              data-tour="search"
             >
               <Search className="size-3.5" />
               <span className="hidden 2xl:inline">Search repository</span>
@@ -255,11 +259,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               size="icon"
               className="hidden text-navy hover:bg-navy/5 sm:inline-flex"
             >
-              <Link to="/assistant" aria-label="Open the knowledge assistant">
+              <Link to="/assistant" aria-label="Open the knowledge assistant" data-tour="assistant">
                 <Sparkles className="size-4" />
               </Link>
             </Button>
 
+            <HelpMenu />
             <Popover
               open={notificationsOpen}
               onOpenChange={setNotificationsOpen}
@@ -270,6 +275,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   size="icon"
                   className="relative"
                   aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}
+                  data-tour="notifications"
                 >
                   <Bell className="size-4" />
                   {Boolean(unread) && (
@@ -347,6 +353,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   type="button"
                   className="ml-1 flex size-9 items-center justify-center rounded-full bg-deep-navy font-display text-[0.68rem] font-semibold tracking-wide text-paper transition-opacity hover:opacity-90"
                   aria-label="Account menu"
+                  data-tour="account"
                 >
                   {initials(user?.name)}
                 </button>
@@ -401,6 +408,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   size="icon"
                   className="xl:hidden"
                   aria-label="Open navigation menu"
+                  data-tour="menu"
                 >
                   <Menu className="size-5" />
                 </Button>
@@ -630,6 +638,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </DialogContent>
       </Dialog>
     </div>
+    </TourProvider>
   );
 }
-

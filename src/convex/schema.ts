@@ -74,6 +74,8 @@ const schema = defineSchema(
       onboardedAt: v.optional(v.number()),
       /** An address outside @thegatheringandco.online that the Super Administrator has allowed in. */
       externalAllowed: v.optional(v.boolean()),
+      /** Guided tours this person has finished or skipped. */
+      toursDone: v.optional(v.array(v.string())),
     }).index("email", ["email"]), // index for the email. do not remove or modify
 
     /** A document sent to one or more people to sign. The content is frozen when sent. */
