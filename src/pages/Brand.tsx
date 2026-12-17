@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { useQuery } from "convex/react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { toast } from "sonner";
 import { api } from "@/convex/_generated/api";
 import { AppShell } from "@/components/app-shell";
@@ -157,7 +157,7 @@ export default function BrandPage() {
         <h2 className="mt-1 font-display text-xl font-bold text-navy">The letterhead</h2>
         <p className="mt-2 max-w-2xl text-[0.78rem] text-muted-foreground">Every document uses the same frame: the horizontal logo and contact block, a green rule, the circular logo as a faint centred watermark, and a navy footer band with the line, the document label and the page number.</p>
         <div className="mt-5 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-          <div className="relative overflow-hidden border border-border bg-white">
+          <div className="doc-surface relative overflow-hidden border border-border bg-white">
             <DocumentWatermark className="left-1/2 top-24 w-[60%] -translate-x-1/2 opacity-60" />
             <LetterheadHeader />
             <div className="relative space-y-3 px-9 py-10 text-[0.78rem] text-ink">

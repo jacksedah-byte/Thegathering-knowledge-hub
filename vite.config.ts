@@ -1,12 +1,37 @@
 import { vlyPlugin } from "@vly-ai/integrations";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
+import { readFileSync, writeFileSync } from "node:fs";
 import path from "path";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
+
+// One id per build. The page and the service worker get the same value, so an
+// installed app can tell that a newer build exists.
+const BUILD_ID = Date.now().toString(36);
+
+/** Writes the build id into the copied service worker so browsers see a change. */
+function stampServiceWorker(): Plugin {
+  return {
+    name: "tgc-sw-version",
+    apply: "build",
+    closeBundle() {
+      const file = path.resolve(__dirname, "dist/sw.js");
+      try {
+        const source = readFileSync(file, "utf8");
+        writeFileSync(file, source.replace(/__BUILD_ID__/g, BUILD_ID));
+      } catch {
+        // No static copy to stamp.
+      }
+    },
+  };
+}
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [vlyPlugin(), react(), tailwindcss()],
+  define: {
+    __BUILD_ID__: JSON.stringify(BUILD_ID),
+  },
+  plugins: [vlyPlugin(), react(), tailwindcss(), stampServiceWorker()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
@@ -53,7 +78,7 @@ export default defineConfig({
             '@radix-ui/react-tooltip',
           ],
           // Heavy optional libraries - separate chunks for better lazy loading
-          'framer-motion': ['framer-motion'],
+          'motion': ['motion'],
           'charts': ['recharts'],
           'forms': ['react-hook-form', '@hookform/resolvers', 'zod'],
         },
@@ -82,7 +107,7 @@ export default defineConfig({
       'react-dom/client',
       'react-router',
       '@convex-dev/auth/react',
-      'framer-motion',
+      'motion/react',
     ],
   },
   // Performance hints

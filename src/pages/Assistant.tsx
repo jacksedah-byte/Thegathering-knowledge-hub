@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { useQuery } from "convex/react";
+import { useAction } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { AppShell } from "@/components/app-shell";
 import { PageHeader, StatusBadge, OpenChip } from "@/components/institutional";
 import { DocMarkdown } from "@/lib/doc-markdown";
+import type { AssistantResult } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -31,25 +32,44 @@ export default function AssistantPage() {
   const [params] = useSearchParams();
   const [input, setInput] = useState(params.get("q") ?? "");
   const [question, setQuestion] = useState(params.get("q") ?? "");
+  const [result, setResult] = useState<AssistantResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  const askAssistant = useAction(api.assistant.ask);
 
-  const result = useQuery(
-    api.assistant.ask,
-    question.trim() ? { question } : "skip",
-  );
-
-  function ask(value: string) {
+  async function ask(value: string) {
     const trimmed = value.trim();
-    if (!trimmed) return;
+    if (!trimmed || pending) return;
     setInput(trimmed);
     setQuestion(trimmed);
+    setResult(null);
+    setError(null);
+    setPending(true);
+    try {
+      setResult(await askAssistant({ question: trimmed }));
+    } catch {
+      setError(
+        "The assistant could not answer. Check your connection, then ask again.",
+      );
+    } finally {
+      setPending(false);
+    }
   }
+
+  // A question in the link (for example from a record) runs at once.
+  useEffect(() => {
+    const initial = params.get("q")?.trim();
+    if (initial) void ask(initial);
+    // Runs once, for the question the link carried.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <AppShell>
       <PageHeader
         eyebrow="Module 07 · Knowledge retrieval"
         title="Institutional knowledge assistant"
-        description="A grounded retrieval assistant. It searches only the records your role may read and cites the source. It does not approve documents, interpret unsigned agreements as binding, or make management decisions."
+        description="A grounded assistant. It answers only from the records your role may read, writes the answer with Gemini, and cites each source. It does not approve documents, interpret unsigned agreements as binding, or make management decisions."
       />
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_300px]">
@@ -63,9 +83,10 @@ export default function AssistantPage() {
                 Ask the institutional repository
               </h2>
               <p className="mt-2 max-w-xl text-[0.82rem] leading-6 text-muted-foreground">
-                Answers are assembled from the documents and knowledge articles
-                you are authorised to read. If the repository does not contain the
-                answer, the assistant says so rather than inventing policy.
+                Answers are written from the documents, knowledge articles,
+                contract register and systems register you are authorised to read.
+                If the repository does not contain the answer, the assistant says
+                so rather than inventing policy.
               </p>
               <div className="mt-6 grid gap-2 sm:grid-cols-2">
                 {SUGGESTIONS.map((s) => (
@@ -99,20 +120,30 @@ export default function AssistantPage() {
                       <Sparkles className="size-3.5 text-navy" />
                     </span>
                     <p className="font-display text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-navy">
-                      Repository retrieval
+                      Grounded answer
                     </p>
                   </div>
                   <span className="font-display text-[0.58rem] uppercase tracking-[0.1em] text-muted-foreground">
-                    {result ? `${result.sources.length} sources` : "Searching…"}
+                    {result
+                      ? `${result.sources.length} sources · ${result.mode === "gemini" ? "Gemini" : "retrieval"}`
+                      : pending
+                        ? "Reading records…"
+                        : "Ready"}
                   </span>
                 </div>
                 <div className="px-5 py-5">
-                  {!result ? (
-                    <p className="text-xs text-muted-foreground">
-                      Retrieving authorised records…
+                  {result ? (
+                    <DocMarkdown content={result.answer} />
+                  ) : error ? (
+                    <p className="text-xs text-red-700 dark:text-red-300">
+                      {error}
                     </p>
                   ) : (
-                    <DocMarkdown content={result.answer} />
+                    <p className="text-xs text-muted-foreground">
+                      {pending
+                        ? "Gemini is writing the answer from the records…"
+                        : "Ask a question to begin."}
+                    </p>
                   )}
                 </div>
                 {result && result.sources.length > 0 && (
@@ -191,7 +222,7 @@ export default function AssistantPage() {
             />
             <div className="mt-2 flex items-center justify-between gap-3 border-t border-border pt-2">
               <p className="text-[0.62rem] leading-4 text-muted-foreground">
-                Retrieval only. Never a substitute for the approved source.
+                A draft answer from the hub's records. Always check the cited source.
               </p>
               <Button
                 type="submit"
@@ -213,6 +244,7 @@ export default function AssistantPage() {
             </div>
             <ul className="mt-3 space-y-2.5 text-[0.68rem] leading-5 text-muted-foreground">
               <li>Only records your role may read are retrieved.</li>
+              <li>Gemini writes the answer from those records only.</li>
               <li>Draft and unapproved material is labelled.</li>
               <li>Superseded and archived records are not used as current policy.</li>
               <li>Answers cite the source reference and link.</li>

@@ -192,8 +192,8 @@ export default function ArchivesPage() {
 
         <section>
           <SectionLabel>Retention schedule</SectionLabel>
-          <div className="mt-4 overflow-hidden border border-border">
-            <table className="w-full border-collapse text-left">
+          <div className="mt-4 overflow-x-auto border border-border">
+            <table className="w-full min-w-[560px] border-collapse text-left">
               <thead>
                 <tr className="border-b border-border bg-card/60">
                   {["Record category", "Minimum", "Basis"].map((h) => (

@@ -4,7 +4,7 @@
  * connection (tgcHandlers.answer "calendar") and the Hub asks GatherOS for its items in turn.
  */
 import { v } from "convex/values";
-import { action, internalQuery, mutation, query } from "./_generated/server";
+import { action, httpAction, internalQuery, mutation, query } from "./_generated/server";
 import type { QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internal } from "./_generated/api";
@@ -13,6 +13,7 @@ import { getViewer } from "./access";
 import { siteUrl } from "./emails";
 import { DAY, forScope, mayViewPerson, type Audience, type CalItem, type CalScope, type CalViewer, type Tier } from "../lib/calendar";
 import { REGISTERS } from "../lib/registers";
+import { buildCalendar } from "../lib/ics";
 
 const FOUNDER_ROLES = ["admin", "ceo"];
 const LEADERSHIP_ROLES = ["ops", "lead", "manager", "finance", "comms", "partnerships"];
@@ -168,6 +169,39 @@ async function peopleMap(ctx: QueryCtx) {
   return map;
 }
 
+/** A short list for the dashboard: what is next, what is late, how busy each day is. */
+export const upcoming = query({
+  args: { days: v.optional(v.number()) },
+  handler: async (ctx, a) => {
+    const viewer = await getViewer(ctx);
+    if (!viewer) return null;
+    const days = Math.min(Math.max(a.days ?? 14, 7), 42);
+    const me = calViewerOf(viewer);
+    const now = Date.now();
+    const from = now - 60 * DAY;
+    const to = now + days * DAY;
+    const all = await allHubItems(ctx, from, to);
+    const mine = forScope(all, me, { kind: "me" });
+    const upcoming = mine.filter((i) => i.start >= now && !i.done).slice(0, 8);
+    const late = mine.filter((i) => i.overdue && !i.done);
+    const perDay: { day: string; count: number }[] = [];
+    for (let d = 0; d < days; d++) {
+      const start = new Date(now + d * DAY);
+      start.setHours(0, 0, 0, 0);
+      const key = start.toISOString().slice(0, 10);
+      const count = mine.filter((i) => new Date(i.start).toISOString().slice(0, 10) === key && !i.done).length;
+      perDay.push({ day: key, count });
+    }
+    return {
+      items: upcoming.map((i) => ({ id: i.id, title: i.title, kind: i.kind, start: i.start, allDay: i.allDay, href: i.href, overdue: Boolean(i.overdue), priority: i.priority ?? "normal", source: i.source })),
+      late: late.slice(0, 6).map((i) => ({ id: i.id, title: i.title, kind: i.kind, href: i.href })),
+      lateCount: late.length,
+      perDay,
+      total: mine.length,
+    };
+  },
+});
+
 /** The viewer's calendar items from the Hub for a range and scope. */
 export const items = query({
   args: { from: v.number(), to: v.number(), scope: scopeArg },
@@ -232,7 +266,28 @@ export const create = mutation({
     const me = calViewerOf(viewer);
     // Only the founder and leadership assign work to other people.
     const assignees = me.tier === "member" ? [] : (a.assigneeEmails ?? []).map((e) => e.trim().toLowerCase()).filter((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)).slice(0, 30);
-    return ctx.db.insert("calendarEntries", { title: title.slice(0, 200), notes: a.notes?.trim().slice(0, 2000) || undefined, start: a.start, end: a.end && a.end > a.start ? a.end : undefined, allDay: a.allDay, ownerId: viewer.userId, ownerEmail: me.email, ownerName: viewer.name, audience: a.audience as Audience, department: a.department?.trim() || viewer.department || undefined, assigneeEmails: assignees, kind: a.kind?.trim().slice(0, 40) || undefined, createdAt: Date.now() });
+    const entryId = await ctx.db.insert("calendarEntries", { title: title.slice(0, 200), notes: a.notes?.trim().slice(0, 2000) || undefined, start: a.start, end: a.end && a.end > a.start ? a.end : undefined, allDay: a.allDay, ownerId: viewer.userId, ownerEmail: me.email, ownerName: viewer.name, audience: a.audience as Audience, department: a.department?.trim() || viewer.department || undefined, assigneeEmails: assignees, kind: a.kind?.trim().slice(0, 40) || undefined, createdAt: Date.now() });
+
+    // Tell each person assigned to the item, so it reaches their bell and device alerts.
+    const targets = new Set(assignees.filter((email) => email !== me.email));
+    if (targets.size > 0) {
+      const now = Date.now();
+      for (const u of await ctx.db.query("users").take(1000)) {
+        if (!u.email || u.accessRevoked) continue;
+        if (!targets.has(u.email.toLowerCase())) continue;
+        if ((u.notificationMutes ?? []).includes("calendar")) continue;
+        await ctx.db.insert("notifications", {
+          title: `New calendar item: ${title}`.slice(0, 120),
+          body: a.notes?.trim().slice(0, 240) || `${viewer.name} added this to your calendar.`,
+          kind: "calendar",
+          link: `/calendar?entry=${entryId}`,
+          audienceUser: u._id,
+          readBy: [],
+          createdAt: now,
+        });
+      }
+    }
+    return entryId;
   },
 });
 
@@ -292,6 +347,8 @@ export const digestRecipients = internalQuery({
     for (const u of await ctx.db.query("users").take(1000)) {
       if (!u.email || !u.role || u.accessRevoked || String(u.role) === "partner") continue;
       if ((u.notificationMutes ?? []).includes("digest")) continue;
+      if ((u.emailMutes ?? []).includes("digest")) continue;
+      if (u.prefs?.digest === false) continue;
       out.push({ name: u.name ?? u.email, viewer: calViewerOf({ email: u.email, role: String(u.role), department: u.department }) });
     }
     return out;
@@ -304,4 +361,91 @@ export const digestItems = internalQuery({
     const all = await allHubItems(ctx, a.from, a.to);
     return forScope(all, a.viewer as CalViewer, { kind: "me" });
   },
+});
+
+/* ---------------- calendar subscription link ---------------- */
+
+function newFeedToken() {
+  const b = new Uint8Array(24);
+  crypto.getRandomValues(b);
+  return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+}
+
+function feedUrl(token: string) {
+  return `${(process.env.CONVEX_SITE_URL || "").replace(/\/+$/, "")}/calendar.ics?token=${token}`;
+}
+
+/** The viewer's private calendar link, if they have made one. */
+export const feed = query({
+  args: {},
+  handler: async (ctx) => {
+    const viewer = await getViewer(ctx);
+    if (!viewer) return null;
+    const row = await ctx.db.query("calendarFeeds").withIndex("by_user", (q) => q.eq("userId", viewer.userId)).first();
+    return row ? { url: feedUrl(row.token), createdAt: row.createdAt } : null;
+  },
+});
+
+/** Makes, or returns, the viewer's private calendar link. */
+export const createFeed = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const viewer = await getViewer(ctx);
+    if (!viewer) throw new Error("Sign in to create a calendar link.");
+    const existing = await ctx.db.query("calendarFeeds").withIndex("by_user", (q) => q.eq("userId", viewer.userId)).first();
+    if (existing) return { url: feedUrl(existing.token), createdAt: existing.createdAt };
+    const createdAt = Date.now();
+    const token = newFeedToken();
+    await ctx.db.insert("calendarFeeds", { userId: viewer.userId, email: viewer.email, token, createdAt });
+    return { url: feedUrl(token), createdAt };
+  },
+});
+
+/** Turns the viewer's link off. Any calendar app that uses it stops updating. */
+export const removeFeed = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const viewer = await getViewer(ctx);
+    if (!viewer) throw new Error("Sign in to change your calendar link.");
+    const row = await ctx.db.query("calendarFeeds").withIndex("by_user", (q) => q.eq("userId", viewer.userId)).first();
+    if (row) await ctx.db.delete(row._id);
+  },
+});
+
+/** The items behind a calendar link, as that person may see them. */
+export const feedForToken = internalQuery({
+  args: { token: v.string() },
+  handler: async (ctx, { token }) => {
+    const row = await ctx.db.query("calendarFeeds").withIndex("by_token", (q) => q.eq("token", token)).first();
+    if (!row) return null;
+    const user = await ctx.db.get(row.userId);
+    if (!user || !user.role || user.accessRevoked) return null;
+    const me = calViewerOf({ email: user.email, role: String(user.role), department: user.department });
+    const now = Date.now();
+    const all = await allHubItems(ctx, now - 30 * DAY, now + 365 * DAY);
+    const items = forScope(all, me, { kind: "me" });
+    return {
+      items: items.map((i) => ({
+        uid: i.id,
+        title: i.title,
+        description: [i.kind, i.detail].filter(Boolean).join(" · "),
+        start: i.start,
+        end: i.end ?? null,
+        allDay: i.allDay,
+        url: i.busy ? "" : i.href,
+      })),
+    };
+  },
+});
+
+/** GET /calendar.ics?token=... : the file a calendar app reads again and again. */
+export const feedHttp = httpAction(async (ctx, request) => {
+  const token = new URL(request.url).searchParams.get("token") ?? "";
+  if (!/^[a-f0-9]{48}$/.test(token)) return new Response("Not found", { status: 404 });
+  const data = await ctx.runQuery(internal.calendar.feedForToken, { token });
+  if (!data) return new Response("Not found", { status: 404 });
+  return new Response(buildCalendar(data.items), {
+    status: 200,
+    headers: { "Content-Type": "text/calendar; charset=utf-8", "Content-Disposition": 'inline; filename="the-gathering-hub.ics"', "Cache-Control": "private, max-age=300" },
+  });
 });

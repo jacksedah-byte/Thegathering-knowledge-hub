@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useLocation, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { useMutation } from "convex/react";
 import { CheckCircle2, CircleHelp, PlayCircle, RotateCcw } from "lucide-react";
 import { api } from "@/convex/_generated/api";
@@ -288,6 +288,19 @@ export function HelpMenu() {
         <div className="border-b border-border px-4 py-3">
           <p className="font-display text-sm font-semibold text-deep-navy">Help &amp; guided tours</p>
           <p className="text-[0.68rem] text-muted-foreground">{finished} of {tours.length} tours done. Each takes a minute or two.</p>
+        </div>
+        <div className="border-b border-border bg-green/[0.06] px-4 py-2.5">
+          <Link
+            to="/guide"
+            onClick={() => setOpen(false)}
+            className="flex items-center justify-between gap-2 text-[0.72rem] font-semibold text-deep-navy hover:text-green-dark"
+          >
+            <span>How to use the Hub: the full written guide</span>
+            <span aria-hidden="true">→</span>
+          </Link>
+          <p className="mt-0.5 text-[0.64rem] leading-5 text-muted-foreground">
+            First six steps, the map of every area, the labels, and each common task in detail.
+          </p>
         </div>
         <ul className="max-h-[60vh] overflow-y-auto py-1">
           {tours.map((tour) => {

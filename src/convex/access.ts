@@ -12,9 +12,20 @@ export type Viewer = {
   title: string;
   department: string;
   notificationMutes: string[];
+  /** True when the member may read records outside their own department. */
+  onboardingApproved: boolean;
+  onboardingSubmittedAt?: number;
+  onboardingApprovedBy?: string;
   /** The access policy in force, loaded once per request. */
   policy: Policy;
 };
+
+/** Roles that must finish the information pack before the wider library opens. */
+export const ONBOARDING_GATED_ROLES = ["collaborator", "volunteer"];
+
+export function needsOnboardingApproval(role: string, approvedAt?: number) {
+  return ONBOARDING_GATED_ROLES.includes(role) && !approvedAt;
+}
 
 /** Resolve the signed-in institutional member, or null. */
 export async function getViewer(
@@ -39,6 +50,9 @@ export async function getViewer(
     title: user.title ?? "",
     department: user.department ?? "",
     notificationMutes: user.notificationMutes ?? [],
+    onboardingApproved: !needsOnboardingApproval(role, user.onboardingApprovedAt),
+    onboardingSubmittedAt: user.onboardingSubmittedAt,
+    onboardingApprovedBy: user.onboardingApprovedBy,
     policy: await loadPolicy(ctx),
   };
 }
@@ -125,6 +139,21 @@ export function canReadDocument(
     return false;
   }
   return cellFor(policy, role, doc.classification).read;
+}
+
+/**
+ * Until a new member's pack is approved, records owned by other departments stay
+ * closed. Their own department, the pack, policies, knowledge and templates stay open.
+ */
+export function onboardingBlocks(
+  viewer: { role: string; department: string; onboardingApproved: boolean },
+  doc: { category: string; department?: string },
+): boolean {
+  if (viewer.onboardingApproved) return false;
+  if (["onboarding", "knowledge", "policies", "templates"].includes(doc.category)) return false;
+  if (!doc.department) return false;
+  if (viewer.department && sameDepartment(viewer.department, doc.department)) return false;
+  return true;
 }
 
 /** May this role change the document (new versions, files, submitting it)? */

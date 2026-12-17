@@ -53,6 +53,8 @@ export const list = query({
       packLabel: e.packLabel ?? null,
       requestId: (e.requestId as string | undefined) ?? null,
       signed: null as boolean | null,
+      /** A pack with documents to read can be forwarded to another person from the Hub. */
+      canForward: e.kind === "pack" && e.status === "sent" && e.documents.some((d) => d.action === "read"),
     }));
     // Signature emails from before the log, and the current state of every signature email.
     const signers = await ctx.db.query("signatureSigners").order("desc").take(2000);
@@ -80,6 +82,7 @@ export const list = query({
         packLabel: null,
         requestId: req._id as string,
         signed: s.status === "signed",
+        canForward: false,
       });
     }
     return rows.sort((a, b) => b.sentAt - a.sentAt);

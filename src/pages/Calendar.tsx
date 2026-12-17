@@ -43,7 +43,15 @@ export default function CalendarPage() {
   const [open, setOpen] = useState<CalItem | null>(null);
   const [adding, setAdding] = useState<number | null>(null);
   const directory = useQuery(api.calendar.directory);
+  const mine = useQuery(api.profile.me);
   const tier = directory?.me.tier ?? "member";
+
+  // Open in the view this person chose on their profile, unless a link asked for another.
+  useEffect(() => {
+    const wanted = mine?.prefs.calendarView;
+    if (!wanted || params.get("view")) return;
+    if (["month", "week", "agenda"].includes(wanted)) setView(wanted as View);
+  }, [mine?.prefs.calendarView, params]);
 
   const range = useMemo(() => {
     if (view === "month") {
@@ -163,13 +171,13 @@ export default function CalendarPage() {
       {loading ? (
         <div className="flex justify-center py-20"><Loader2 className="size-5 animate-spin text-navy" /></div>
       ) : view === "month" ? (
-        <div className="mt-4 grid grid-cols-7 border-l border-t border-border bg-card text-[0.66rem]">
-          {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <div key={d} className="border-b border-r border-border bg-paper px-2 py-1.5 font-semibold text-navy">{d}</div>)}
+        <div className="mt-4 grid grid-cols-[repeat(7,minmax(0,1fr))] border-l border-t border-border bg-card text-[0.6rem] sm:text-[0.66rem]">
+          {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <div key={d} className="min-w-0 truncate border-b border-r border-border bg-paper px-1 py-1.5 text-center font-semibold text-navy sm:px-2 sm:text-left">{d}</div>)}
           {Array.from({ length: 42 }, (_, i) => range.from + i * DAY).map((day) => {
             const list = byDay.get(day) ?? [];
             const inMonth = new Date(day).getMonth() === new Date(cursor).getMonth();
             return (
-              <div key={day} className={cn("min-h-28 border-b border-r border-border p-1.5", !inMonth && "bg-muted/30", day === today && "ring-2 ring-inset ring-[#33CC7A]")}>
+              <div key={day} className={cn("min-h-20 min-w-0 overflow-hidden border-b border-r border-border p-1 sm:min-h-28 sm:p-1.5", !inMonth && "bg-muted/30", day === today && "ring-2 ring-inset ring-[#33CC7A]")}>
                 <button type="button" onClick={() => setAdding(day + 9 * 3600_000)} className={cn("mb-1 cursor-pointer text-[0.66rem] font-semibold hover:text-[#1A8F52]", inMonth ? "text-deep-navy" : "text-muted-foreground")} title="Add on this day">{new Date(day).getDate()}</button>
                 <div className="space-y-1">
                   {list.slice(0, 4).map((i) => <Chip key={`${i.id}-${day}`} item={i} onOpen={setOpen} />)}
@@ -180,9 +188,9 @@ export default function CalendarPage() {
           })}
         </div>
       ) : view === "week" ? (
-        <div className="mt-4 grid gap-px border border-border bg-border md:grid-cols-7">
+        <div className="mt-4 grid gap-px border border-border bg-border md:grid-cols-[repeat(7,minmax(0,1fr))]">
           {Array.from({ length: 7 }, (_, i) => range.from + i * DAY).map((day) => (
-            <div key={day} className={cn("min-h-64 bg-card p-2", day === today && "bg-[#33CC7A]/5")}>
+            <div key={day} className={cn("min-h-64 min-w-0 overflow-hidden bg-card p-2", day === today && "bg-[#33CC7A]/5")}>
               <p className="mb-2 text-[0.68rem] font-semibold text-deep-navy">{fmtDay(day)}</p>
               <div className="space-y-1.5">{(byDay.get(day) ?? []).map((i) => <Chip key={`${i.id}-${day}`} item={i} onOpen={setOpen} long />)}</div>
             </div>
@@ -214,7 +222,7 @@ function Empty() {
 
 function Chip({ item, onOpen, long }: { item: CalItem; onOpen: (i: CalItem) => void; long?: boolean }) {
   return (
-    <button type="button" onClick={() => onOpen(item)} className={cn("block w-full cursor-pointer truncate border px-1.5 py-0.5 text-left text-[0.62rem] font-medium", tone(item), item.done && "line-through opacity-60")} title={item.title}>
+    <button type="button" onClick={() => onOpen(item)} className={cn("block w-full min-w-0 max-w-full cursor-pointer truncate border px-1 py-0.5 text-left text-[0.56rem] font-medium sm:px-1.5 sm:text-[0.62rem]", tone(item), item.done && "line-through opacity-60")} title={item.title}>
       {item.busy && <Lock className="mr-1 inline size-3" />}{!item.allDay && <span className="mr-1 font-semibold">{fmtTime(item.start)}</span>}{item.title}{long && item.ownerName && <span className="block truncate text-[0.58rem] opacity-70">{item.ownerName}</span>}
     </button>
   );
@@ -251,7 +259,7 @@ function TeamDay({ items, people, onOpen }: { items: CalItem[]; people: { email:
   return (
     <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {[...groups.entries()].sort((a, b) => b[1].items.length - a[1].items.length).map(([k, g]) => (
-        <section key={k} className="border border-border bg-card">
+        <section key={k} className="min-w-0 border border-border bg-card">
           <header className="flex items-center gap-2 border-b border-border bg-paper px-3 py-2">
             <Users className="size-3.5 text-navy" />
             <div className="min-w-0"><p className="truncate text-[0.74rem] font-semibold text-deep-navy">{g.label}</p><p className="truncate text-[0.6rem] text-muted-foreground">{g.sub} · {g.items.length} {g.items.length === 1 ? "item" : "items"}</p></div>

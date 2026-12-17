@@ -6,7 +6,9 @@ import { getViewer, logAudit } from "./access";
 import { brandedEmail, sendEmail, siteUrl } from "./emails";
 import { canShare, event, SHARERS, token } from "./sharing";
 import { hashContent, newToken } from "./signatures";
-import { autoValues, fillFields, findFields } from "../lib/merge-fields";
+import { autoValues, fillFields, findFields, identityValues } from "../lib/merge-fields";
+import { fillForPerson } from "../lib/person-fill";
+import { signedPerson } from "./signerFacts";
 import { needsSignature } from "../lib/stages";
 import { applyOrgFacts } from "../lib/org-facts";
 import { currentFacts } from "./orgSync";
@@ -138,12 +140,25 @@ export const send = mutation({
     const toRead: { title: string; ref: string; url: string }[] = [];
     const site = siteUrl();
     const facts = await currentFacts(ctx);
+    // The details this person gave when they signed (their signed name, role and
+    // signing date) are used in every document in the pack.
+    const signed = await signedPerson(ctx, email);
+    const who = {
+      name: signed.name || name,
+      email,
+      title: signed.title || pack.label,
+    };
+    const sender = { name: viewer.name, title: viewer.title || "" };
     for (const id of ids) {
       const { doc } = await canShare(ctx, id);
       if (needsSignature(doc) && (doc.content ?? "").trim()) {
         const original = applyOrgFacts((doc.content ?? "").trim(), doc.ref, facts);
         const fields = findFields(original);
-        const values = autoValues(fields, { signers: [{ name, email, title: pack.label }], sender: { name: viewer.name, title: viewer.title } });
+        // A person's own name, email and role always come from the person, not typed text.
+        const values = {
+          ...autoValues(fields, { signers: [{ name: who.name, email: who.email, title: who.title }], sender }),
+          ...identityValues(fields, { signers: [{ name: who.name, email: who.email, title: who.title }], sender }),
+        };
         const labels = new Map(fields.map((f) => [f.key, f.label]));
         const content = fillFields(original, values);
         const requestId = await ctx.db.insert("signatureRequests", {
@@ -166,7 +181,23 @@ export const send = mutation({
         toSign.push({ title: doc.title, ref: doc.ref, url: `${site}/sign/${t}`, signerId });
       } else {
         const t = token();
-        await ctx.db.insert("shareLinks", { documentId: doc._id, token: t, label: `${pack.label} starter pack for ${name}`, recipientEmail: email, expiresAt: now + days * 86_400_000, revoked: false, createdBy: viewer.name, createdById: viewer.userId, createdAt: now, views: 0 });
+        const base = applyOrgFacts((doc.content ?? "").trim(), doc.ref, facts);
+        const filledContent = base
+          ? fillForPerson(base, { ...who, signedAt: signed.signedDates[doc.ref] ?? null }, sender)
+          : undefined;
+        await ctx.db.insert("shareLinks", {
+          documentId: doc._id,
+          token: t,
+          label: `${pack.label} starter pack for ${name}`,
+          recipientEmail: email,
+          expiresAt: now + days * 86_400_000,
+          revoked: false,
+          createdBy: viewer.name,
+          createdById: viewer.userId,
+          createdAt: now,
+          views: 0,
+          ...(filledContent ? { filledContent, filledFor: email, filledAt: now } : {}),
+        });
         await event(ctx, doc._id, "email", `Sent to ${name} (${email}) in the ${pack.label} starter pack; link expires in ${days} days`, viewer.name);
         toRead.push({ title: doc.title, ref: doc.ref, url: `${site}/s/${t}` });
       }

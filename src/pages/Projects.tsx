@@ -5,6 +5,8 @@ import { api } from "@/convex/_generated/api";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
 import { PageHeader, SectionLabel, OpenChip } from "@/components/institutional";
+import { ProjectBoard } from "@/components/project-board";
+import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,7 +20,9 @@ import {
 } from "@/components/ui/dialog";
 import {
   CalendarDays,
+  Columns3,
   FolderKanban,
+  LayoutGrid,
   Loader2,
   MapPin,
   Plus,
@@ -38,9 +42,39 @@ const lifecycleStyle: Record<string, string> = {
   Cancelled: "border-destructive/30 bg-destructive/5 text-destructive",
 };
 
+const CONTRIBUTOR_ROLES = ["admin", "ceo", "ops", "lead", "manager", "collaborator", "finance", "comms", "partnerships"];
+
 export default function ProjectsPage() {
   const projects = useQuery(api.projects.list);
   const [filter, setFilter] = useState("All");
+  const [view, setView] = useState<"grid" | "board">(() => {
+    try {
+      return window.localStorage.getItem("hub:projects-view") === "board" ? "board" : "grid";
+    } catch {
+      return "grid";
+    }
+  });
+  const { user } = useAuth();
+  const canMove = CONTRIBUTOR_ROLES.includes(user?.role ?? "");
+  const updateLifecycle = useMutation(api.projects.updateLifecycle);
+
+  function chooseView(next: "grid" | "board") {
+    setView(next);
+    try {
+      window.localStorage.setItem("hub:projects-view", next);
+    } catch {
+      // Private mode: the choice lasts for this visit only.
+    }
+  }
+
+  async function moveProject(projectId: string, lifecycle: string) {
+    try {
+      await updateLifecycle({ projectId: projectId as never, lifecycle });
+      toast.success(`Moved to ${lifecycle}.`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not move the project.");
+    }
+  }
 
   const filtered = (projects ?? []).filter(
     (p) => filter === "All" || p.lifecycle === filter,
@@ -73,10 +107,34 @@ export default function ProjectsPage() {
             </button>
           ))}
         </div>
-        <p className="text-[0.68rem] text-muted-foreground">
-          {filtered.length} archive{filtered.length === 1 ? "" : "s"} ·{" "}
-          {filtered.filter((p) => p.archiveComplete).length} complete
-        </p>
+        <div className="flex items-center gap-3">
+          <p className="text-[0.68rem] text-muted-foreground">
+            {filtered.length} archive{filtered.length === 1 ? "" : "s"} ·{" "}
+            {filtered.filter((p) => p.archiveComplete).length} complete
+          </p>
+          <div className="flex border border-border" role="group" aria-label="Choose a view">
+            {([
+              ["grid", "Cards", LayoutGrid],
+              ["board", "Board", Columns3],
+            ] as const).map(([key, label, Icon]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => chooseView(key)}
+                aria-label={`${label} view`}
+                aria-pressed={view === key}
+                title={`${label} view`}
+                className={cn(
+                  "flex items-center gap-1.5 px-2.5 py-1.5 font-display text-[0.62rem] font-semibold transition-colors",
+                  view === key ? "bg-deep-navy text-paper" : "bg-card text-navy hover:bg-paper",
+                )}
+              >
+                <Icon className="size-3.5" />
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       {!projects ? (
@@ -85,13 +143,15 @@ export default function ProjectsPage() {
             <div key={i} className="h-56 animate-pulse bg-card" />
           ))}
         </div>
+      ) : view === "board" ? (
+        <ProjectBoard projects={filtered} canMove={canMove} onMove={moveProject} />
       ) : (
         <div className="mt-6 grid gap-px border border-border bg-border sm:grid-cols-2 xl:grid-cols-3">
           {filtered.map((project) => (
             <Link
               key={project._id}
               to={`/projects/${project._id}`}
-              className="group flex flex-col justify-between bg-card p-6 transition-colors hover:bg-paper"
+              className="hub-card group flex flex-col justify-between bg-card p-6 transition-colors hover:bg-paper"
             >
               <div>
                 <div className="flex items-start justify-between gap-3">

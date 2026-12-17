@@ -15,7 +15,9 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { FORMATS, STAGES, STAGE_BY_KEY } from "@/lib/stages";
 import { ROLE_PACKS, ROLE_PACK_BY_KEY } from "@/lib/role-packs";
 import { categoryLabel, statusMeta } from "@/lib/taxonomy";
+import { DocMarkdown } from "@/lib/doc-markdown";
 import { cn } from "@/lib/utils";
+import { BlurFade } from "@/components/velora/blur-fade";
 import { Download, FileSpreadsheet, FileText, FileType2, Files, PenLine, Presentation, Search, Send, ShieldAlert, SlidersHorizontal } from "lucide-react";
 
 type Row = {
@@ -146,14 +148,15 @@ export default function LibraryPage() {
         <div className="mt-8 h-40 animate-pulse bg-muted/40" />
       ) : (
         <div className="mt-8 space-y-10 pb-28">
-          {shown.map((g) => {
+          {shown.map((g, groupIndex) => {
             const rows = docs.filter((d) => inGroup(d, g.key) && matches(d));
             if (rows.length === 0) return null;
             const s = view === "purpose" ? STAGE_BY_KEY[g.key] : view === "role" ? pack.steps.find((step) => step.key === g.key) : undefined;
             const allPicked = rows.every((d) => picked.has(d.id));
             return (
-              <section key={g.key} aria-labelledby={`group-${g.key}`}>
-                <div className="flex flex-col gap-2 border-b-2 border-navy pb-3 sm:flex-row sm:items-end sm:justify-between">
+              <BlurFade key={g.key} inView delay={Math.min(groupIndex, 6) * 0.05}>
+              <section aria-labelledby={`group-${g.key}`}>
+                <div className="group/head relative flex flex-col gap-2 border-b-2 border-navy pb-3 sm:flex-row sm:items-end sm:justify-between">
                   <div>
                     <p className="eyebrow text-green-dark">{g.hint}</p>
                     <h2 id={`group-${g.key}`} className="mt-1 font-display text-lg font-bold text-deep-navy">{g.label} <span className="text-[0.8rem] font-semibold text-muted-foreground">{rows.length}</span></h2>
@@ -168,10 +171,15 @@ export default function LibraryPage() {
                       {allPicked ? "Clear these" : `Select all ${rows.length}`}
                     </Button>
                   )}
+                  <span aria-hidden className="absolute -bottom-[2px] left-0 h-[2px] w-0 bg-green transition-all duration-500 ease-out group-hover/head:w-28" />
                 </div>
                 <ul className="divide-y divide-border border-x border-b border-border bg-card">
-                  {rows.map((d) => (
-                    <li key={d.id} className={cn("flex flex-col gap-3 px-4 py-3.5 lg:flex-row lg:items-center", picked.has(d.id) && "bg-[#33CC7A]/[0.07]")}>
+                  {rows.map((d, index) => (
+                    <li
+                      key={d.id}
+                      style={{ animationDelay: `${Math.min(index, 12) * 0.03}s` }}
+                      className={cn("hub-row-in flex flex-col gap-3 px-4 py-3.5 transition-colors duration-200 hover:bg-paper/60 lg:flex-row lg:items-center", picked.has(d.id) && "bg-[#33CC7A]/[0.07] hover:bg-[#33CC7A]/[0.09]")}
+                    >
                       <div className="flex min-w-0 flex-1 items-start gap-3">
                         {data?.canSend && (
                           <input type="checkbox" checked={picked.has(d.id)} onChange={() => toggle(d.id)} aria-label={`Select ${d.title}`} className="mt-1 size-4 shrink-0 cursor-pointer accent-[#1F3954]" />
@@ -214,6 +222,7 @@ export default function LibraryPage() {
                   ))}
                 </ul>
               </section>
+              </BlurFade>
             );
           })}
           {shown.every((g) => docs.filter((d) => inGroup(d, g.key) && matches(d)).length === 0) && (
@@ -248,7 +257,18 @@ function SendPackDialog({ rows, purpose, packLabel, onClose }: { rows: Row[]; pu
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [days, setDays] = useState(14);
+  const [addToCalendar, setAddToCalendar] = useState(true);
+  const [teamPick, setTeamPick] = useState("");
   const [busy, setBusy] = useState(false);
+  const [previewId, setPreviewId] = useState("");
+  const team = useQuery(api.sharing.teamRecipients);
+  const ready = name.trim().length >= 2 || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  // Shown before sending: every document with this person's details filled in.
+  const preview = useQuery(
+    api.sharing.previewPack,
+    ready ? { documentIds: rows.map((r) => r.id), recipientName: name, recipientEmail: email } : "skip",
+  );
+  const previewDoc = preview?.documents.find((d) => String(d.id) === previewId) ?? preview?.documents[0];
   const afterNda = rows.filter((d) => !d.stages.some((s) => STAGE_BY_KEY[s]?.beforeNda));
   const toSign = rows.filter((d) => d.needsSignature);
   return (
@@ -258,7 +278,7 @@ function SendPackDialog({ rows, purpose, packLabel, onClose }: { rows: Row[]; pu
           <p className="eyebrow text-navy/55">{packLabel ? `${packLabel} pack` : purpose ? `${STAGE_BY_KEY[purpose].label} pack` : "Document pack"}</p>
           <DialogTitle className="mt-1 text-lg font-semibold text-deep-navy">Send {rows.length} {rows.length === 1 ? "document" : "documents"} to one person</DialogTitle>
           <DialogDescription className="mt-1 text-xs leading-5 text-muted-foreground">
-            They get one email from The Gathering &amp; Co. with a private link to each document. They can read and download; no account is needed. Every open is recorded on the document's Sharing panel.
+            They get one email from The Gathering &amp; Co. with a private link to each document. Every document is filled in with their details from when they signed; the preview below shows this before you send. Pick a team member to also update their Hub calendar, or a calendar invite is attached for anyone else. You can forward this pack to more people later from Signatures → Sent emails. Every open is recorded on the document's Sharing panel.
           </DialogDescription>
         </div>
         <form
@@ -267,8 +287,8 @@ function SendPackDialog({ rows, purpose, packLabel, onClose }: { rows: Row[]; pu
             e.preventDefault();
             setBusy(true);
             try {
-              const res = await send({ documentIds: rows.map((r) => r.id), recipientName: name, recipientEmail: email, purpose, packLabel, message: message || undefined, days });
-              toast.success(`Sent ${res.sent} ${res.sent === 1 ? "document" : "documents"} to ${name}.`);
+              const res = await send({ documentIds: rows.map((r) => r.id), recipientName: name, recipientEmail: email, purpose, packLabel, message: message || undefined, days, addToCalendar });
+              toast.success(`Sent ${res.sent} ${res.sent === 1 ? "document" : "documents"} to ${name}${res.calendarAdded ? " and added them to their calendar" : addToCalendar ? ", with a calendar invite attached" : ""}.`);
               onClose(true);
             } catch (error) {
               toast.error(error instanceof Error ? error.message : "Could not send the pack.");
@@ -277,6 +297,28 @@ function SendPackDialog({ rows, purpose, packLabel, onClose }: { rows: Row[]; pu
             }
           }}
         >
+          {(team?.length ?? 0) > 0 && (
+            <div className="space-y-1.5">
+              <Label htmlFor="pack-team" className="eyebrow text-navy/60">Send to a team member</Label>
+              <select
+                id="pack-team"
+                value={teamPick}
+                onChange={(e) => {
+                  const id = e.target.value;
+                  setTeamPick(id);
+                  const m = (team ?? []).find((t) => String(t.id) === id);
+                  if (m) { setName(m.name); setEmail(m.email); }
+                }}
+                className="h-10 w-full border border-input bg-card px-3 text-sm"
+              >
+                <option value="">Choose from the team (optional)</option>
+                {team?.map((t) => (
+                  <option key={t.id} value={String(t.id)}>{t.name} · {t.roleLabel}{t.department ? ` · ${t.department}` : ""} · {t.email}</option>
+                ))}
+              </select>
+              <p className="text-[0.6rem] text-muted-foreground">Choosing a team member fills their name and email, puts the pack on their Hub calendar, and sends them a bell notice.</p>
+            </div>
+          )}
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="pack-name" className="eyebrow text-navy/60">Their name</Label>
@@ -291,11 +333,17 @@ function SendPackDialog({ rows, purpose, packLabel, onClose }: { rows: Row[]; pu
             <Label htmlFor="pack-message" className="eyebrow text-navy/60">Message (optional)</Label>
             <Textarea id="pack-message" rows={3} value={message} onChange={(e) => setMessage(e.target.value)} className="rounded-none" placeholder="A short note that goes in the email." />
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="pack-days" className="eyebrow text-navy/60">Links expire after</Label>
-            <select id="pack-days" value={days} onChange={(e) => setDays(Number(e.target.value))} className="h-10 w-full border border-input bg-card px-3 text-sm sm:w-48">
-              {[7, 14, 30, 60, 90].map((d) => <option key={d} value={d}>{d} days</option>)}
-            </select>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="pack-days" className="eyebrow text-navy/60">Links expire after</Label>
+              <select id="pack-days" value={days} onChange={(e) => setDays(Number(e.target.value))} className="h-10 w-full border border-input bg-card px-3 text-sm">
+                {[7, 14, 30, 60, 90].map((d) => <option key={d} value={d}>{d} days</option>)}
+              </select>
+            </div>
+            <label className="flex cursor-pointer items-start gap-2 self-end border border-border bg-paper px-3 py-2 text-[0.68rem] leading-5 text-navy">
+              <input type="checkbox" checked={addToCalendar} onChange={(e) => setAddToCalendar(e.target.checked)} className="mt-1 size-4 shrink-0 accent-[#1F3954]" />
+              <span><b>Add to their calendar.</b> Attach a calendar invite to the email and add the pack to their Hub calendar with a reminder.</span>
+            </label>
           </div>
 
           <div>
@@ -308,6 +356,48 @@ function SendPackDialog({ rows, purpose, packLabel, onClose }: { rows: Row[]; pu
                 </li>
               ))}
             </ul>
+          </div>
+
+          <div>
+            <p className="eyebrow text-navy/60">Preview with their details</p>
+            {!ready ? (
+              <p className="mt-2 border border-dashed border-border bg-paper px-3 py-3 text-[0.7rem] text-muted-foreground">Add their name and email to see each document filled in with their information.</p>
+            ) : preview === undefined || preview === null ? (
+              <p className="mt-2 text-[0.7rem] text-muted-foreground">Preparing the preview…</p>
+            ) : (
+              <>
+                <p className="mt-2 text-[0.66rem] leading-5 text-muted-foreground">
+                  {preview.person.signed
+                    ? `Filled with what ${preview.person.name} gave when they signed${preview.person.title ? ` (${preview.person.title})` : ""}${preview.person.signedAt ? `, on ${new Date(preview.person.signedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}` : ""}.`
+                    : `No signed document found for this email yet, so the documents use the name you typed${preview.person.name ? ` (${preview.person.name})` : ""}.`}
+                </p>
+                <div className="mt-2 grid gap-3 sm:grid-cols-[13rem_minmax(0,1fr)]">
+                  <ul className="max-h-56 divide-y divide-border overflow-y-auto border border-border bg-paper">
+                    {preview.documents.map((d) => (
+                      <li key={d.id}>
+                        <button
+                          type="button"
+                          onClick={() => setPreviewId(String(d.id))}
+                          aria-pressed={String(previewDoc?.id) === String(d.id)}
+                          className={cn("w-full cursor-pointer px-3 py-2 text-left text-[0.68rem] leading-4", String(previewDoc?.id) === String(d.id) ? "bg-navy text-paper" : "text-navy hover:bg-card")}
+                        >
+                          {d.title}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="max-h-56 overflow-y-auto border border-border bg-white px-4 py-3 text-[0.74rem]">
+                    {previewDoc ? (
+                      previewDoc.content ? (
+                        <DocMarkdown content={previewDoc.content} />
+                      ) : (
+                        <p className="text-[0.7rem] text-muted-foreground">This document has no text to fill in.</p>
+                      )
+                    ) : null}
+                  </div>
+                </div>
+              </>
+            )}
           </div>
 
           {afterNda.length > 0 && (

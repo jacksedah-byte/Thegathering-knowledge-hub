@@ -99,7 +99,7 @@ export default function SignPage() {
                 {mode === "draw" ? (
                   <SignaturePad onChange={setDrawn} />
                 ) : (
-                  <div className="flex h-40 items-center border border-navy/30 bg-white px-5">
+                  <div className="doc-surface flex h-40 items-center border border-navy/30 bg-white px-5">
                     <span style={{ fontFamily: "\"Caveat\", cursive" }} className="truncate font-semibold text-[2.6rem] text-deep-navy">{name || "Your name"}</span>
                   </div>
                 )}

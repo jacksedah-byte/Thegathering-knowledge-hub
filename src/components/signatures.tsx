@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { DocumentWatermark, FooterBand, LetterheadHeader } from "@/components/brand";
 import { DocMarkdown } from "@/lib/doc-markdown";
 import { formatDateTime } from "@/lib/taxonomy";
-import { autoValues, fieldsForSigner, fillFields, findFields, isoToLong, longToIso, resolveSigningDates, todayLong, type MergeField } from "@/lib/merge-fields";
+import { autoValues, fieldsForSigner, fillFields, findFields, identityValues, isoToLong, longToIso, resolveSigningDates, todayLong, type MergeField } from "@/lib/merge-fields";
 import { inputFor } from "@/lib/field-inputs";
 import { ROLE_PACKS } from "@/lib/role-packs";
 import { cn } from "@/lib/utils";
@@ -171,11 +171,14 @@ export function SendForSignatureDialog({
   documentId,
   title,
   version,
+  prefill,
   onClose,
 }: {
   documentId: Id<"documents">;
   title: string;
   version: string;
+  /** Details typed in the "Fill in" dialog, keyed by the blank's label. */
+  prefill?: { label: string; value: string }[];
   onClose: () => void;
 }) {
   const create = useMutation(api.signatures.create);
@@ -185,9 +188,31 @@ export function SendForSignatureDialog({
   const [busy, setBusy] = useState(false);
   /** Only what the sender typed; everything else is worked out (today's date, the signer's name). */
   const [typed, setTyped] = useState<Record<string, string>>({});
+  const prefillApplied = useRef(false);
 
   const content = prepared?.content ?? "";
   const fields = useMemo(() => findFields(content), [content]);
+
+  // Carry over details that are nobody's identity: an ID number, an address, a telephone number.
+  // Names, emails and titles always follow what is typed in step 1, so a new signer never
+  // inherits the person who was in an earlier copy of the document.
+  useEffect(() => {
+    if (prefillApplied.current || !prepared || !prefill?.length) return;
+    prefillApplied.current = true;
+    const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const byName = new Map<string, string>();
+    for (const f of fields) {
+      if (f.party) continue;
+      byName.set(norm(f.base), f.key);
+      byName.set(norm(f.label), f.key);
+    }
+    const next: Record<string, string> = {};
+    for (const p of prefill) {
+      const key = byName.get(norm(p.label));
+      if (key && p.value.trim() && !next[key]) next[key] = p.value.trim();
+    }
+    if (Object.keys(next).length) setTyped((t) => ({ ...next, ...t }));
+  }, [prepared, fields, prefill]);
   // Worked out afresh on every keystroke: today's date, each signer's name, email and role, and the sender's details.
   const auto = useMemo(
     () =>
@@ -197,7 +222,17 @@ export function SendForSignatureDialog({
       }),
     [fields, signers, prepared?.senderName, prepared?.senderTitle],
   );
-  const values = useMemo(() => ({ ...auto, ...typed }), [auto, typed]);
+  // A person's own name, email and role come from the people in step 1, never
+  // from typed text, so a signer's block can only show that signer's name.
+  const identity = useMemo(
+    () =>
+      identityValues(fields, {
+        signers: signers.map((s) => ({ name: s.name, email: s.email, title: s.capacity })),
+        sender: { name: prepared?.senderName, title: prepared?.senderTitle },
+      }),
+    [fields, signers, prepared?.senderName, prepared?.senderTitle],
+  );
+  const values = useMemo(() => ({ ...auto, ...typed, ...identity }), [auto, typed, identity]);
   const preview = useMemo(
     () => resolveSigningDates(fillFields(content, values), signers.map((s) => ({ name: s.name, signedAt: null }))),
     [content, values, signers],
@@ -333,11 +368,13 @@ export function SendForSignatureDialog({
               {prepared === undefined ? (
                 <p className="text-[0.72rem] text-muted-foreground">Reading the document…</p>
               ) : fields.length === 0 ? (
-                <p className="border border-border bg-paper p-3 text-[0.72rem] leading-5 text-muted-foreground">This document has no blanks to fill. It will be sent as it is.</p>
+                <p className="border-l-[3px] border-amber-500 bg-paper px-3 py-2 text-[0.72rem] leading-5 text-muted-foreground">
+                  This document has no blanks for names or details, so the text stays exactly as the record has it. A name written into the record cannot be changed here: edit the record, or use a template that still has its blanks, then send again.
+                </p>
               ) : (
                 <>
                   <p className="text-[0.66rem] leading-5 text-muted-foreground">
-                    Names, emails and roles follow what you type in step 1, your own details fill The Gathering & Co.'s side, and the date is today ({todayLong()}). Each signer's date of signing is added by itself when they sign. Change anything that isn't right; a blank you leave empty stays blank.
+                    Names, emails and roles follow the people you add in step 1, so each signature block shows that person and no one else. Your own details fill The Gathering & Co.'s side, and the date is today ({todayLong()}). Each signer's date of signing is added by itself when they sign. Change anything else that isn't right; a blank you leave empty stays blank.
                   </p>
                   <div className="max-h-[26rem] space-y-5 overflow-y-auto border border-border bg-paper p-3">
                     {groups.map((g) => (
@@ -365,6 +402,7 @@ export function SendForSignatureDialog({
                                 id={`merge-${f.key.replace(/[^a-z0-9]+/gi, "-")}`}
                                 value={values[f.key] ?? ""}
                                 filledForYou={isAuto}
+                                locked={f.key in identity}
                                 onChange={(v) => setTyped((t) => ({ ...t, [f.key]: v }))}
                               />
                             );
@@ -413,7 +451,7 @@ const OTHER = "__other__";
 const controlClass = "h-9 w-full rounded-none border border-input bg-card px-3 text-[0.78rem] text-deep-navy outline-none focus-visible:ring-2 focus-visible:ring-navy/40";
 
 /** One blank, shown as the control that suits it: a date picker, a dropdown of choices, or a text box. */
-function FieldControl({ field, id, value, filledForYou, onChange }: { field: MergeField; id: string; value: string; filledForYou: boolean; onChange: (value: string) => void }) {
+function FieldControl({ field, id, value, filledForYou, locked = false, onChange }: { field: MergeField; id: string; value: string; filledForYou: boolean; locked?: boolean; onChange: (value: string) => void }) {
   const input = inputFor(field);
   const inOptions = input.options.includes(value);
   const [custom, setCustom] = useState(false);
@@ -425,13 +463,18 @@ function FieldControl({ field, id, value, filledForYou, onChange }: { field: Mer
           {field.label}
           {field.count > 1 && <span className="font-normal text-muted-foreground"> · {field.count} places</span>}
         </Label>
-        {filledForYou && <span className="shrink-0 text-[0.56rem] font-semibold uppercase tracking-[0.1em] text-[#1A8F52]">Filled</span>}
+        {locked ? (
+          <span className="shrink-0 text-[0.56rem] font-semibold uppercase tracking-[0.1em] text-[#1A8F52]">From the signer</span>
+        ) : filledForYou ? (
+          <span className="shrink-0 text-[0.56rem] font-semibold uppercase tracking-[0.1em] text-[#1A8F52]">Filled</span>
+        ) : null}
       </div>
       {input.type === "select" ? (
         <>
           <select
             id={id}
-            className={controlClass}
+            disabled={locked}
+            className={cn(controlClass, locked && "cursor-not-allowed opacity-80")}
             value={showCustom ? OTHER : value}
             onChange={(e) => {
               if (e.target.value === OTHER) { setCustom(true); onChange(""); } else { setCustom(false); onChange(e.target.value); }
@@ -441,14 +484,14 @@ function FieldControl({ field, id, value, filledForYou, onChange }: { field: Mer
             {input.options.map((o) => <option key={o} value={o}>{o}</option>)}
             <option value={OTHER}>Other (type it)…</option>
           </select>
-          {showCustom && <Input aria-label={`${field.label}, other`} autoFocus={custom && value === ""} value={value} onChange={(e) => onChange(e.target.value)} placeholder="Type it here" className="h-9 rounded-none bg-card" />}
+          {showCustom && <Input aria-label={`${field.label}, other`} autoFocus={custom && value === ""} disabled={locked} value={value} onChange={(e) => onChange(e.target.value)} placeholder="Type it here" className="h-9 rounded-none bg-card" />}
         </>
       ) : input.type === "date" ? (
-        <input id={id} type="date" className={controlClass} value={longToIso(value)} onChange={(e) => onChange(e.target.value ? isoToLong(e.target.value) : "")} />
+        <input id={id} type="date" disabled={locked} className={cn(controlClass, locked && "opacity-80")} value={longToIso(value)} onChange={(e) => onChange(e.target.value ? isoToLong(e.target.value) : "")} />
       ) : input.type === "textarea" ? (
-        <Textarea id={id} rows={2} value={value} onChange={(e) => onChange(e.target.value)} className="rounded-none bg-card" />
+        <Textarea id={id} rows={2} disabled={locked} value={value} onChange={(e) => onChange(e.target.value)} className="rounded-none bg-card" />
       ) : (
-        <Input id={id} type={input.type} placeholder={input.placeholder} value={value} onChange={(e) => onChange(e.target.value)} className="h-9 rounded-none bg-card" />
+        <Input id={id} type={input.type} placeholder={input.placeholder} disabled={locked} value={value} onChange={(e) => onChange(e.target.value)} className="h-9 rounded-none bg-card" />
       )}
     </div>
   );
@@ -517,12 +560,19 @@ export function SignedCopy({
     createdBy: string;
     createdAt: number;
     completedAt: number | null;
+    /** Set when an administrator corrected this copy after signing. */
+    editedAt?: number | null;
+    editedBy?: string | null;
+    originalContentHash?: string | null;
   };
   signers: SignedCopySigner[];
 }) {
   const complete = request.status === "completed";
+  // A record saved before the text was frozen, or a failed read, can leave this empty.
+  // The copy must still open, so show the signature page and the certificate.
+  const content = typeof request.content === "string" ? request.content : "";
   return (
-    <article className="print-sheet relative overflow-hidden border border-border bg-white">
+    <article className="print-sheet doc-surface relative overflow-hidden border border-border bg-white">
       <DocumentWatermark className="left-1/2 top-40 w-[55%] -translate-x-1/2 opacity-50" />
       <LetterheadHeader
         meta={
@@ -536,7 +586,13 @@ export function SignedCopy({
       <div className="relative px-7 py-8 sm:px-10">
         <h1 className="font-display text-2xl font-bold text-navy">{request.documentTitle}</h1>
         <div className="mt-6">
-          <DocMarkdown content={resolveSigningDates(request.content, signers)} />
+          {content ? (
+            <DocMarkdown content={resolveSigningDates(content, signers)} />
+          ) : (
+            <p className="text-[0.8rem] leading-6 text-muted-foreground">
+              The text of this copy is not stored. Open the record in the library to read it, or print this page for the signature certificate.
+            </p>
+          )}
         </div>
 
         <section className="mt-10 break-inside-avoid border-t-2 border-navy pt-6">
@@ -570,8 +626,20 @@ export function SignedCopy({
             <dd className="text-navy">{REQUEST_STATUS[request.status]?.label ?? request.status}{request.completedAt && complete ? `, ${formatDateTime(request.completedAt)}` : ""}</dd>
             <dt className="text-muted-foreground">Content fingerprint</dt>
             <dd className="break-all font-mono text-[0.62rem] text-navy">SHA-256 {request.contentHash}</dd>
+            {request.originalContentHash && (
+              <>
+                <dt className="text-muted-foreground">Fingerprint of the signed text</dt>
+                <dd className="break-all font-mono text-[0.62rem] text-navy">SHA-256 {request.originalContentHash}</dd>
+              </>
+            )}
           </dl>
-          <table className="mt-4 w-full text-left text-[0.66rem]">
+          {request.editedAt && (
+            <p className="mt-3 border-l-[3px] border-amber-500 bg-amber-50 px-3 py-2 text-[0.64rem] leading-5 text-amber-900">
+              This copy was corrected by {request.editedBy ?? "an administrator"} on {formatDateTime(request.editedAt)}. A name, a role or the text changed after signing. Both fingerprints are shown above, and the correction is in the audit log.
+            </p>
+          )}
+          <div className="mt-4 overflow-x-auto">
+          <table className="w-full min-w-[420px] text-left text-[0.66rem]">
             <thead className="bg-navy text-paper">
               <tr>
                 <th className="px-2 py-1.5 font-semibold">Signer</th>
@@ -593,6 +661,7 @@ export function SignedCopy({
               ))}
             </tbody>
           </table>
+          </div>
           <p className="mt-3 text-[0.6rem] leading-5 text-muted-foreground">
             Each signer opened a private link sent to the email address above, confirmed they had read the document and agreed to sign it electronically. The fingerprint changes if a single character of the signed text changes, so this copy can be checked against the record in the Knowledge Hub.
           </p>

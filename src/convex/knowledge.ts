@@ -39,6 +39,31 @@ export const article = query({
   },
 });
 
+/** Guides and knowledge articles that match a search term, for the global search box. */
+export const search = query({
+  args: { q: v.string(), limit: v.optional(v.number()) },
+  handler: async (ctx, args) => {
+    const viewer = await getViewer(ctx);
+    if (!viewer || viewer.role === "partner") return [];
+    const term = args.q.trim().toLowerCase();
+    if (term.length < 2) return [];
+    const all = await ctx.db.query("knowledgeArticles").collect();
+    return all
+      .filter((a) =>
+        [a.title, a.summary, a.body, a.section].join(" ").toLowerCase().includes(term),
+      )
+      .sort((a, b) => a.order - b.order)
+      .slice(0, Math.min(args.limit ?? 6, 20))
+      .map((a) => ({
+        _id: a._id,
+        title: a.title,
+        slug: a.slug,
+        section: a.section,
+        summary: a.summary,
+      }));
+  },
+});
+
 export const templates = query({
   args: { category: v.optional(v.string()) },
   handler: async (ctx, args) => {

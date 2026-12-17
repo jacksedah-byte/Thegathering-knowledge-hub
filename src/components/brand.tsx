@@ -17,7 +17,10 @@ const ASSET = {
   circleLight: "/brand/logo-circle-white-green.svg",
 } as const;
 
-/** The circular logo. `tone="paper"` gives the white-and-green version for navy backgrounds. */
+/**
+ * The circular logo. `tone="paper"` forces the white-and-green version for navy
+ * backgrounds. The default follows the theme: navy on light, white on dark.
+ */
 export function LogoMark({
   className,
   tone = "navy",
@@ -27,13 +30,32 @@ export function LogoMark({
   tone?: "green" | "navy" | "paper";
   title?: string;
 }) {
+  if (tone !== "navy") {
+    return (
+      <img
+        src={ASSET.circleLight}
+        alt={title}
+        className={cn("block shrink-0 object-contain", className)}
+        draggable={false}
+      />
+    );
+  }
   return (
-    <img
-      src={tone === "paper" ? ASSET.circleLight : ASSET.circleNavy}
-      alt={title}
-      className={cn("block shrink-0 object-contain", className)}
-      draggable={false}
-    />
+    <span className="block shrink-0">
+      <img
+        src={ASSET.circleNavy}
+        alt={title}
+        className={cn("theme-logo-light block object-contain dark:hidden", className)}
+        draggable={false}
+      />
+      <img
+        src={ASSET.circleLight}
+        alt=""
+        aria-hidden="true"
+        className={cn("theme-logo-dark hidden object-contain dark:block", className)}
+        draggable={false}
+      />
+    </span>
   );
 }
 
@@ -41,19 +63,44 @@ export function LogoMark({
 export function LogoHorizontal({
   variant = "dark",
   compact = false,
+  adaptive = false,
   className,
 }: {
   variant?: "dark" | "light";
   compact?: boolean;
+  /** Show the white-and-green logo on dark themes and the navy logo on light ones. */
+  adaptive?: boolean;
   className?: string;
 }) {
+  const size = compact ? "h-11" : "h-14";
+  // The navy logo is default and follows the theme, so it never disappears on
+  // a dark page. `variant="light"` always gives the white-and-green artwork.
+  if (variant === "light" && !adaptive) {
+    return (
+      <img
+        src={ASSET.horizontalLight}
+        alt="The Gathering & Co."
+        className={cn("block w-auto object-contain", size, className)}
+        draggable={false}
+      />
+    );
+  }
   return (
-    <img
-      src={variant === "light" ? ASSET.horizontalLight : ASSET.horizontalNavy}
-      alt="The Gathering & Co."
-      className={cn("block w-auto object-contain", compact ? "h-11" : "h-14", className)}
-      draggable={false}
-    />
+    <span className="block">
+      <img
+        src={ASSET.horizontalNavy}
+        alt="The Gathering & Co."
+        className={cn("theme-logo-light block w-auto object-contain dark:hidden", size, className)}
+        draggable={false}
+      />
+      <img
+        src={ASSET.horizontalLight}
+        alt=""
+        aria-hidden="true"
+        className={cn("theme-logo-dark hidden w-auto object-contain dark:block", size, className)}
+        draggable={false}
+      />
+    </span>
   );
 }
 
@@ -61,18 +108,19 @@ export function LogoHorizontal({
 export function LogoBadge({ className }: { className?: string }) {
   return (
     <span
+      role="img"
+      aria-label="The Gathering & Co. — Events, Experiences, Partnerships"
       className={cn(
-        "relative block aspect-square rounded-full bg-navy p-[9%] ring-1 ring-green/70 ring-offset-4 ring-offset-transparent",
+        "relative block aspect-square rounded-full bg-navy ring-1 ring-green/70 ring-offset-4 ring-offset-transparent",
         className,
       )}
-    >
-      <img
-        src={ASSET.circleLight}
-        alt="The Gathering & Co. — Events, Experiences, Partnerships"
-        className="block size-full object-contain"
-        draggable={false}
-      />
-    </span>
+      style={{
+        backgroundImage: `url(${ASSET.circleLight})`,
+        backgroundRepeat: "no-repeat",
+        backgroundPosition: "center",
+        backgroundSize: "82% 82%",
+      }}
+    />
   );
 }
 
@@ -127,12 +175,12 @@ export function FooterBand({
 /** Letterhead header: logo left, contact block right, green rule underneath. */
 export function LetterheadHeader({ meta }: { meta?: ReactNode }) {
   return (
-    <div className="relative flex flex-col gap-4 border-b-2 border-green px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-9">
+    <div className="doc-surface relative flex flex-col gap-4 border-b-2 border-green px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-9">
       <LogoHorizontal compact className="h-12" />
       <div className="text-[0.62rem] leading-[1.55] sm:text-right">
         <p className="font-display font-bold text-navy">The Gathering &amp; Co.</p>
         <p className="text-muted-foreground">Nairobi, Kenya</p>
-        <p className="font-display font-semibold text-[#1A8F52]">hello@thegatheringandco.online</p>
+        <p className="font-display font-semibold text-green-dark">hello@thegatheringandco.online</p>
         <p className="text-muted-foreground">thegatheringandco.online</p>
         {meta}
       </div>

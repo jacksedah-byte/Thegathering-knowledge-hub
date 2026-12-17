@@ -89,10 +89,23 @@ export const invite = mutation({
       .query("users")
       .withIndex("email", (q) => q.eq("email", email))
       .first();
-    if (existing?.role) {
-      throw new Error(
-        "This person already has an account. Change their role in the members list instead.",
+    // An existing record (for example one that was removed before) is brought
+    // back and updated, so the person can be invited and sign in again.
+    let restored = false;
+    if (existing) {
+      await ctx.db.patch(
+        existing._id,
+        defined({
+          role: args.role,
+          name: args.name?.trim() || existing.name,
+          title: args.title?.trim() || existing.title,
+          department: args.department?.trim() || existing.department,
+          engagementEnd: args.engagementEnd || existing.engagementEnd,
+          accessRevoked: false,
+          externalAllowed: external ? true : existing.externalAllowed,
+        }),
       );
+      restored = Boolean(existing.role || existing.accessRevoked);
     }
 
     // Replace any open invitation for the same address.
@@ -126,7 +139,7 @@ export const invite = mutation({
       action: "member.invited",
       targetType: "invitation",
       targetId: id,
-      detail: `${email} as ${ROLE_LABELS[args.role] ?? args.role}${external ? " (non-company address allowed)" : ""}`,
+      detail: `${email} as ${ROLE_LABELS[args.role] ?? args.role}${external ? " (non-company address allowed)" : ""}${restored ? " (existing record updated and access restored)" : ""}`,
     });
     if (args.sendEmail !== false) {
       await ctx.scheduler.runAfter(0, internal.invitations.sendEmail, { id });
@@ -260,7 +273,9 @@ export const sendEmail = internalAction({
       "The Gathering & Co. <noreply@thegatheringandco.online>";
     const site = (process.env.SITE_URL || "").replace(/\/+$/, "");
     const roleLabel = ROLE_LABELS[row.role] ?? row.role;
-    const signIn = site ? `${site}/auth` : "";
+    const signIn = site
+      ? `${site}/auth?email=${encodeURIComponent(row.email)}`
+      : "";
 
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",

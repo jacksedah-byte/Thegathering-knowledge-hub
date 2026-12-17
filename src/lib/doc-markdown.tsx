@@ -56,7 +56,8 @@ export function DocMarkdown({
   content: string;
   className?: string;
 }) {
-  const lines = content.replace(/\r\n/g, "\n").split("\n");
+  const text = typeof content === "string" ? content : "";
+  const lines = text.replace(/\r\n/g, "\n").split("\n");
   const blocks: ReactNode[] = [];
   let i = 0;
   let blockKey = 0;

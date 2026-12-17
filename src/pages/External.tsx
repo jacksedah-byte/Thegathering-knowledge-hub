@@ -17,7 +17,7 @@ type SharedDoc = {
 
 function ReadOnlyDocument({ doc, currentFileUrl, banner }: { doc: SharedDoc; currentFileUrl: string | null; banner: string }) {
   return (
-    <article className="mx-auto max-w-3xl bg-white shadow-sm print:shadow-none">
+    <article className="doc-surface mx-auto max-w-3xl bg-white shadow-sm print:shadow-none">
       <header className="flex items-center justify-between gap-4 border-b-[3px] border-green px-8 py-6">
         <LogoHorizontal className="h-12 w-auto" />
         <div className="text-right text-[0.64rem] leading-5 text-navy">
@@ -62,7 +62,7 @@ export function SharedLinkPage() {
       {data === undefined ? (
         <p className="text-center text-sm text-muted-foreground">Opening the document…</p>
       ) : data.state !== "ok" ? (
-        <div className="mx-auto max-w-md border-t-[3px] border-green bg-white p-8 text-center">
+        <div className="doc-surface mx-auto max-w-md border-t-[3px] border-green bg-white p-8 text-center">
           <LogoHorizontal className="mx-auto h-12 w-auto" />
           <h1 className="mt-6 font-display text-lg font-bold text-deep-navy">
             {data.state === "expired" ? "This link has expired" : data.state === "revoked" ? "This link has been switched off" : "This link isn't valid"}
@@ -170,7 +170,7 @@ export function EventDayPage() {
           </div>
         </div>
         {shown ? (
-          <article className="bg-white px-4 py-4">
+          <article className="doc-surface bg-white px-4 py-4">
             <p className="eyebrow text-green-dark">Event Personnel Briefing Pack</p>
             <p className="text-[0.62rem] text-muted-foreground">{live ? "Live copy, saved to this phone for offline use." : `Saved copy from ${cached ? new Date(cached.savedAt).toLocaleString("en-GB") : ""}.`}</p>
             <LiveDocMarkdown content={shown.content} docRef="TGC-EVT-007" className="document-prose mt-3 text-[0.82rem]" />

@@ -2,6 +2,7 @@ import { DepartmentsAdmin, DepartmentSelect } from "@/components/departments-adm
 import { PositionPicker } from "@/components/position-picker";
 import { TwoStepSettings } from "@/components/security";
 import { LibraryExport } from "@/components/library-export";
+import { ActiveLinksPanel, BackupRestorePanel, ImportPeopleDialog, UsageReport } from "@/components/admin-extras";
 import { useState } from "react";
 import { Link } from "react-router";
 import { useMutation, useQuery } from "convex/react";
@@ -14,6 +15,7 @@ import { AppShell } from "@/components/app-shell";
 import { LogoMark } from "@/components/brand";
 import { EmptyState } from "@/components/institutional";
 import { ContentManagement } from "@/components/content-management";
+import { SentDocumentsPanel } from "@/components/sent-documents";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -34,6 +36,7 @@ import {
   HardDrive,
   KeyRound,
   Lock,
+  Search,
   ShieldAlert,
   ShieldCheck,
   UserPlus,
@@ -72,13 +75,15 @@ export default function AdminPage() {
   const overview = useQuery(api.admin.overview);
   const members = useQuery(api.accounts.directory);
   const requests = useQuery(api.admin.accessRequests);
-  const logs = useQuery(api.admin.auditLogs, { limit: 80 });
+  const logs = useQuery(api.admin.auditLogs, { limit: 200 });
   const retention = useQuery(api.knowledge.retentionRules);
   const articles = useQuery(api.knowledge.articles, {});
   const positions = useQuery(api.knowledge.positions);
   const register = useQuery(api.admin.exportRegister);
   const [selectedMember, setSelectedMember] = useState<MemberItem | null>(null);
   const [inviting, setInviting] = useState(false);
+  const [auditTerm, setAuditTerm] = useState("");
+  const [importing, setImporting] = useState(false);
 
   if (user?.role !== "admin") {
     return (
@@ -128,6 +133,54 @@ export default function AdminPage() {
     a.click();
     URL.revokeObjectURL(url);
     toast.success("Institutional document register exported.");
+  }
+
+  function exportMembers() {
+    if (!members || members.length === 0) {
+      toast.error("No members are available to export.");
+      return;
+    }
+    downloadCsv(
+      members.map((m) => ({
+        name: m.name,
+        email: m.email,
+        role: m.role,
+        title: m.title ?? "",
+        department: m.department ?? "",
+        status: m.accessRevoked ? "removed" : "active",
+        engagementEnd: m.engagementEnd ?? "",
+      })),
+      `gathering-and-co-members-${new Date().toISOString().slice(0, 10)}.csv`,
+    );
+    toast.success("Member list exported.");
+  }
+
+  const auditText = auditTerm.trim().toLowerCase();
+  const filteredLogs = (logs ?? []).filter(
+    (log) =>
+      !auditText ||
+      [log.actor, log.action, log.targetId ?? "", log.detail ?? "", activityLabel(log.action)]
+        .join(" ")
+        .toLowerCase()
+        .includes(auditText),
+  );
+
+  function exportAudit() {
+    if (filteredLogs.length === 0) {
+      toast.error("No audit entries are available to export.");
+      return;
+    }
+    downloadCsv(
+      filteredLogs.map((log) => ({
+        timestamp: new Date(log.createdAt).toISOString(),
+        actor: log.actor,
+        action: log.action,
+        target: log.targetId ?? "",
+        detail: log.detail ?? "",
+      })),
+      `gathering-and-co-audit-trail-${new Date().toISOString().slice(0, 10)}.csv`,
+    );
+    toast.success("Audit trail exported.");
   }
 
   return (
@@ -191,7 +244,10 @@ export default function AdminPage() {
             ["departments", "Departments"],
             ["access", "Access levels"],
             ["requests", `Access requests${requests?.filter((r) => r.status === "pending").length ? ` (${requests.filter((r) => r.status === "pending").length})` : ""}`],
+            ["sent", "Documents sent out"],
             ["audit", "Audit trail"],
+            ["reports", "Reports"],
+            ["links", "Shared links"],
             ["content", "Structure & knowledge"],
             ["retention", "Retention"],
             ["continuity", "Export & continuity"],
@@ -211,6 +267,18 @@ export default function AdminPage() {
 
         <TabsContent value="connections" className="mt-6">
           <ConnectionsPanel />
+        </TabsContent>
+
+        <TabsContent value="sent" className="mt-6">
+          <SentDocumentsPanel />
+        </TabsContent>
+
+        <TabsContent value="reports" className="mt-6">
+          <UsageReport />
+        </TabsContent>
+
+        <TabsContent value="links" className="mt-6">
+          <ActiveLinksPanel />
         </TabsContent>
 
         <TabsContent value="website" className="mt-6">
@@ -316,10 +384,26 @@ export default function AdminPage() {
                 they get the right access the first time they sign in.
               </p>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               <span className="font-display text-[0.62rem] uppercase tracking-[0.1em] text-muted-foreground">
                 {members?.length ?? 0} members
               </span>
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-none border-border text-[0.64rem]"
+                onClick={exportMembers}
+              >
+                <Download className="mr-1.5 size-3.5" /> Export members
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-none border-border text-[0.64rem]"
+                onClick={() => setImporting(true)}
+              >
+                <UserPlus className="mr-1.5 size-3.5" /> Import people
+              </Button>
               <Button
                 className="h-9 cursor-pointer rounded-none bg-navy px-4 font-display text-[0.7rem] font-semibold text-paper hover:bg-deep-navy"
                 onClick={() => setInviting(true)}
@@ -409,6 +493,7 @@ export default function AdminPage() {
 
         <TabsContent value="access" className="mt-6">
           <AccessLevels />
+          <AccessReview />
         </TabsContent>
 
         <TabsContent value="requests" className="mt-6">
@@ -484,8 +569,28 @@ export default function AdminPage() {
               </p>
             </div>
             <span className="inline-flex items-center gap-1 font-display text-[0.6rem] uppercase tracking-[0.08em] text-muted-foreground">
-              <Activity className="size-3" /> {logs?.length ?? 0} recent entries
+              <Activity className="size-3" /> {filteredLogs.length}
+              {auditTerm.trim() ? ` of ${logs?.length ?? 0}` : ""} entries
             </span>
+          </div>
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={auditTerm}
+                onChange={(e) => setAuditTerm(e.target.value)}
+                placeholder="Filter by person, action, target or detail"
+                aria-label="Filter the audit trail"
+                className="h-9 rounded-none pl-8 text-[0.72rem]"
+              />
+            </div>
+            <Button
+              variant="outline"
+              className="rounded-none border-border text-[0.68rem]"
+              onClick={exportAudit}
+            >
+              <Download className="mr-2 size-3.5" /> Export CSV
+            </Button>
           </div>
           <div className="mt-4 overflow-x-auto border-y border-border">
             <table className="w-full min-w-[800px] text-left">
@@ -502,7 +607,14 @@ export default function AdminPage() {
                 </tr>
               </thead>
               <tbody>
-                {(logs ?? []).map((log) => (
+                {filteredLogs.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="px-3 py-6 text-center text-[0.68rem] text-muted-foreground">
+                      No audit entries match that filter.
+                    </td>
+                  </tr>
+                )}
+                {filteredLogs.map((log) => (
                   <tr key={log._id} className="border-b border-border align-top">
                     <td className="whitespace-nowrap px-3 py-2.5 text-[0.62rem] text-muted-foreground">
                       {formatDateTime(log.createdAt)}
@@ -581,6 +693,9 @@ export default function AdminPage() {
         </TabsContent>
 
         <TabsContent value="continuity" className="mt-6">
+          <div className="mb-6">
+            <BackupRestorePanel />
+          </div>
           <div className="grid gap-6 lg:grid-cols-2">
             <section className="border border-border bg-card p-6">
               <HardDrive className="size-5 text-navy/50" />
@@ -635,17 +750,17 @@ export default function AdminPage() {
                     Known limitations of this installation
                   </p>
                   <div className="mt-2 grid gap-x-8 gap-y-2 text-[0.68rem] leading-5 text-muted-foreground sm:grid-cols-2">
-                    <p>No scheduled offsite backup job or recovery drill has been configured or verified.</p>
+                    <p>Backup export and restore run on request from Export &amp; continuity; no scheduled offsite copy or recovery drill runs by itself.</p>
                     <p>Email notification delivery requires an email service to be configured.</p>
                     <p>PDF export uses the browser print layout rather than a server-side renderer; DOCX/XLSX generation is not enabled.</p>
                     <p>OCR indexing is not implemented; text comparison is available for stored textual versions.</p>
                     <p>Attached-file access is authorised at request time, but the resulting storage URL is not time-limited.</p>
-                    <p>Reminders and expiry alerts are calculated on dashboard load; no background job dispatches them.</p>
-                    <p>The knowledge assistant is retrieval-only and does not use a generative language model.</p>
-                    <p>Retention dates are advisory; no automated disposal job runs and legal holds must be set manually.</p>
+                    <p>Review, expiry and contract alerts run once a day at 06:00 East Africa Time and appear as Hub notices and device alerts.</p>
+                    <p>The knowledge assistant writes answers with Gemini, but only from records the signed-in member may read. It does not browse the open web.</p>
+                    <p>Retention rules archive expired records automatically each day; legal holds must be set manually.</p>
                     <p>Uploads are restricted by file type and size, but no malware scan is performed.</p>
                     <p>No application-level rate limiting is configured beyond the hosting provider's protections.</p>
-                    <p>Engagement end dates are recorded for access review but do not revoke access automatically.</p>
+                    <p>Engagement end dates appear in the access review but do not revoke access automatically; an administrator removes access in one click.</p>
                   </div>
                   <p className="mt-3 text-[0.64rem] text-muted-foreground">
                     These are stated rather than simulated. The platform does not
@@ -666,6 +781,7 @@ export default function AdminPage() {
         <MemberDialog member={selectedMember} onClose={() => setSelectedMember(null)} />
       )}
       {inviting && <InviteDialog onClose={() => setInviting(false)} />}
+      {importing && <ImportPeopleDialog onClose={() => setImporting(false)} />}
     </AppShell>
   );
 }
@@ -1443,4 +1559,137 @@ function AccessLevels() {
       <p className="mt-3 text-[0.62rem] text-muted-foreground">A green ring marks a box you've changed from the default. Records under legal hold can't be deleted by anyone.</p>
     </div>
   );
+}
+
+/** Periodic access review: who needs checking, and when the list was last reviewed. */
+function AccessReview() {
+  const data = useQuery(api.admin.accessReview);
+  const mark = useMutation(api.admin.markAccessReviewDone);
+  const removeAccess = useMutation(api.admin.removeMemberAccess);
+  const [busy, setBusy] = useState(false);
+  const [removing, setRemoving] = useState<string | null>(null);
+  if (!data) return null;
+  const due = !data.lastReview || Date.now() - data.lastReview.at > 90 * 86_400_000;
+  const groups: [string, { id?: string; name: string; email: string; note: string }[], string][] = [
+    [
+      "Engagement end date has passed",
+      data.ended.map((m) => ({ id: m._id as string, name: m.name, email: m.email, note: `Ended ${m.engagementEnd} · ${roleLabel(m.role)}` })),
+      "Keep access only if the engagement was extended. Otherwise remove access here in one click.",
+    ],
+    [
+      "Non-company address allowed",
+      data.external.map((m) => ({ name: m.name, email: m.email, note: roleLabel(m.role) })),
+      "Confirm each outside address is still approved to use the Hub.",
+    ],
+    [
+      "Super Administrators",
+      data.admins.map((m) => ({ name: m.name, email: m.email, note: m.revoked ? "Access removed" : "Full control of the Hub" })),
+      "Keep the number of Super Administrators as small as possible.",
+    ],
+  ];
+  return (
+    <section className="mt-8 border-t border-border pt-7">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 className="font-display text-sm font-semibold text-deep-navy">Access review</h2>
+          <p className="mt-0.5 max-w-3xl text-[0.68rem] leading-5 text-muted-foreground">
+            Check who still needs access. {data.activeCount} active members, {data.revokedCount} with access removed.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <span
+            className={cn(
+              "font-display text-[0.62rem] uppercase tracking-[0.08em]",
+              due ? "text-destructive" : "text-muted-foreground",
+            )}
+          >
+            {data.lastReview
+              ? `Last reviewed by ${data.lastReview.by}, ${formatDateTime(data.lastReview.at)}`
+              : "Not reviewed yet"}
+            {due ? " · review due" : ""}
+          </span>
+          <Button
+            size="sm"
+            disabled={busy}
+            className="rounded-none bg-deep-navy text-paper hover:bg-navy"
+            onClick={async () => {
+              setBusy(true);
+              try {
+                await mark({});
+                toast.success("Access review recorded in the audit trail.");
+              } catch (e) {
+                toast.error(e instanceof Error ? e.message : "Could not record the review.");
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            Mark review done
+          </Button>
+        </div>
+      </div>
+      <div className="mt-4 grid gap-4 lg:grid-cols-3">
+        {groups.map(([title, rows, note]) => (
+          <div key={title} className="border border-border bg-card p-4">
+            <p className="font-display text-[0.7rem] font-semibold text-deep-navy">
+              {title} <span className="ml-1 font-mono text-[0.62rem] text-muted-foreground">{rows.length}</span>
+            </p>
+            <p className="mt-1 text-[0.62rem] leading-5 text-muted-foreground">{note}</p>
+            {rows.length === 0 ? (
+              <p className="mt-3 text-[0.66rem] text-muted-foreground">Nothing to check.</p>
+            ) : (
+              <ul className="mt-3 space-y-2">
+                {rows.map((m) => (
+                  <li key={m.email || m.name} className="border-t border-border pt-2 text-[0.66rem]">
+                    <p className="font-medium text-navy">{m.name}</p>
+                    <p className="truncate text-[0.6rem] text-muted-foreground">{m.email}</p>
+                    <p className="mt-0.5 text-[0.6rem] text-muted-foreground">{m.note}</p>
+                    {m.id && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={removing === m.id}
+                        className="mt-2 h-7 rounded-none border-destructive/40 px-2 text-[0.6rem] text-destructive"
+                        onClick={async () => {
+                          setRemoving(m.id!);
+                          try {
+                            const res = await removeAccess({ userId: m.id as never, reason: "Engagement ended" });
+                            toast.success(`Access removed: ${res.sessions} sessions ended, ${res.revokedLinks} links cancelled, ${res.grants} portal shares removed.`);
+                          } catch (e) {
+                            toast.error(e instanceof Error ? e.message : "Could not remove access.");
+                          } finally {
+                            setRemoving(null);
+                          }
+                        }}
+                      >
+                        Remove access
+                      </Button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** Writes rows to a CSV file in the browser. */
+function downloadCsv(rows: Record<string, unknown>[], filename: string) {
+  if (rows.length === 0) return;
+  const headers = Object.keys(rows[0]);
+  const escape = (value: unknown) => `"${String(value ?? "").replace(/"/g, '""')}"`;
+  const csv = [
+    headers.join(","),
+    ...rows.map((row) => headers.map((h) => escape(row[h])).join(",")),
+  ].join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
 }

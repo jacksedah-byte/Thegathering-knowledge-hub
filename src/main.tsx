@@ -1,16 +1,23 @@
 import { Toaster } from "@/components/ui/sonner";
+import { AppUpdate } from "@/components/app-update";
 import { RequireAuth } from "@/components/RequireAuth";
 import { ConvexAuthProvider } from "@convex-dev/auth/react";
 import { ConvexReactClient } from "convex/react";
+import { MotionConfig } from "motion/react";
 import React, { StrictMode, useEffect, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router";
 import "./index.css";
+import { initTheme } from "@/hooks/use-theme";
+
+// Set the saved theme before the first paint.
+initTheme();
 
 // Lazy load route components for better code splitting
 const Landing = lazy(() => import("./pages/Landing.tsx"));
 const AuthPage = lazy(() => import("./pages/Auth.tsx"));
 const Dashboard = lazy(() => import("./pages/Dashboard.tsx"));
+const Progress = lazy(() => import("./pages/Progress.tsx"));
 const Documents = lazy(() => import("./pages/Documents.tsx"));
 const Library = lazy(() => import("./pages/Library.tsx"));
 const DocumentDetail = lazy(() => import("./pages/DocumentDetail.tsx"));
@@ -22,6 +29,9 @@ const ProjectDetail = lazy(() => import("./pages/ProjectDetail.tsx"));
 const Templates = lazy(() => import("./pages/Templates.tsx"));
 const Archives = lazy(() => import("./pages/Archives.tsx"));
 const Workspace = lazy(() => import("./pages/Workspace.tsx"));
+const Guide = lazy(() => import("./pages/Guide.tsx"));
+const GetApp = lazy(() => import("./pages/GetApp.tsx").then((m) => ({ default: m.GetAppPage })));
+const Offline = lazy(() => import("./pages/Offline.tsx"));
 const Assistant = lazy(() => import("./pages/Assistant.tsx"));
 const People = lazy(() => import("./pages/People.tsx"));
 const Finance = lazy(() => import("./pages/Finance.tsx"));
@@ -31,6 +41,7 @@ const Onboarding = lazy(() => import("./pages/Onboarding.tsx"));
 const Brand = lazy(() => import("./pages/Brand.tsx"));
 const Signatures = lazy(() => import("./pages/Signatures.tsx"));
 const CalendarPage = lazy(() => import("./pages/Calendar.tsx"));
+const ProfilePage = lazy(() => import("./pages/Profile.tsx"));
 const SignatureDetail = lazy(() => import("./pages/Signatures.tsx").then((m) => ({ default: m.SignatureDetailPage })));
 const Sign = lazy(() => import("./pages/Sign.tsx"));
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
@@ -115,17 +126,12 @@ function RouteSyncer() {
   return null;
 }
 
-
-if ("serviceWorker" in navigator && import.meta.env.PROD) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js").catch(() => undefined);
-  });
-}
-
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <RootErrorBoundary>
       <ConvexAuthProvider client={convex}>
+        {/* `user` honours the system setting: motion becomes a quiet cross-fade. */}
+        <MotionConfig reducedMotion="user">
         <BrowserRouter>
           <RouteSyncer />
           <Suspense fallback={<RouteLoading />}>
@@ -143,6 +149,17 @@ createRoot(document.getElementById("root")!).render(
                     description="The institutional dashboard, document library and registers are available to authorised members."
                   >
                     <Dashboard />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/progress"
+                element={
+                  <RequireAuth
+                    title="Sign in to see progress"
+                    description="Live progress on documents reviewed, signatures and policies for you and your team."
+                  >
+                    <Progress />
                   </RequireAuth>
                 }
               />
@@ -268,6 +285,14 @@ createRoot(document.getElementById("root")!).render(
                 }
               />
               <Route
+                path="/profile"
+                element={
+                  <RequireAuth title="Sign in to open your profile" description="Your details, display choices and role duties.">
+                    <ProfilePage />
+                  </RequireAuth>
+                }
+              />
+              <Route
                 path="/signatures"
                 element={
                   <RequireAuth
@@ -319,6 +344,17 @@ createRoot(document.getElementById("root")!).render(
                     description="Your tasks, acknowledgements and owned records are tied to your institutional account."
                   >
                     <Workspace />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/guide"
+                element={
+                  <RequireAuth
+                    title="Sign in to open the site guide"
+                    description="How to use the Knowledge Hub: the first steps, the map of every area, the labels and each common task."
+                  >
+                    <Guide />
                   </RequireAuth>
                 }
               />
@@ -377,11 +413,25 @@ createRoot(document.getElementById("root")!).render(
                   </RequireAuth>
                 }
               />
+              <Route path="/app" element={<GetApp />} />
+              <Route
+                path="/offline"
+                element={
+                  <RequireAuth
+                    title="Sign in to open offline reading"
+                    description="Records saved on this device for reading without a network connection."
+                  >
+                    <Offline />
+                  </RequireAuth>
+                }
+              />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
         </BrowserRouter>
+        </MotionConfig>
         <Toaster />
+        <AppUpdate />
       </ConvexAuthProvider>
     </RootErrorBoundary>
   </StrictMode>,

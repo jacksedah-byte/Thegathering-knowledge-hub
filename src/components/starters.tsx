@@ -5,10 +5,13 @@ import { toast } from "sonner";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { formatDate, formatDateTime } from "@/lib/taxonomy";
 import { cn } from "@/lib/utils";
-import { BookOpen, CheckCircle2, ChevronDown, FolderOpen, Loader2, Mail, PenLine, Send, UserCheck, XCircle } from "lucide-react";
+import { BookOpen, CheckCircle2, ChevronDown, FolderOpen, Forward, Loader2, Mail, PenLine, Send, UserCheck, XCircle } from "lucide-react";
 
 type Item = { id: Id<"documents">; ref: string; title: string; description: string; action: "sign" | "read"; state: string; approved: boolean };
 
@@ -160,7 +163,9 @@ const KIND_LABEL: Record<string, string> = { signature: "Signature request", rem
 export function SentEmailsPanel({ search }: { search: string }) {
   const rows = useQuery(api.mailLog.list);
   const [kind, setKind] = useState("all");
+  const [forwarding, setForwarding] = useState<Id<"sentEmails"> | null>(null);
   const term = search.trim().toLowerCase();
+  const forwardRow = forwarding && rows ? rows.find((r) => r.id === String(forwarding)) : null;
   if (rows === undefined) return <div className="flex justify-center py-16"><Loader2 className="size-5 animate-spin text-navy" /></div>;
   if (rows === null) return <p className="mt-8 text-[0.74rem] text-muted-foreground">Your role can't see sent emails.</p>;
   const visible = rows.filter(
@@ -202,11 +207,145 @@ export function SentEmailsPanel({ search }: { search: string }) {
                   </ul>
                 </details>
               </div>
-              {r.requestId && <Button asChild variant="outline" className="h-8 shrink-0 rounded-none border-navy px-3 text-[0.66rem] text-navy hover:bg-navy hover:text-paper"><Link to={`/signatures/${r.requestId}`}>Open request</Link></Button>}
+              <div className="flex shrink-0 flex-wrap gap-2">
+                {r.canForward && (
+                  <Button variant="outline" className="h-8 cursor-pointer rounded-none border-navy px-3 text-[0.66rem] text-navy hover:bg-navy hover:text-paper" onClick={() => setForwarding(r.id as Id<"sentEmails">)}>
+                    <Forward className="mr-1.5 size-3.5" /> Forward
+                  </Button>
+                )}
+                {r.requestId && <Button asChild variant="outline" className="h-8 shrink-0 rounded-none border-navy px-3 text-[0.66rem] text-navy hover:bg-navy hover:text-paper"><Link to={`/signatures/${r.requestId}`}>Open request</Link></Button>}
+              </div>
             </li>
           ))}
         </ul>
       )}
+      {forwarding && forwardRow && (
+        <ForwardPackDialog
+          emailId={forwarding}
+          subject={forwardRow.subject}
+          documents={forwardRow.documents}
+          originalEmail={forwardRow.toEmail}
+          onClose={() => setForwarding(null)}
+        />
+      )}
     </div>
+  );
+}
+
+/** Forward a sent pack to a team member or anyone else, with fresh links and a calendar entry. */
+function ForwardPackDialog({
+  emailId,
+  subject,
+  documents,
+  originalEmail,
+  onClose,
+}: {
+  emailId: Id<"sentEmails">;
+  subject: string;
+  documents: { ref: string; title: string; action: "sign" | "read" }[];
+  originalEmail: string;
+  onClose: () => void;
+}) {
+  const forward = useMutation(api.sharing.forwardEmail);
+  const team = useQuery(api.sharing.teamRecipients);
+  const [pick, setPick] = useState("");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [days, setDays] = useState(14);
+  const [addToCalendar, setAddToCalendar] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const read = documents.filter((d) => d.action === "read");
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-h-[90vh] max-w-lg gap-0 overflow-y-auto border-border bg-card p-0">
+        <div className="border-b border-border px-6 py-5">
+          <p className="eyebrow text-navy/55">Forward a document pack</p>
+          <DialogTitle className="mt-1 text-lg font-semibold text-deep-navy">{subject}</DialogTitle>
+          <DialogDescription className="mt-1 text-xs leading-5 text-muted-foreground">
+            Send the {read.length} {read.length === 1 ? "document" : "documents"} to another person with fresh private links, filled with their own details. They get one email, a calendar invite, a Hub calendar entry and a bell notice. The email already sent to {originalEmail} stays as it is.
+          </DialogDescription>
+        </div>
+        <form
+          className="space-y-4 px-6 py-5"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setBusy(true);
+            try {
+              const res = await forward({ emailId, recipientName: name, recipientEmail: email, message: message || undefined, days, addToCalendar });
+              toast.success(`Forwarded ${res.sent} ${res.sent === 1 ? "document" : "documents"} to ${name}${res.calendarAdded ? " and added them to their calendar" : addToCalendar ? ", with a calendar invite attached" : ""}.`);
+              onClose();
+            } catch (error) {
+              toast.error(error instanceof Error ? error.message : "Could not forward the pack.");
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          {(team?.length ?? 0) > 0 && (
+            <div className="space-y-1.5">
+              <Label htmlFor="fwd-team" className="eyebrow text-navy/60">Forward to a team member</Label>
+              <select
+                id="fwd-team"
+                value={pick}
+                onChange={(e) => {
+                  const id = e.target.value;
+                  setPick(id);
+                  const m = (team ?? []).find((t) => String(t.id) === id);
+                  if (m) { setName(m.name); setEmail(m.email); }
+                }}
+                className="h-10 w-full border border-input bg-card px-3 text-sm"
+              >
+                <option value="">Choose from the team (optional)</option>
+                {team?.filter((t) => t.email !== originalEmail.toLowerCase()).map((t) => (
+                  <option key={t.id} value={String(t.id)}>{t.name} · {t.roleLabel}{t.department ? ` · ${t.department}` : ""} · {t.email}</option>
+                ))}
+              </select>
+            </div>
+          )}
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="fwd-name" className="eyebrow text-navy/60">Their name</Label>
+              <Input id="fwd-name" required value={name} onChange={(e) => setName(e.target.value)} className="rounded-none" />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="fwd-email" className="eyebrow text-navy/60">Their email</Label>
+              <Input id="fwd-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="rounded-none" />
+            </div>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="fwd-message" className="eyebrow text-navy/60">Message (optional)</Label>
+            <Textarea id="fwd-message" rows={2} value={message} onChange={(e) => setMessage(e.target.value)} className="rounded-none" placeholder="A short note for the new person." />
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="fwd-days" className="eyebrow text-navy/60">Links expire after</Label>
+              <select id="fwd-days" value={days} onChange={(e) => setDays(Number(e.target.value))} className="h-10 w-full border border-input bg-card px-3 text-sm">
+                {[7, 14, 30, 60, 90].map((d) => <option key={d} value={d}>{d} days</option>)}
+              </select>
+            </div>
+            <label className="flex cursor-pointer items-start gap-2 self-end border border-border bg-paper px-3 py-2 text-[0.68rem] leading-5 text-navy">
+              <input type="checkbox" checked={addToCalendar} onChange={(e) => setAddToCalendar(e.target.checked)} className="mt-1 size-4 shrink-0 accent-[#1F3954]" />
+              <span><b>Add to their calendar.</b> Meet the email invite and the Hub calendar entry.</span>
+            </label>
+          </div>
+          <div>
+            <p className="eyebrow text-navy/60">Documents in this pack</p>
+            <ul className="mt-2 max-h-40 divide-y divide-border overflow-y-auto border border-border bg-paper">
+              {read.map((d) => (
+                <li key={d.ref} className="px-3 py-1.5 text-[0.7rem] text-navy"><span className="font-semibold">{d.title}</span> <span className="text-muted-foreground">· {d.ref}</span></li>
+              ))}
+            </ul>
+          </div>
+          <div className="flex flex-col gap-2 border-t border-border pt-4 sm:flex-row-reverse">
+            <Button type="submit" disabled={busy} className="cursor-pointer rounded-none bg-navy font-display text-[0.72rem] font-semibold text-paper hover:bg-deep-navy">
+              <Forward className="mr-2 size-3.5" /> {busy ? "Forwarding…" : "Forward pack"}
+            </Button>
+            <Button type="button" variant="outline" className="cursor-pointer rounded-none" onClick={onClose}>Cancel</Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }

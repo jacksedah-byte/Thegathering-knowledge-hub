@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
 import { PageHeader, SectionLabel } from "@/components/institutional";
 import { DocMarkdown } from "@/lib/doc-markdown";
+import { JobDescriptionBuilder } from "@/components/job-description-builder";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -59,7 +60,19 @@ export default function TemplatesPage() {
         eyebrow="Module 10 · Templates & institutional resource centre"
         title="Templates and resources"
         description="Approved organisational templates with editable placeholders, brand application and instructions. Templates state whether legal, financial or management review is required before use."
+        actions={
+          <Button
+            className="cursor-pointer rounded-none bg-navy text-paper hover:bg-deep-navy"
+            onClick={() => {
+              document.getElementById("jd-builder-title")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
+          >
+            <LayoutTemplate className="mr-2 size-4" /> Build a job description
+          </Button>
+        }
       />
+
+      <JobDescriptionBuilder />
 
       <div className="mt-8 flex flex-col gap-3 border-y border-border bg-card/50 px-3 py-3 lg:flex-row lg:items-center">
         <div className="relative flex-1">

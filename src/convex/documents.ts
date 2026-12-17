@@ -16,6 +16,7 @@ import {
   grantLive,
   isPrivileged,
   logAudit,
+  onboardingBlocks,
   type Viewer,
 } from "./access";
 import { classificationValidator, documentStatusValidator } from "./schema";
@@ -204,6 +205,7 @@ export const list = query({
 
     const filtered = all.filter((doc) => {
       if (!canReadDocument(viewer, doc, viewer.policy)) return false;
+      if (onboardingBlocks(viewer, doc)) return false;
       const archived = doc.status === "archived";
       if (args.view === "archived" && !archived) return false;
       if (
@@ -258,7 +260,9 @@ export const facets = query({
       return { owners: [], projects: [] };
     }
     const docs = await ctx.db.query("documents").take(600);
-    const visible = docs.filter((d) => canReadDocument(viewer, d, viewer.policy));
+    const visible = docs.filter(
+      (d) => canReadDocument(viewer, d, viewer.policy) && !onboardingBlocks(viewer, d),
+    );
     const projects = await ctx.db.query("projects").collect();
     return {
       owners: Array.from(new Set(visible.map((d) => d.owner))).sort((a, b) =>
@@ -279,6 +283,7 @@ export const get = query({
     const doc = await ctx.db.get(args.documentId);
     if (!doc) return null;
     if (!canReadDocument(viewer, doc, viewer.policy)) return null;
+    if (onboardingBlocks(viewer, doc)) return null;
 
     const versions = await ctx.db
       .query("documentVersions")
@@ -354,6 +359,7 @@ export const get = query({
         files: doc.files ?? [],
         accessRoles: doc.accessRoles ?? [],
         approvalAuthority: doc.approvalAuthority ?? null,
+        approvalChain: doc.approvalChain ?? [],
         effectiveDate: doc.effectiveDate ?? null,
         editRestricted: doc.editRestricted ?? false,
         currentFile: doc.currentFile
@@ -482,7 +488,9 @@ export const stats = query({
     const viewer = await getViewer(ctx);
     if (!viewer) return null;
     const docs = await ctx.db.query("documents").take(600);
-    const visible = docs.filter((d) => canReadDocument(viewer, d, viewer.policy));
+    const visible = docs.filter(
+      (d) => canReadDocument(viewer, d, viewer.policy) && !onboardingBlocks(viewer, d),
+    );
     const acks = await ctx.db
       .query("acknowledgements")
       .withIndex("by_user", (q) => q.eq("userId", viewer.userId))
@@ -538,6 +546,115 @@ export const stats = query({
   },
 });
 
+/**
+ * Records that are past their review date or untouched for a year. An officer
+ * works through this list so old material is refreshed, not left to age.
+ */
+export const needsRefresh = query({
+  args: {},
+  handler: async (ctx) => {
+    const viewer = await getViewer(ctx);
+    if (!viewer || !["admin", "ceo", "ops"].includes(viewer.role)) return [];
+    const now = Date.now();
+    const docs = await ctx.db.query("documents").take(800);
+    return docs
+      .filter((d) => d.status !== "archived" && canReadDocument(viewer, d, viewer.policy))
+      .map((d) => ({
+        _id: d._id,
+        ref: d.ref,
+        title: d.title,
+        category: d.category,
+        owner: d.owner,
+        department: d.department ?? "",
+        version: d.version,
+        lastModifiedAt: d.lastModifiedAt,
+        reviewDate: d.reviewDate ?? null,
+        overdueDays: d.reviewDate
+          ? Math.round((now - new Date(d.reviewDate).getTime()) / 86_400_000)
+          : null,
+        idleDays: Math.round((now - d.lastModifiedAt) / 86_400_000),
+      }))
+      .filter((d) => (d.overdueDays !== null && d.overdueDays > 0) || d.idleDays > 400)
+      .sort((a, b) => (b.overdueDays ?? 0) - (a.overdueDays ?? 0) || b.idleDays - a.idleDays)
+      .slice(0, 12);
+  },
+});
+
+/** Put a record on the officer's own list for a content refresh. */
+export const requestRefresh = mutation({
+  args: { documentId: v.id("documents") },
+  handler: async (ctx, args) => {
+    const viewer = await getViewer(ctx);
+    if (!viewer || !["admin", "ceo", "ops"].includes(viewer.role)) {
+      throw new Error("Only an administrator or operations lead can ask for a refresh.");
+    }
+    const doc = await ctx.db.get(args.documentId);
+    if (!doc) throw new Error("This record no longer exists.");
+    await ctx.db.insert("notifications", {
+      title: `Refresh this record: ${doc.title}`,
+      body: `${doc.ref} is old. Open it, compare it with the newest records, and publish a new version.`,
+      kind: "reminder",
+      link: `/documents/${doc._id}`,
+      audienceRole: "admin",
+      readBy: [],
+      createdAt: Date.now(),
+    });
+    await logAudit(ctx, {
+      actor: viewer.name,
+      actorId: viewer.userId,
+      action: "document.refresh_requested",
+      targetType: "document",
+      targetId: doc.ref,
+    });
+    return { ok: true };
+  },
+});
+
+/** Counts for the progress charts on the dashboard. Only records this person may read. */
+export const overview = query({
+  args: {},
+  handler: async (ctx) => {
+    const viewer = await getViewer(ctx);
+    if (!viewer) return null;
+    const docs = (await ctx.db.query("documents").take(800)).filter(
+      (d) => canReadDocument(viewer, d, viewer.policy) && !onboardingBlocks(viewer, d),
+    );
+    const live = docs.filter((d) => d.status !== "archived");
+    const now = Date.now();
+
+    const statusOrder = ["published", "approved", "under_review", "submitted", "draft", "revision_requested"];
+    const byStatus = statusOrder
+      .map((key) => ({ key, count: docs.filter((d) => d.status === key).length }))
+      .filter((row) => row.count > 0);
+
+    const categoryCounts = new Map<string, number>();
+    for (const d of live) categoryCounts.set(d.category, (categoryCounts.get(d.category) ?? 0) + 1);
+    const byCategory = [...categoryCounts.entries()]
+      .map(([key, count]) => ({ key, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 6);
+
+    const weeks = Array.from({ length: 8 }, (_, index) => {
+      const end = now - index * 7 * 86_400_000;
+      const start = end - 7 * 86_400_000;
+      return {
+        label: new Date(start).toLocaleDateString("en-GB", { day: "numeric", month: "short" }),
+        count: docs.filter((d) => d.lastModifiedAt > start && d.lastModifiedAt <= end).length,
+      };
+    }).reverse();
+
+    return {
+      total: live.length,
+      byStatus,
+      byCategory,
+      weeks,
+      dueReview: live.filter((d) => d.reviewDate && new Date(d.reviewDate).getTime() < now).length,
+      olderThanAYear: live.filter((d) => now - d.lastModifiedAt > 365 * 86_400_000).length,
+      recent: live.filter((d) => now - d.lastModifiedAt < 7 * 86_400_000).length,
+    };
+  },
+});
+
 export const recent = query({
   args: { limit: v.optional(v.number()) },
   handler: async (ctx, args) => {
@@ -558,7 +675,9 @@ export const myTasks = query({
     const viewer = await getViewer(ctx);
     if (!viewer) return [];
     const docs = await ctx.db.query("documents").take(600);
-    const visible = docs.filter((d) => canReadDocument(viewer, d, viewer.policy));
+    const visible = docs.filter(
+      (d) => canReadDocument(viewer, d, viewer.policy) && !onboardingBlocks(viewer, d),
+    );
     const acks = await ctx.db
       .query("acknowledgements")
       .withIndex("by_user", (q) => q.eq("userId", viewer.userId))
@@ -907,6 +1026,9 @@ export const submit = mutation({
       status: "submitted",
       lastModifiedAt: Date.now(),
       lastModifiedBy: viewer.name,
+      ...(doc.approvalChain?.length
+        ? { approvalChain: doc.approvalChain.map((c) => ({ ...c, status: "pending" as const, at: undefined, note: undefined })) }
+        : {}),
     });
     await logAudit(ctx, {
       actor: viewer.name,
@@ -961,17 +1083,37 @@ export const decide = mutation({
           ? "draft"
           : "revision_requested";
 
+    // Multi-step approval: each person on the chain approves in turn.
+    let waitingOn: string | null = null;
+    let chain = doc.approvalChain;
+    if (chain?.length) {
+      if (args.decision === "approved") {
+        const step = chain.findIndex((c) => c.userId === viewer.userId);
+        if (step < 0) throw new Error("You are not on this record's approval steps.");
+        if (chain.slice(0, step).some((c) => c.status !== "approved")) {
+          throw new Error(`Waiting for ${chain.filter((c, i) => i < step && c.status !== "approved").map((c) => c.name).join(", ")} first.`);
+        }
+        chain = chain.map((c, i) => (i === step ? { ...c, status: "approved" as const, at: now, note: args.comments.trim() } : c));
+        const next = chain.find((c) => c.status !== "approved");
+        waitingOn = next ? next.name : null;
+      } else {
+        chain = chain.map((c) => (c.status === "approved" ? { ...c, status: "pending" as const, at: undefined, note: undefined } : c));
+      }
+      await ctx.db.patch(args.documentId, { approvalChain: chain });
+    }
+    const finalApproved = args.decision === "approved" && !waitingOn;
+
     await ctx.db.patch(
       args.documentId,
       defined({
-        status: nextStatus,
-        approvedBy: args.decision === "approved" ? viewer.name : doc.approvedBy,
-        approvedAt: args.decision === "approved" ? now : doc.approvedAt,
+        status: finalApproved ? nextStatus : args.decision === "approved" ? "under_review" : nextStatus,
+        approvedBy: finalApproved ? viewer.name : doc.approvedBy,
+        approvedAt: finalApproved ? now : doc.approvedAt,
         lastModifiedAt: now,
         lastModifiedBy: viewer.name,
       }),
     );
-    if (args.decision === "approved") await ctx.scheduler.runAfter(0, internal.docGenNode.regenerate, { documentId: args.documentId });
+    if (finalApproved) await ctx.scheduler.runAfter(0, internal.docGenNode.regenerate, { documentId: args.documentId });
     await ctx.db.insert("approvals", {
       documentId: args.documentId,
       reviewer: viewer.name,
@@ -981,18 +1123,34 @@ export const decide = mutation({
       version: doc.version,
       createdAt: now,
     });
+    if (waitingOn) {
+      const nextStep = chain?.find((c) => c.status !== "approved");
+      if (nextStep) {
+        await ctx.db.insert("notifications", {
+          title: `Waiting for your approval: ${doc.title}`.slice(0, 120),
+          body: `${viewer.name} approved step. Next step: you. ${doc.ref} v${doc.version}.`,
+          kind: "approval",
+          link: `/documents/${args.documentId}`,
+          audienceUser: nextStep.userId,
+          readBy: [],
+          createdAt: now,
+        });
+      }
+    }
     await logAudit(ctx, {
       actor: viewer.name,
       actorId: viewer.userId,
       action: `approval.${args.decision}`,
       targetType: "document",
       targetId: doc.ref,
-      detail: `${doc.title} v${doc.version}: ${args.comments.trim()}`,
+      detail: `${doc.title} v${doc.version}: ${args.comments.trim()}${waitingOn ? ` (next: ${waitingOn})` : ""}`,
     });
     await notify(ctx, {
       title:
         args.decision === "approved"
-          ? "Document approved"
+          ? finalApproved
+            ? "Document approved"
+            : `Approval step done — waiting for ${waitingOn}`
           : args.decision === "rejected"
             ? "Document rejected"
             : "Revision requested",
@@ -1001,7 +1159,7 @@ export const decide = mutation({
       link: `/documents/${args.documentId}`,
       audienceRole: "ops",
     });
-    return { ok: true };
+    return { ok: true, waitingOn };
   },
 });
 
@@ -1082,6 +1240,46 @@ export const archive = mutation({
       targetType: "document",
       targetId: doc.ref,
       detail: args.reason?.trim() || doc.title,
+    });
+    return { ok: true };
+  },
+});
+
+/** Move a record to another status from the library board. Audited. */
+export const setStatus = mutation({
+  args: { documentId: v.id("documents"), status: documentStatusValidator },
+  handler: async (ctx, args) => {
+    const viewer = await requireViewer(ctx);
+    if (!canPublish(viewer.role)) {
+      throw new Error("Your role does not permit status changes.");
+    }
+    const doc = await ctx.db.get(args.documentId);
+    if (!doc) throw new Error("Document not found.");
+    if (!canReadDocument(viewer, doc, viewer.policy)) {
+      throw new Error("You cannot read this record.");
+    }
+    if (doc.status === args.status) return { ok: true };
+    if (args.status === "published" && doc.status !== "approved") {
+      throw new Error("The record must be approved before publication. Record a review decision first.");
+    }
+    if (args.status === "archived" && doc.legalHold) {
+      throw new Error("This record is under legal hold and cannot be archived.");
+    }
+    const now = Date.now();
+    await ctx.db.patch(args.documentId, {
+      status: args.status,
+      lastModifiedAt: now,
+      lastModifiedBy: viewer.name,
+      ...(args.status === "archived" ? { archivedAt: now } : {}),
+      ...(args.status === "published" ? { publishedAt: now } : {}),
+    });
+    await logAudit(ctx, {
+      actor: viewer.name,
+      actorId: viewer.userId,
+      action: "document.updated",
+      targetType: "document",
+      targetId: doc.ref,
+      detail: `Status ${doc.status} to ${args.status}`,
     });
     return { ok: true };
   },

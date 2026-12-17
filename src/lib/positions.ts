@@ -83,6 +83,7 @@ export const POSITION_GROUPS: PositionGroup[] = [
       { title: "Community Manager", role: "comms" },
       { title: "Content Creator", role: "collaborator" },
       { title: "Copywriter", role: "collaborator" },
+      { title: "Graphics Lead", role: "comms" },
       { title: "Graphic Designer", role: "collaborator" },
       { title: "Photographer", role: "collaborator" },
       { title: "Videographer", role: "collaborator" },

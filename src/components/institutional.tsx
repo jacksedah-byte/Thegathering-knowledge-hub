@@ -1,4 +1,7 @@
 import type { ReactNode } from "react";
+import { motion } from "motion/react";
+import { GlowingEffect } from "@/components/velora/glowing-effect";
+import { NumberTicker } from "@/components/velora/number-ticker";
 import {
   Archive,
   FileSpreadsheet,
@@ -86,26 +89,50 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <header
+    <motion.header
       data-tour="page-header"
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.32, ease: [0.23, 1, 0.32, 1] }}
       className={cn(
-        "flex flex-col gap-5 border-b border-border pb-7 md:flex-row md:items-end md:justify-between",
+        "hub-plate relative overflow-hidden border-t-[3px] border-t-green px-5 py-7 sm:px-7 sm:py-8",
         className,
       )}
     >
-      <div className="max-w-3xl">
-        {eyebrow && <p className="eyebrow font-bold text-[#1A8F52]">{eyebrow}</p>}
-        <h1 className="mt-2 text-3xl leading-[1.1] font-bold tracking-tight text-navy sm:text-[2.35rem]">
-          {title}
-        </h1>
-        {description && (
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">
-            {description}
-          </p>
+      <span
+        aria-hidden
+        className="hub-grid pointer-events-none absolute inset-0 opacity-60"
+      />
+      <img
+        aria-hidden="true"
+        alt=""
+        src="/brand/watermark-circle-on-dark.svg"
+        className="pointer-events-none absolute -right-14 -top-24 w-64 select-none opacity-25 sm:w-80"
+      />
+      <div className="relative flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div className="max-w-3xl">
+          {eyebrow && (
+            <p className="eyebrow inline-flex items-center gap-2 text-green">
+              <span className="size-1.5 rounded-full bg-green" />
+              {eyebrow}
+            </p>
+          )}
+          <h1 className="mt-3 text-balance text-[2.05rem] leading-[1.05] font-bold tracking-[-0.022em] text-[#faf5f0] sm:text-[2.5rem]">
+            {title}
+          </h1>
+          {description && (
+            <p className="mt-3 max-w-2xl text-pretty text-sm leading-6 text-[#faf5f0]/65">
+              {description}
+            </p>
+          )}
+        </div>
+        {actions && (
+          <div data-tour="page-actions" className="flex flex-wrap items-center gap-2">
+            {actions}
+          </div>
         )}
       </div>
-      {actions && <div data-tour="page-actions" className="flex flex-wrap items-center gap-2">{actions}</div>}
-    </header>
+    </motion.header>
   );
 }
 
@@ -118,7 +145,10 @@ export function SectionLabel({
 }) {
   return (
     <div className="flex items-end justify-between gap-4">
-      <h2 className="eyebrow text-navy/60">{children}</h2>
+      <h2 className="eyebrow flex items-center gap-2 text-navy/60">
+        <span aria-hidden className="h-3 w-[2px] bg-green" />
+        {children}
+      </h2>
       {action}
     </div>
   );
@@ -136,17 +166,21 @@ export function EmptyState({
   icon?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center border border-dashed border-border bg-card/60 px-6 py-14 text-center">
-      <div className="mb-4 flex size-11 items-center justify-center rounded-full border border-border bg-paper text-navy/60">
+    <div className="relative flex flex-col items-center justify-center overflow-hidden border border-dashed border-border bg-card/60 px-6 py-14 text-center">
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-[0.5] [background-image:linear-gradient(to_right,rgba(227,216,203,0.55)_1px,transparent_1px),linear-gradient(to_bottom,rgba(227,216,203,0.55)_1px,transparent_1px)] [background-size:32px_32px] [mask-image:radial-gradient(ellipse_at_center,#000,transparent_78%)]"
+      />
+      <div className="relative mb-4 flex size-11 items-center justify-center rounded-full border border-border bg-paper text-navy/60">
         {icon ?? <FileText className="size-5" />}
       </div>
-      <p className="font-display text-sm font-semibold text-deep-navy">{title}</p>
+      <p className="relative font-display text-sm font-semibold text-deep-navy">{title}</p>
       {description && (
-        <p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">
+        <p className="relative mt-2 max-w-md text-sm leading-6 text-muted-foreground">
           {description}
         </p>
       )}
-      {action && <div className="mt-5">{action}</div>}
+      {action && <div className="relative mt-5">{action}</div>}
     </div>
   );
 }
@@ -163,21 +197,33 @@ export function Stat({
   tone?: "default" | "green" | "navy";
 }) {
   return (
-    <div className="border-t border-border pt-4">
-      <p className="eyebrow text-muted-foreground">{label}</p>
+    <div
+      className={cn(
+        "hub-surface group relative overflow-hidden border-white/10 bg-[linear-gradient(155deg,#112236_0%,#182f45_58%,#1f3954_100%)] p-4",
+        tone === "green" && "border-[#33cc7a]/45",
+        tone === "navy" && "border-white/20",
+      )}
+    >
+      <GlowingEffect proximity={54} spread={46} borderWidth={1} />
+      <span
+                  aria-hidden
+          className={cn(
+            "absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-[#33cc7a] transition-transform duration-300 ease-[var(--ease-out)] group-hover:scale-x-100",
+            tone === "green" && "scale-x-100",
+          )}
+      />
+      <p className="eyebrow text-[#faf5f0]/55">{label}</p>
       <p
         className={cn(
-          "mt-2 font-display text-[1.9rem] leading-none font-semibold tracking-tight",
-          tone === "green"
-            ? "text-navy"
-            : tone === "navy"
-              ? "text-deep-navy"
-              : "text-ink",
+          "mt-2.5 font-display text-[2rem] leading-none font-semibold tracking-tight tabular-nums",
+          tone === "green" ? "text-[#33cc7a]" : "text-[#faf5f0]",
         )}
       >
-        {value}
+        {typeof value === "number" ? <NumberTicker value={value} /> : value}
       </p>
-      {hint && <p className="mt-2 text-[0.72rem] text-muted-foreground">{hint}</p>}
+      {hint && (
+        <p className="mt-2 text-[0.72rem] leading-5 text-[#faf5f0]/45">{hint}</p>
+      )}
     </div>
   );
 }
@@ -256,7 +302,7 @@ export function OpenChip({ label = "Open", className }: { label?: string; classN
     <span
       aria-hidden="true"
       className={cn(
-        "inline-flex h-7 shrink-0 items-center border border-navy/30 bg-card px-2.5 font-display text-[0.6rem] font-semibold text-navy transition-colors group-hover:border-navy group-hover:bg-navy group-hover:text-paper",
+        "inline-flex h-7 shrink-0 items-center border border-navy/30 bg-card px-2.5 font-display text-[0.6rem] font-semibold text-navy transition-all duration-300 group-hover:border-navy group-hover:bg-navy group-hover:text-paper group-hover:tracking-[0.04em]",
         className,
       )}
     >

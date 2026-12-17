@@ -13,7 +13,7 @@ import {
 } from "./_generated/server";
 import { canEditDocument, canReadDocument, getViewer, logAudit, type Viewer } from "./access";
 import { brandedEmail, sendEmail, siteUrl } from "./emails";
-import { fillFields, findFields } from "../lib/merge-fields";
+import { fillFields, findFields, identityValues } from "../lib/merge-fields";
 import { packForCapacity, ROLE_PACK_BY_KEY } from "../lib/role-packs";
 import { applyOrgFacts } from "../lib/org-facts";
 import { currentFacts } from "./orgSync";
@@ -91,12 +91,6 @@ export const create = mutation({
     if ((args.fields?.length ?? 0) > 400) throw new Error("Too many details.");
     const values: Record<string, string> = {};
     for (const f of args.fields ?? []) if (f.value.trim()) values[f.key] = f.value;
-    const labels = new Map(findFields(original).map((f) => [f.key, f.label]));
-    const filled = Object.entries(values)
-      .filter(([key]) => labels.has(key))
-      .map(([key, value]) => ({ label: labels.get(key)!, value: value.trim().slice(0, 400) }));
-    // Everyone signs the text with the details written in, not the blank template.
-    const content = fillFields(original, values);
     const signers = args.signers
       .map((s) => ({ name: s.name.trim(), email: s.email.trim().toLowerCase(), capacity: s.capacity?.trim(), roleKey: s.roleKey && ROLE_PACK_BY_KEY[s.roleKey] ? s.roleKey : packForCapacity(s.capacity)?.key }))
       .filter((s) => s.name || s.email);
@@ -112,6 +106,23 @@ export const create = mutation({
 
     const now = Date.now();
     const me = await ctx.db.get(viewer.userId);
+
+    const fields = findFields(original);
+    // A person's own name, email and role come from the signer list and the
+    // sender, never from typed text. An old copy with someone else's name in a
+    // signature block therefore cannot reach the document people sign.
+    const identity = identityValues(fields, {
+      sender: { name: viewer.name, email: me?.email, title: viewer.title || "" },
+      signers: signers.map((s) => ({ name: s.name, email: s.email, title: s.capacity ?? "" })),
+    });
+    for (const [key, value] of Object.entries(identity)) values[key] = value;
+
+    const labels = new Map(fields.map((f) => [f.key, f.label]));
+    const filled = Object.entries(values)
+      .filter(([key]) => labels.has(key))
+      .map(([key, value]) => ({ label: labels.get(key)!, value: value.trim().slice(0, 400) }));
+    // Everyone signs the text with the details written in, not the blank template.
+    const content = fillFields(original, values);
     const requestId = await ctx.db.insert("signatureRequests", {
       documentId: doc._id,
       documentRef: doc.ref,
@@ -190,6 +201,101 @@ export const cancel = mutation({
       detail: req.documentTitle,
     });
     return { ok: true };
+  },
+});
+
+/**
+ * Correct a signed copy: its title, its text, and each signer's name and role.
+ * The signed copy is frozen when it is sent, so this is the one way to put a
+ * mistake right after signing. Every change is kept on the record, and the
+ * fingerprint from the moment of signing stays with the copy.
+ */
+export const edit = mutation({
+  args: {
+    requestId: v.id("signatureRequests"),
+    documentTitle: v.optional(v.string()),
+    content: v.optional(v.string()),
+    message: v.optional(v.string()),
+    signers: v.optional(
+      v.array(v.object({ signerId: v.id("signatureSigners"), name: v.string(), capacity: v.string() })),
+    ),
+  },
+  handler: async (ctx, args) => {
+    const viewer = await getViewer(ctx);
+    if (!viewer) throw new Error("Not signed in.");
+    const req = await ctx.db.get(args.requestId);
+    if (!req) throw new Error("Not found.");
+    const mayEdit = viewer.role === "admin" || viewer.role === "ceo" || req.createdById === viewer.userId;
+    if (!mayEdit) throw new Error("Your role cannot edit a signed copy.");
+
+    const now = Date.now();
+    const changes: string[] = [];
+
+    const title = args.documentTitle?.trim();
+    if (title !== undefined && title.length < 3) throw new Error("Type a title of at least 3 letters.");
+    const nextTitle = title && title !== req.documentTitle ? title : req.documentTitle;
+    if (nextTitle !== req.documentTitle) changes.push(`Title: \u201c${req.documentTitle}\u201d \u2192 \u201c${nextTitle}\u201d`);
+
+    let nextContent = req.contentSnapshot;
+    let nextHash = req.contentHash;
+    let originalHash = req.originalContentHash;
+    if (args.content !== undefined) {
+      const content = args.content.trim();
+      if (content.length < 20) throw new Error("The text is too short to save.");
+      if (content.length > 200_000) throw new Error("The text is too long to save.");
+      if (content !== req.contentSnapshot) {
+        nextContent = content;
+        nextHash = hashContent(content);
+        originalHash = req.originalContentHash ?? req.contentHash;
+        changes.push("The text was corrected.");
+      }
+    }
+
+    const nextMessage = args.message === undefined ? req.message : args.message.trim();
+    if ((nextMessage ?? "") !== (req.message ?? "")) changes.push("The message to signers was changed.");
+
+    // Names and roles of the people who signed. The email address stays as it was,
+    // because it is the evidence of who received the private signing link.
+    for (const row of args.signers ?? []) {
+      const signer = await ctx.db.get(row.signerId);
+      if (!signer || signer.requestId !== req._id) continue;
+      const name = row.name.trim();
+      if (name.length < 2) throw new Error("Every signer needs a name.");
+      const capacity = row.capacity.trim();
+      const patch: { name?: string; capacity?: string } = {};
+      if (name !== signer.name) {
+        patch.name = name;
+        changes.push(`Name: \u201c${signer.name}\u201d \u2192 \u201c${name}\u201d`);
+      }
+      if (capacity !== (signer.capacity ?? "")) {
+        patch.capacity = capacity;
+        changes.push(`Role for ${name}: \u201c${signer.capacity || "none"}\u201d \u2192 \u201c${capacity || "none"}\u201d`);
+      }
+      if (Object.keys(patch).length) await ctx.db.patch(signer._id, patch);
+    }
+
+    if (changes.length === 0) return { ok: true, changed: false };
+
+    const edits = [...(req.edits ?? []), { at: now, by: viewer.name, changes: changes.join("; ").slice(0, 1500) }].slice(-50);
+    await ctx.db.patch(req._id, {
+      documentTitle: nextTitle,
+      contentSnapshot: nextContent,
+      contentHash: nextHash,
+      originalContentHash: originalHash,
+      message: nextMessage,
+      editedAt: now,
+      editedBy: viewer.name,
+      edits,
+    });
+    await logAudit(ctx, {
+      actor: viewer.name,
+      actorId: viewer.userId,
+      action: "signature.edited",
+      targetType: "document",
+      targetId: req.documentRef,
+      detail: `${req.documentTitle} v${req.version}: ${changes.join("; ")}`.slice(0, 900),
+    });
+    return { ok: true, changed: true };
   },
 });
 
@@ -327,6 +433,10 @@ export const get = query({
         completedAt: req.completedAt ?? null,
         closedReason: req.closedReason ?? null,
         fields: req.fields ?? [],
+        editedAt: req.editedAt ?? null,
+        editedBy: req.editedBy ?? null,
+        originalContentHash: req.originalContentHash ?? null,
+        edits: req.edits ?? [],
       },
       signers: signers.sort((a, b) => a.order - b.order).map((s) => signerShape(s, true)),
       canManage: viewer.role === "admin" || viewer.role === "ceo" || req.createdById === viewer.userId,

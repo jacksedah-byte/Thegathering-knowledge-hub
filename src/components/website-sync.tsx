@@ -39,7 +39,8 @@ export function WebsiteSyncPanel() {
         {f && (
           <>
             <h3 className="eyebrow mt-6 border-b border-border pb-2 text-navy/60">Team and roles on the website ({f.team.length})</h3>
-            <table className="mt-2 w-full text-[0.7rem]">
+            <div className="mt-2 overflow-x-auto">
+            <table className="w-full min-w-[380px] text-[0.7rem]">
               <tbody>
                 {f.team.map((p) => (
                   <tr key={`${p.name}-${p.role}`} className="border-b border-border">
@@ -50,8 +51,9 @@ export function WebsiteSyncPanel() {
                 ))}
               </tbody>
             </table>
+            </div>
             <h3 className="eyebrow mt-6 border-b border-border pb-2 text-navy/60">Contact details</h3>
-            <dl className="mt-2 grid grid-cols-[10rem_1fr] gap-y-1 text-[0.7rem]">
+            <dl className="mt-2 grid grid-cols-[7rem_minmax(0,1fr)] gap-y-1 text-[0.7rem] sm:grid-cols-[10rem_1fr]">
               {(["email", "partnershipsEmail", "phone", "whatsapp", "booking", "address", "location", "hours"] as const).map((k) => (
                 <div key={k} className="contents"><dt className="text-muted-foreground">{k}</dt><dd className="text-deep-navy">{f.organisation[k] || "— (not set on the website)"}</dd></div>
               ))}

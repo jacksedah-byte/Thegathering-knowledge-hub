@@ -9,10 +9,13 @@ import { OpenChip, PageHeader } from "@/components/institutional";
 import { RequestStatus, SignedCopy, SignerStatus } from "@/components/signatures";
 import { SentEmailsPanel, StartersPanel } from "@/components/starters";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { formatDate, formatDateTime } from "@/lib/taxonomy";
 import { cn } from "@/lib/utils";
-import { FileSignature, Loader2, Printer, Search } from "lucide-react";
+import { FileSignature, Loader2, Pencil, Printer, Search } from "lucide-react";
 
 const TABS = [
   { key: "completed", label: "Signed documents" },
@@ -129,6 +132,7 @@ export function SignatureDetailPage() {
   const data = useQuery(api.signatures.get, { requestId: id as Id<"signatureRequests"> });
   const resend = useMutation(api.signatures.resend);
   const cancel = useMutation(api.signatures.cancel);
+  const [editing, setEditing] = useState(false);
 
   if (data === undefined) {
     return (
@@ -161,6 +165,11 @@ export function SignatureDetailPage() {
               <Button variant="outline" className="cursor-pointer rounded-none border-navy text-navy hover:bg-navy hover:text-paper" onClick={() => navigate("/signatures")}>
                 All signatures
               </Button>
+              {canManage && (
+                <Button variant="outline" className="cursor-pointer rounded-none border-navy text-navy hover:bg-navy hover:text-paper" onClick={() => setEditing(true)}>
+                  <Pencil className="mr-2 size-4" /> Edit names, roles or text
+                </Button>
+              )}
               <Button asChild variant="outline" className="cursor-pointer rounded-none border-navy text-navy hover:bg-navy hover:text-paper">
                 <Link to={`/documents/${request.documentId}`}>Open the record</Link>
               </Button>
@@ -239,6 +248,132 @@ export function SignatureDetailPage() {
       <div className="mt-3">
         <SignedCopy request={request} signers={signers} />
       </div>
+
+      {editing && (
+        <EditSignedCopyDialog
+          request={request}
+          signers={signers}
+          onClose={() => setEditing(false)}
+        />
+      )}
     </AppShell>
+  );
+}
+
+/**
+ * Correct a signed copy: the title, the text, and each signer's name and role.
+ * The email address is not editable, because it is the evidence of who signed.
+ */
+function EditSignedCopyDialog({
+  request,
+  signers,
+  onClose,
+}: {
+  request: {
+    _id: Id<"signatureRequests">;
+    documentTitle: string;
+    content: string;
+    message: string;
+    originalContentHash: string | null;
+  };
+  signers: { _id: Id<"signatureSigners">; name: string; capacity: string }[];
+  onClose: () => void;
+}) {
+  const edit = useMutation(api.signatures.edit);
+  const [title, setTitle] = useState(request.documentTitle);
+  const [content, setContent] = useState(request.content);
+  const [message, setMessage] = useState(request.message);
+  const [rows, setRows] = useState(signers.map((s) => ({ signerId: s._id, name: s.name, capacity: s.capacity })));
+  const [busy, setBusy] = useState(false);
+
+  return (
+    <Dialog open onOpenChange={(isOpen) => !isOpen && onClose()}>
+      <DialogContent className="max-h-[92vh] w-[calc(100vw-1.5rem)] max-w-3xl gap-0 overflow-y-auto border-border bg-card p-0">
+        <div className="border-b border-border px-6 py-5">
+          <p className="eyebrow text-navy/55">Correction</p>
+          <DialogTitle className="mt-1 text-lg font-semibold text-deep-navy">Edit this signed copy</DialogTitle>
+          <DialogDescription className="mt-1 text-xs leading-5 text-muted-foreground">
+            Change the names, the roles or the text. The copy keeps the fingerprint from the moment of signing, and the correction is written to the audit log with your name.
+          </DialogDescription>
+        </div>
+        <form
+          className="space-y-5 px-6 py-5"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setBusy(true);
+            try {
+              const res = await edit({
+                requestId: request._id,
+                documentTitle: title,
+                content,
+                message,
+                signers: rows.map((r) => ({ signerId: r.signerId, name: r.name, capacity: r.capacity })),
+              });
+              toast.success(res.changed ? "Saved. The correction is on the record." : "Nothing was different, so nothing changed.");
+              onClose();
+            } catch (error) {
+              toast.error(error instanceof Error ? error.message : "Could not save the correction.");
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          <div className="space-y-1.5">
+            <Label htmlFor="edit-title" className="eyebrow text-navy/60">Document title</Label>
+            <Input id="edit-title" value={title} onChange={(e) => setTitle(e.target.value)} className="rounded-none" />
+          </div>
+
+          <div className="space-y-2">
+            <p className="eyebrow text-navy/60">Names and roles of the signers</p>
+            {rows.map((r, i) => (
+              <div key={r.signerId} className="grid gap-2 border border-border bg-paper p-3 sm:grid-cols-2">
+                <div className="space-y-1">
+                  <Label htmlFor={`edit-name-${i}`} className="text-[0.62rem] text-navy/70">Full name</Label>
+                  <Input
+                    id={`edit-name-${i}`}
+                    required
+                    value={r.name}
+                    onChange={(e) => setRows((all) => all.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))}
+                    className="h-9 rounded-none bg-card"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor={`edit-cap-${i}`} className="text-[0.62rem] text-navy/70">Role or capacity</Label>
+                  <Input
+                    id={`edit-cap-${i}`}
+                    value={r.capacity}
+                    onChange={(e) => setRows((all) => all.map((x, j) => (j === i ? { ...x, capacity: e.target.value } : x)))}
+                    placeholder="e.g. For the Company"
+                    className="h-9 rounded-none bg-card"
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="edit-message" className="eyebrow text-navy/60">Message to signers</Label>
+            <Textarea id="edit-message" rows={2} value={message} onChange={(e) => setMessage(e.target.value)} className="rounded-none" />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="edit-content" className="eyebrow text-navy/60">Text of the signed copy</Label>
+            <Textarea id="edit-content" rows={14} value={content} onChange={(e) => setContent(e.target.value)} className="rounded-none font-mono text-[0.72rem] leading-5" />
+            <p className="text-[0.62rem] leading-5 text-muted-foreground">
+              The text is the copy people signed. Change only what is wrong. The fingerprint of the signed text stays on the certificate{request.originalContentHash ? " (it was already corrected once)" : ""}.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-2 border-t border-border pt-4 sm:flex-row-reverse">
+            <Button type="submit" disabled={busy} className="cursor-pointer rounded-none bg-navy font-display text-[0.72rem] font-semibold text-paper hover:bg-deep-navy">
+              {busy ? <Loader2 className="mr-2 size-3.5 animate-spin" /> : <Pencil className="mr-2 size-3.5" />} Save the correction
+            </Button>
+            <Button type="button" variant="outline" className="cursor-pointer rounded-none" onClick={onClose}>
+              Cancel
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }

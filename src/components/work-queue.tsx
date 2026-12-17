@@ -1,5 +1,5 @@
 /** "My actions": everything waiting for this person, plus favourites and recently viewed. */
-import { useState } from "react";
+import { Children, useState } from "react";
 import { Link } from "react-router";
 import { useMutation, useQuery } from "convex/react";
 import { toast } from "sonner";
@@ -12,15 +12,22 @@ import { AlertTriangle, CalendarClock, CheckCheck, CheckCircle2, ClipboardCheck,
 
 function Section({ icon: Icon, title, count, children, tone = "navy" }: { icon: typeof Inbox; title: string; count: number; children: React.ReactNode; tone?: "navy" | "red" | "green" }) {
   if (!count) return null;
+  const items = Children.toArray(children);
   const toneClass = tone === "red" ? "bg-destructive text-white" : tone === "green" ? "bg-green text-navy" : "bg-navy text-paper";
   return (
-    <section className="border border-border bg-card">
-      <header className="flex items-center gap-2 border-b border-border px-4 py-3">
-        <Icon className="size-4 text-navy" aria-hidden="true" />
-        <h3 className="font-display text-[0.78rem] font-bold text-deep-navy">{title}</h3>
-        <span className={`ml-auto px-2 py-0.5 font-display text-[0.62rem] font-bold ${toneClass}`}>{count}</span>
+    <section className="group/queue relative flex flex-col overflow-hidden border border-border bg-card">
+      <span aria-hidden className="absolute inset-x-0 top-0 h-[2px] w-0 bg-green transition-all duration-500 ease-out group-hover/queue:w-full" />
+      <header className="flex items-center gap-2 border-b border-border px-3 py-2">
+        <Icon className="size-3.5 text-navy dark:text-green" aria-hidden="true" />
+        <h3 className="truncate font-display text-[0.68rem] font-bold uppercase tracking-[0.06em] text-deep-navy">{title}</h3>
+        <span className={`ml-auto shrink-0 px-1.5 py-0.5 font-display text-[0.58rem] font-bold ${toneClass}`}>{count}</span>
       </header>
-      <ul className="divide-y divide-border">{children}</ul>
+      <ul className="flex-1 divide-y divide-border">{items.slice(0, 2)}</ul>
+      {items.length > 2 && (
+        <Link to="/workspace" className="border-t border-border px-3 py-1.5 text-[0.58rem] font-semibold text-navy hover:bg-paper dark:text-green dark:hover:bg-muted/40">
+          +{items.length - 2} more in your workspace
+        </Link>
+      )}
     </section>
   );
 }
@@ -28,15 +35,15 @@ function Section({ icon: Icon, title, count, children, tone = "navy" }: { icon: 
 function Row({ to, href, title, meta, badge }: { to?: string; href?: string; title: string; meta?: string; badge?: React.ReactNode }) {
   const inner = (
     <>
-      <span className="min-w-0">
-        <span className="block truncate text-[0.78rem] font-semibold text-navy group-hover:underline">{title}</span>
-        {meta && <span className="block truncate text-[0.66rem] text-muted-foreground">{meta}</span>}
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[0.7rem] font-semibold text-navy group-hover:underline">{title}</span>
+        {meta && <span className="block truncate text-[0.6rem] text-muted-foreground">{meta}</span>}
       </span>
       {badge}
-      <span className="row-button ml-2 shrink-0 border border-navy px-2.5 py-1 font-display text-[0.6rem] font-semibold text-navy group-hover:bg-navy group-hover:text-paper">Open</span>
+      <span className="row-button ml-1 shrink-0 border border-navy/60 px-1.5 py-0.5 font-display text-[0.55rem] font-semibold text-navy group-hover:bg-navy group-hover:text-paper">Open</span>
     </>
   );
-  const cls = "group flex items-center gap-3 px-4 py-2.5 hover:bg-paper";
+  const cls = "group flex items-center gap-2 px-3 py-2 transition-colors duration-200 hover:bg-paper dark:hover:bg-muted/40";
   return <li>{to ? <Link to={to} className={cls}>{inner}</Link> : <a href={href} className={cls}>{inner}</a>}</li>;
 }
 
@@ -120,11 +127,11 @@ export function MyActions() {
         )}
       </div>
       {a.total === 0 ? (
-        <div className="mt-4 flex items-center gap-3 border border-dashed border-border bg-card px-5 py-6 text-[0.78rem] text-muted-foreground">
-          <CheckCircle2 className="size-5 text-green-dark" /> Nothing is waiting for you: no approvals, signatures, acknowledgements or reviews.
+        <div className="mt-4 flex items-center gap-3 border border-dashed border-border bg-card px-5 py-4 text-[0.72rem] text-muted-foreground">
+          <CheckCircle2 className="size-4 text-green-dark" /> Nothing is waiting for you: no approvals, signatures, acknowledgements or reviews.
         </div>
       ) : (
-        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <Section icon={ClipboardCheck} title="Waiting for your approval" count={a.approvals.length}>
             {a.approvals.slice(0, 8).map((d) => <Row key={d.id} to={`/documents/${d.id}`} title={d.title} meta={`${d.ref} · v${d.version} · ${d.status.replace(/_/g, " ")}`} />)}
           </Section>
@@ -174,9 +181,16 @@ export function Shelves() {
               <h3 className="font-display text-[0.78rem] font-bold text-deep-navy">{title as string}</h3>
             </header>
             {list.length ? (
-              <ul className="divide-y divide-border">
-                {list.map((d) => <Row key={d.id} to={`/documents/${d.id}`} title={d.title} meta={d.ref} />)}
-              </ul>
+              <>
+                <ul className="divide-y divide-border">
+                  {list.slice(0, 4).map((d) => <Row key={d.id} to={`/documents/${d.id}`} title={d.title} meta={d.ref} />)}
+                </ul>
+                {list.length > 4 && (
+                  <p className="border-t border-border px-3 py-1.5 text-[0.58rem] text-muted-foreground">
+                    +{list.length - 4} more in the library
+                  </p>
+                )}
+              </>
             ) : (
               <p className="px-4 py-4 text-[0.72rem] text-muted-foreground">{empty as string}</p>
             )}

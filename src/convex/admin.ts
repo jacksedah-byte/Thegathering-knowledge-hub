@@ -2,6 +2,8 @@ import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { canDeleteDocument, getViewer, isPrivileged, logAudit } from "./access";
 import { assertTwoStep } from "./mfa";
+import { ROLES } from "./schema";
+import { isOrgEmail } from "./orgDomain";
 
 async function requireAdmin(ctx: Parameters<typeof getViewer>[0]) {
   const viewer = await getViewer(ctx);
@@ -199,6 +201,248 @@ export const deleteDocument = mutation({
       targetType: "document",
       targetId: doc.ref,
       detail: `${doc.title} · retention ${doc.retentionCategory}`,
+    });
+    return { ok: true };
+  },
+});
+
+/** Who needs an access check: ended engagements, allowed outside addresses and administrators. */
+export const accessReview = query({
+  args: {},
+  handler: async (ctx) => {
+    const admin = await getViewer(ctx);
+    if (!admin || admin.role !== "admin") return null;
+    const users = await ctx.db.query("users").take(1000);
+    const today = new Date().toISOString().slice(0, 10);
+    const members = users
+      .filter((u) => u.role && u.role !== "partner")
+      .map((u) => ({
+        _id: u._id,
+        name: u.name ?? u.email ?? "Member",
+        email: u.email ?? "",
+        role: String(u.role),
+        engagementEnd: u.engagementEnd ?? "",
+        revoked: Boolean(u.accessRevoked),
+        externalAllowed: Boolean(u.externalAllowed),
+      }));
+    const logs = await ctx.db
+      .query("auditLogs")
+      .withIndex("by_created")
+      .order("desc")
+      .take(300);
+    const last = logs.find((l) => l.action === "access.reviewed");
+    return {
+      today,
+      ended: members
+        .filter((m) => !m.revoked && m.engagementEnd && m.engagementEnd < today)
+        .sort((a, b) => a.engagementEnd.localeCompare(b.engagementEnd)),
+      external: members.filter((m) => !m.revoked && m.externalAllowed),
+      admins: members.filter((m) => m.role === "admin"),
+      activeCount: members.filter((m) => !m.revoked).length,
+      revokedCount: members.filter((m) => m.revoked).length,
+      lastReview: last ? { at: last.createdAt, by: last.actor } : null,
+    };
+  },
+});
+
+/** Every external sharing link, newest first, so an administrator can see and cancel any of them. */
+export const activeLinks = query({
+  args: {},
+  handler: async (ctx) => {
+    const admin = await getViewer(ctx);
+    if (!admin || admin.role !== "admin") return [];
+    const links = await ctx.db.query("shareLinks").take(500);
+    const now = Date.now();
+    const out = [];
+    for (const l of links.sort((a, b) => b.createdAt - a.createdAt)) {
+      const doc = await ctx.db.get(l.documentId);
+      out.push({
+        _id: l._id,
+        documentId: l.documentId,
+        docRef: doc?.ref ?? "—",
+        docTitle: doc?.title ?? "Removed record",
+        label: l.label ?? "",
+        recipientEmail: l.recipientEmail ?? "",
+        createdBy: l.createdBy,
+        createdAt: l.createdAt,
+        expiresAt: l.expiresAt,
+        views: l.views,
+        lastViewedAt: l.lastViewedAt ?? null,
+        revoked: l.revoked,
+        state: l.revoked ? "revoked" : l.expiresAt < now ? "expired" : "active",
+      });
+    }
+    return out;
+  },
+});
+
+/** Cancel any external link, even one created by someone else. */
+export const revokeLinkAny = mutation({
+  args: { linkId: v.id("shareLinks") },
+  handler: async (ctx, { linkId }) => {
+    const admin = await requireAdmin(ctx);
+    const link = await ctx.db.get(linkId);
+    if (!link) throw new Error("Link not found.");
+    await ctx.db.patch(linkId, { revoked: true });
+    await ctx.db.insert("shareEvents", { documentId: link.documentId, kind: "link_revoked", detail: `Link${link.label ? ` "${link.label}"` : ""} revoked by an administrator`, by: admin.name, at: Date.now() });
+    await logAudit(ctx, { actor: admin.name, actorId: admin.userId, action: "document.link_revoked", targetType: "link", targetId: link.label ?? linkId, detail: link.recipientEmail ?? "" });
+    return { ok: true };
+  },
+});
+
+/**
+ * Remove a person's access in one click: stop their sign-in, end their sessions, delete their
+ * portal shares, revoke external links they made, remove them from record access lists and
+ * stop their device alerts. The action is recorded in the audit trail.
+ */
+export const removeMemberAccess = mutation({
+  args: { userId: v.id("users"), reason: v.optional(v.string()) },
+  handler: async (ctx, { userId, reason }) => {
+    const admin = await requireAdmin(ctx);
+    if (admin.userId === userId) throw new Error("You cannot remove your own access.");
+    const user = await ctx.db.get(userId);
+    if (!user) throw new Error("Member not found.");
+    const email = (user.email ?? "").toLowerCase();
+    const now = Date.now();
+
+    await ctx.db.patch(userId, { accessRevoked: true });
+
+    // End every signed-in session now.
+    const sessions = await ctx.db.query("authSessions").withIndex("userId", (q) => q.eq("userId", userId)).collect();
+    for (const s of sessions) {
+      const tokens = await ctx.db.query("authRefreshTokens").withIndex("sessionId", (q) => q.eq("sessionId", s._id)).collect();
+      for (const t of tokens) await ctx.db.delete(t._id);
+      await ctx.db.delete(s._id);
+    }
+
+    // Partner portal shares.
+    const grants = await ctx.db.query("portalAccess").withIndex("by_user", (q) => q.eq("userId", userId)).collect();
+    for (const g of grants) await ctx.db.delete(g._id);
+
+    // External links this person made, or that were sent to their address.
+    const allLinks = await ctx.db.query("shareLinks").take(2000);
+    let revokedLinks = 0;
+    for (const l of allLinks) {
+      if (l.revoked) continue;
+      if (l.createdById === userId || (email && (l.recipientEmail ?? "").toLowerCase() === email)) {
+        await ctx.db.patch(l._id, { revoked: true });
+        await ctx.db.insert("shareEvents", { documentId: l.documentId, kind: "link_revoked", detail: `Link${l.label ? ` "${l.label}"` : ""} revoked because access was removed`, by: admin.name, at: now });
+        revokedLinks++;
+      }
+    }
+
+    // Named access grants and edit rights on records.
+    const docs = await ctx.db.query("documents").take(2000);
+    let records = 0;
+    for (const d of docs) {
+      const users = d.accessUsers ?? [];
+      const editors = d.editors ?? [];
+      const patch: Record<string, unknown> = {};
+      if (users.includes(userId)) patch.accessUsers = users.filter((id) => id !== userId);
+      if (editors.includes(userId)) patch.editors = editors.filter((id) => id !== userId);
+      if (Object.keys(patch).length) {
+        await ctx.db.patch(d._id, patch as never);
+        records++;
+      }
+    }
+
+    // Device alerts.
+    const subs = await ctx.db.query("pushSubscriptions").withIndex("by_user", (q) => q.eq("userId", userId)).collect();
+    for (const s of subs) await ctx.db.delete(s._id);
+
+    await logAudit(ctx, {
+      actor: admin.name,
+      actorId: admin.userId,
+      action: "access.removed",
+      targetType: "user",
+      targetId: email || String(userId),
+      detail: `${user.name ?? email} · ${sessions.length} sessions ended, ${grants.length} portal shares removed, ${revokedLinks} links revoked, ${records} records updated${reason?.trim() ? ` · ${reason.trim()}` : ""}`,
+    });
+    return { ok: true, sessions: sessions.length, grants: grants.length, revokedLinks, records };
+  },
+});
+
+/**
+ * Bulk-import people from CSV. Columns: email (required), name, role, title, department, engagementEnd.
+ * Creates invitations only (no email is sent); each person gets the role when they first sign in.
+ */
+export const importPeople = mutation({
+  args: { csv: v.string(), allowExternal: v.optional(v.boolean()) },
+  handler: async (ctx, { csv, allowExternal }) => {
+    const admin = await requireAdmin(ctx);
+    const roles = Object.values(ROLES) as string[];
+    const lines = csv.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    if (lines.length < 2) throw new Error("The CSV needs a header row and at least one person.");
+    const split = (line: string) => {
+      const out: string[] = [];
+      let cur = "", quoted = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (quoted && line[i + 1] === '"') { cur += '"'; i++; }
+          else quoted = !quoted;
+        } else if (ch === "," && !quoted) { out.push(cur); cur = ""; }
+        else cur += ch;
+      }
+      out.push(cur);
+      return out.map((s) => s.trim());
+    };
+    const headers = split(lines[0]).map((h) => h.toLowerCase().replace(/[^a-z]/g, ""));
+    const col = (name: string) => headers.indexOf(name);
+    const emailCol = col("email");
+    if (emailCol < 0) throw new Error("The CSV needs an 'email' column.");
+    const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    let created = 0, skipped = 0;
+    const errors: string[] = [];
+    const now = Date.now();
+    for (let i = 1; i < lines.length; i++) {
+      const cells = split(lines[i]);
+      const email = (cells[emailCol] ?? "").toLowerCase();
+      if (!EMAIL_RE.test(email)) { skipped++; errors.push(`Row ${i + 1}: invalid email`); continue; }
+      const roleRaw = (col("role") >= 0 ? cells[col("role")] : "") || "collaborator";
+      const role = roles.includes(roleRaw.toLowerCase()) ? roleRaw.toLowerCase() : null;
+      if (!role) { skipped++; errors.push(`Row ${i + 1}: unknown role "${roleRaw}"`); continue; }
+      const external = !isOrgEmail(email);
+      if (external && !allowExternal) { skipped++; errors.push(`Row ${i + 1}: ${email} is outside the company domain`); continue; }
+      const existing = await ctx.db.query("invitations").withIndex("by_email", (q) => q.eq("email", email)).first();
+      if (existing && !existing.cancelledAt && !existing.acceptedAt) { skipped++; continue; }
+      const userExisting = await ctx.db.query("users").withIndex("email", (q) => q.eq("email", email)).first();
+      if (userExisting?.role && !userExisting.accessRevoked) { skipped++; continue; }
+      await ctx.db.insert("invitations", {
+        email,
+        name: col("name") >= 0 ? cells[col("name")] || undefined : undefined,
+        role: role as never,
+        title: col("title") >= 0 ? cells[col("title")] || undefined : undefined,
+        department: col("department") >= 0 ? cells[col("department")] || undefined : undefined,
+        engagementEnd: col("engagementend") >= 0 ? cells[col("engagementend")] || undefined : undefined,
+        invitedBy: admin.name,
+        invitedAt: now,
+        ...(external ? { allowExternal: true } : {}),
+      });
+      created++;
+    }
+    await logAudit(ctx, {
+      actor: admin.name,
+      actorId: admin.userId,
+      action: "members.imported",
+      targetType: "system",
+      detail: `${created} invitations added, ${skipped} skipped`,
+    });
+    return { created, skipped, errors: errors.slice(0, 20) };
+  },
+});
+
+/** Records that an administrator has checked the access list. */
+export const markAccessReviewDone = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const admin = await requireAdmin(ctx);
+    await logAudit(ctx, {
+      actor: admin.name,
+      actorId: admin.userId,
+      action: "access.reviewed",
+      targetType: "policy",
+      detail: "Access review completed in Administration",
     });
     return { ok: true };
   },

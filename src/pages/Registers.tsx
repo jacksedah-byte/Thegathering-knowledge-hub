@@ -179,7 +179,7 @@ export default function RegistersPage() {
           )}
         </TabsList>
 
-        <TabsContent value="funding" className="mt-6">
+        <TabsContent value="funding" className="hub-row-in mt-6">
           <RegisterSection
             title="Funding and institutional partnership opportunities"
             note="Opportunities, applications and outcomes. A record here is not an award or a relationship."
@@ -261,7 +261,7 @@ export default function RegistersPage() {
           </RegisterSection>
         </TabsContent>
 
-        <TabsContent value="ip" className="mt-6">
+        <TabsContent value="ip" className="hub-row-in mt-6">
           <RegisterSection
             title="Intellectual property and creative assets"
             note="Ownership, licensing and permission status. Unconfirmed ownership is stated as such."
@@ -337,7 +337,7 @@ export default function RegistersPage() {
           </RegisterSection>
         </TabsContent>
 
-        <TabsContent value="brand" className="mt-6">
+        <TabsContent value="brand" className="hub-row-in mt-6">
           <RegisterSection
             title="Brand and communications assets"
             note="Approved reference assets and working files are distinguished. Approval status is administrative, not a design sign-off by an external party."
@@ -388,7 +388,7 @@ export default function RegistersPage() {
         </TabsContent>
 
         {canSeeFinance && (
-          <TabsContent value="finance" className="mt-6">
+          <TabsContent value="finance" className="hub-row-in mt-6">
             <RegisterSection
               title="Financial documentation register"
               note="Proposed budgets, quotations, commitments and payment status. This is a documentation register, not an accounting ledger."
@@ -462,7 +462,7 @@ export default function RegistersPage() {
         )}
 
         {canSeeCompliance && (
-          <TabsContent value="compliance" className="mt-6">
+          <TabsContent value="compliance" className="hub-row-in mt-6">
             <section>
               <SectionLabel>Acknowledgement compliance</SectionLabel>
               {!compliance ? (

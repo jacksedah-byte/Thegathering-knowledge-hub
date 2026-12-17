@@ -71,11 +71,34 @@ const schema = defineSchema(
       engagementEnd: v.optional(v.string()),
       accessRevoked: v.optional(v.boolean()),
       notificationMutes: v.optional(v.array(v.string())),
+      /** Kinds of notice this person does not want by email (for example "digest" or "reminder"). */
+      emailMutes: v.optional(v.array(v.string())),
       onboardedAt: v.optional(v.number()),
+      /** The member sent their finished pack for approval at this time. */
+      onboardingSubmittedAt: v.optional(v.number()),
+      /** A Super Administrator approved the pack, so the wider library opens. */
+      onboardingApprovedAt: v.optional(v.number()),
+      onboardingApprovedBy: v.optional(v.string()),
       /** An address outside @thegatheringandco.online that the Super Administrator has allowed in. */
       externalAllowed: v.optional(v.boolean()),
       /** Guided tours this person has finished or skipped. */
       toursDone: v.optional(v.array(v.string())),
+      /** Short personal note shown on the profile. */
+      about: v.optional(v.string()),
+      /** Chosen colour for the account avatar, as #rrggbb. */
+      avatarColor: v.optional(v.string()),
+      /** Display choices for this person: reading size, focus mode, calendar view, digest. */
+      prefs: v.optional(
+        v.object({
+          readerSize: v.optional(v.string()),
+          focus: v.optional(v.boolean()),
+          calendarView: v.optional(v.string()),
+          digest: v.optional(v.boolean()),
+          compact: v.optional(v.boolean()),
+        }),
+      ),
+      /** Duties from the role checklist that this person has ticked. */
+      roleTasks: v.optional(v.array(v.string())),
     }).index("email", ["email"]), // index for the email. do not remove or modify
 
     /** A document sent to one or more people to sign. The content is frozen when sent. */
@@ -101,6 +124,12 @@ const schema = defineSchema(
       closedReason: v.optional(v.string()),
       /** The details the sender filled in before sending (dates, names and so on). */
       fields: v.optional(v.array(v.object({ label: v.string(), value: v.string() }))),
+      /** Set when an administrator corrects the signed copy. The fingerprint at signing is kept. */
+      editedAt: v.optional(v.number()),
+      editedBy: v.optional(v.string()),
+      originalContentHash: v.optional(v.string()),
+      /** One entry for each correction, so the change is on the record. */
+      edits: v.optional(v.array(v.object({ at: v.number(), by: v.string(), changes: v.string() }))),
     })
       .index("by_status", ["status"])
       .index("by_document", ["documentId"]),
@@ -202,6 +231,16 @@ const schema = defineSchema(
       .index("by_start", ["start"])
       .index("by_owner", ["ownerEmail"]),
 
+    /** Private calendar links: one per person, so a calendar app can subscribe to their items. */
+    calendarFeeds: defineTable({
+      userId: v.id("users"),
+      email: v.string(),
+      token: v.string(),
+      createdAt: v.number(),
+    })
+      .index("by_token", ["token"])
+      .index("by_user", ["userId"]),
+
     /** People's GatherOS details as last sent by GatherOS (role, department, status), by email. */
     osPeople: defineTable({
       email: v.string(),
@@ -292,6 +331,11 @@ const schema = defineSchema(
       createdAt: v.number(),
       views: v.number(),
       lastViewedAt: v.optional(v.number()),
+      /** The document text with the recipient's details filled in when it was sent in a pack. */
+      filledContent: v.optional(v.string()),
+      /** The recipient whose details were filled into the text. */
+      filledFor: v.optional(v.string()),
+      filledAt: v.optional(v.number()),
     })
       .index("by_token", ["token"])
       .index("by_document", ["documentId"]),
@@ -326,6 +370,25 @@ const schema = defineSchema(
       .index("by_user_document", ["userId", "documentId"]),
     /** Reminders already sent, so the daily job never repeats one. */
     reminderLog: defineTable({ key: v.string(), at: v.number() }).index("by_key", ["key"]),
+    /** Saved library views: a name and the filters a member chose. */
+    savedViews: defineTable({
+      userId: v.id("users"),
+      name: v.string(),
+      filters: v.string(),
+      createdAt: v.number(),
+    }).index("by_user", ["userId"]),
+
+    /** One device per row: the browser push address the Hub sends alerts to. */
+    pushSubscriptions: defineTable({
+      userId: v.id("users"),
+      endpoint: v.string(),
+      p256dh: v.string(),
+      auth: v.string(),
+      ua: v.optional(v.string()),
+      createdAt: v.number(),
+    })
+      .index("by_user", ["userId"])
+      .index("by_endpoint", ["endpoint"]),
     /** Two-step sign-in (authenticator app) for administrators. */
     mfa: defineTable({ userId: v.id("users"), secret: v.string(), enabled: v.boolean(), createdAt: v.number() }).index("by_user", ["userId"]),
     mfaSessions: defineTable({ sessionId: v.string(), userId: v.id("users"), verifiedAt: v.number() }).index("by_session", ["sessionId"]),
@@ -379,6 +442,18 @@ const schema = defineSchema(
       stages: v.optional(v.array(v.string())),
       approvalAuthority: v.optional(v.string()),
       effectiveDate: v.optional(v.string()),
+      /** Ordered approval steps: each person approves in turn before the record is approved. */
+      approvalChain: v.optional(
+        v.array(
+          v.object({
+            userId: v.id("users"),
+            name: v.string(),
+            status: v.union(v.literal("pending"), v.literal("approved"), v.literal("changes_requested")),
+            at: v.optional(v.number()),
+            note: v.optional(v.string()),
+          }),
+        ),
+      ),
       /** When true, only Super Administrators and the people in `editors` may edit. */
       editRestricted: v.optional(v.boolean()),
       editors: v.optional(v.array(v.id("users"))),
@@ -455,6 +530,8 @@ const schema = defineSchema(
       kind: v.string(),
       link: v.optional(v.string()),
       audienceRole: v.optional(v.string()),
+      /** One named member, for personal notices such as an approved pack. */
+      audienceUser: v.optional(v.id("users")),
       readBy: v.array(v.id("users")),
       createdAt: v.number(),
     }).index("by_created", ["createdAt"]),

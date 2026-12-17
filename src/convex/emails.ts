@@ -62,7 +62,7 @@ ${body}${links}${sections}${button}${foot}
 }
 
 /** Returns null when sent, or a short error message. Never includes the key. */
-export async function sendEmail(msg: { to: string; subject: string; html: string; text: string; attachments?: { filename: string; path: string }[] }) {
+export async function sendEmail(msg: { to: string; subject: string; html: string; text: string; attachments?: { filename: string; path?: string; content?: string }[] }) {
   const key = process.env.RESEND_API_KEY;
   if (!key) return "Email is not set up (RESEND_API_KEY missing).";
   const from = process.env.AUTH_EMAIL_FROM || "The Gathering & Co. <noreply@thegatheringandco.online>";

@@ -69,12 +69,23 @@ export function RoleHome({ role }: { role: string }) {
     <section className="mt-8" aria-label="Shortcuts for your role">
       <p className="eyebrow text-green-dark">For your role</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {tiles.map((t) => (
-          <Link key={t.title} to={t.to} className="group flex flex-col gap-2 border border-border bg-card p-4 transition-colors hover:border-navy">
-            <span className="inline-flex size-9 items-center justify-center rounded-full bg-navy text-paper"><t.icon className="size-4" aria-hidden="true" /></span>
+        {tiles.map((t, index) => (
+          <Link
+            key={t.title}
+            to={t.to}
+            className="hub-surface group flex flex-col gap-2.5 p-4"
+          >
+            <span className="flex items-start justify-between">
+              <span className="inline-flex size-9 items-center justify-center border border-navy/15 bg-deep-navy text-green transition-colors duration-300 group-hover:bg-green group-hover:text-deep-navy">
+                <t.icon className="size-4" aria-hidden="true" />
+              </span>
+              <span className="font-mono text-[0.55rem] text-muted-foreground/50">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+            </span>
             <span className="font-display text-[0.8rem] font-bold text-deep-navy">{t.title}</span>
             <span className="text-[0.7rem] leading-5 text-muted-foreground">{t.text}</span>
-            <span className="mt-auto self-start border border-navy px-2.5 py-1 font-display text-[0.6rem] font-semibold text-navy group-hover:bg-navy group-hover:text-paper">Open</span>
+            <span className="mt-auto self-start border border-navy/70 px-2.5 py-1 font-display text-[0.6rem] font-semibold text-navy transition-colors group-hover:border-navy group-hover:bg-navy group-hover:text-paper">Open</span>
           </Link>
         ))}
       </div>

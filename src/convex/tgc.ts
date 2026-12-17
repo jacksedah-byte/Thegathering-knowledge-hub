@@ -17,8 +17,22 @@ import { getViewer } from "./access";
 import { getAuthUserId } from "@convex-dev/auth/server";
 
 export const SELF = "hub" as const;
-export type SystemName = "hub" | "os" | "website";
-export const SYSTEM_LABEL: Record<SystemName, string> = { hub: "Knowledge Hub", os: "GatherOS", website: "Website" };
+/** Any system connected with the shared key has a short name, for example "os" or "website". */
+export type SystemName = string;
+export const SYSTEM_LABEL: Record<string, string> = {
+  hub: "Knowledge Hub",
+  os: "GatherOS",
+  website: "Website",
+  brand: "Brand & Marketing OS",
+  finance: "Finance & Accounting",
+  crm: "Partnerships & CRM",
+  portal: "Client & partner portal",
+};
+/** The display name of a connected system; a new system is shown by its own name. */
+export function systemLabel(name: string) {
+  return SYSTEM_LABEL[name] ?? name.replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
+const PEER_NAME = /^[a-z][a-z0-9-]{1,23}$/;
 const MAX_SKEW = 10 * 60_000;
 const BACKOFF = [60_000, 5 * 60_000, 30 * 60_000, 2 * 3600_000, 6 * 3600_000, 12 * 3600_000, 24 * 3600_000];
 
@@ -139,7 +153,7 @@ export const deliver = internalAction({
     const data = await ctx.runQuery(internal.tgc.outboxItem, { id });
     if (!data || data.msg.status === "sent") return;
     if (!data.secret || !data.peer) {
-      await ctx.runMutation(internal.tgc.markDelivery, { id, error: `Not connected to ${SYSTEM_LABEL[data.msg.to as SystemName] ?? data.msg.to} yet` });
+      await ctx.runMutation(internal.tgc.markDelivery, { id, error: `Not connected to ${systemLabel(data.msg.to)} yet` });
       return;
     }
     try {
@@ -168,7 +182,7 @@ async function verify(request: Request, secret: string | undefined) {
   const signature = request.headers.get("X-TGC-Signature") ?? "";
   const text = await request.text();
   if (!secret) return { ok: false as const, status: 503, error: "This system has no connection key yet." };
-  if (!["hub", "os", "website"].includes(from) || from === SELF) return { ok: false as const, status: 400, error: "Unknown sender." };
+  if (!PEER_NAME.test(from) || from === SELF) return { ok: false as const, status: 400, error: "Unknown sender." };
   if (!time || Math.abs(Date.now() - time) > MAX_SKEW) return { ok: false as const, status: 401, error: "Message too old." };
   if (!same(signature, await sign(secret, `${time}.${text}`))) return { ok: false as const, status: 401, error: "Bad signature." };
   return { ok: true as const, from: from as SystemName, body: JSON.parse(text || "{}") as Record<string, unknown> };
@@ -276,11 +290,41 @@ export const status = query({
       self: SELF,
       selfUrl: selfUrl(),
       hasKey: Boolean(s?.secret),
-      peers: (s?.peers ?? []).map((p) => ({ name: p.name, label: SYSTEM_LABEL[p.name as SystemName] ?? p.name, url: p.url, connectedAt: p.connectedAt ?? null, lastSeenAt: p.lastSeenAt ?? null })),
+      peers: (s?.peers ?? []).map((p) => ({ name: p.name, label: systemLabel(p.name), url: p.url, connectedAt: p.connectedAt ?? null, lastSeenAt: p.lastSeenAt ?? null })),
       waiting: waiting.length,
       failed: failing.length,
       outbox: recentOut.map((m) => ({ id: m._id, to: m.to, type: m.type, status: m.status, attempts: m.attempts, lastError: m.lastError ?? null, createdAt: m.createdAt, sentAt: m.sentAt ?? null })),
       inbox: recentIn.map((m) => ({ id: m._id, from: m.from, type: m.type, status: m.status, error: m.error ?? null, receivedAt: m.receivedAt })),
+    };
+  },
+});
+
+/** The connectors an administrator can see: linked systems and the services the Hub uses. */
+export const connectors = query({
+  args: {},
+  handler: async (ctx) => {
+    const viewer = await getViewer(ctx);
+    if (!viewer || !ADMIN_ROLES.includes(viewer.role)) return null;
+    const s = await ctx.db.query("tgcSettings").withIndex("by_key", (q) => q.eq("key", "main")).first();
+    const peer = (name: string) => {
+      const p = s?.peers.find((x) => x.name === name);
+      return p ? { connected: true as const, url: p.url, lastSeenAt: p.lastSeenAt ?? null } : { connected: false as const, url: null, lastSeenAt: null };
+    };
+    const facts = await ctx.db.query("orgFacts").withIndex("by_key", (q) => q.eq("key", "current")).first();
+    return {
+      systems: [
+        { name: "os", label: systemLabel("os"), note: "Tasks, projects, people and the GatherOS calendar. Shares the Hub calendar in both directions.", ...peer("os") },
+        { name: "website", label: systemLabel("website"), note: "Team, roles, contact details and services from the public website. Read every 15 minutes.", ...peer("website") },
+        { name: "brand", label: systemLabel("brand"), note: "Brand and marketing work. Uses the same connection address and key.", ...peer("brand") },
+        { name: "finance", label: systemLabel("finance"), note: "Budgets, invoices and payments. Uses the same connection address and key.", ...peer("finance") },
+        { name: "crm", label: systemLabel("crm"), note: "Partners, sponsors and client relationships. Uses the same connection address and key.", ...peer("crm") },
+        { name: "portal", label: systemLabel("portal"), note: "A place for clients and partners to find their documents. Uses the same connection address and key.", ...peer("portal") },
+      ],
+      services: {
+        email: { ready: Boolean(process.env.RESEND_API_KEY), from: process.env.AUTH_EMAIL_FROM || "The Gathering & Co. <noreply@thegatheringandco.online>" },
+        assistant: { ready: Boolean(process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GOOGLE_API_KEY) },
+        websiteSync: { syncedAt: facts?.syncedAt ?? null, lastError: facts?.lastError ?? null, url: process.env.WEBSITE_URL || "https://thegatheringandco.online" },
+      },
     };
   },
 });

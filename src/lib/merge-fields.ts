@@ -430,6 +430,41 @@ export function autoValues(
   return out;
 }
 
+/**
+ * Values that belong to a person, not to typed text: a signer's own name, email
+ * and role, and the sender's details on the organisation's side. These are
+ * always taken from the people added to the request, so no copy of an older
+ * document can leave someone else's name in a signer's block.
+ */
+export function identityValues(
+  fields: MergeField[],
+  known: { sender?: KnownPerson; signers?: KnownPerson[] },
+): Record<string, string> {
+  const sender = known.sender ?? {};
+  const signers = known.signers ?? [];
+  const out: Record<string, string> = {};
+  for (const f of fields) {
+    if (!f.party || !f.role) continue;
+    if (!["name", "firstName", "nameTitle", "email", "title"].includes(f.role)) continue;
+    const person = f.party.who === "sender" ? sender : signers[f.party.index];
+    if (!person) continue;
+    const name = person.name?.trim() ?? "";
+    const title = person.title?.trim() ?? "";
+    const value =
+      f.role === "firstName"
+        ? name.split(/\s+/)[0] ?? ""
+        : f.role === "email"
+          ? person.email?.trim() ?? ""
+          : f.role === "title"
+            ? title
+            : f.role === "nameTitle"
+              ? [name, title].filter(Boolean).join(", ")
+              : name;
+    if (value) out[f.key] = value;
+  }
+  return out;
+}
+
 /** The blanks that follow a given signer's details, so edits to that signer refill them. */
 export function fieldsForSigner(fields: MergeField[], index: number) {
   return fields.filter((f) => f.party?.who === "signer" && f.party.index === index && f.role).map((f) => f.key);

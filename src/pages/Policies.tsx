@@ -4,7 +4,8 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { AppShell } from "@/components/app-shell";
 import { CreateDocumentDialog } from "@/components/create-document-dialog";
-import { ClassificationBadge, EmptyState, PageHeader, StatusBadge, OpenChip, linkButtonClass } from "@/components/institutional";
+import { ClassificationBadge, EmptyState, PageHeader, Stat, StatusBadge, OpenChip, linkButtonClass } from "@/components/institutional";
+import { BlurFade } from "@/components/velora/blur-fade";
 import { Button } from "@/components/ui/button";
 import {
   BellRing,
@@ -65,7 +66,7 @@ export default function PoliciesPage() {
         actions={<CreateDocumentDialog defaultCategory="policies" />}
       />
 
-      <div className="mt-8 grid gap-px border border-border bg-border sm:grid-cols-3">
+      <div className="mt-8 grid gap-3 sm:grid-cols-3">
         {[
           {
             label: "Published policies",
@@ -82,14 +83,10 @@ export default function PoliciesPage() {
             value: outstanding.length,
             note: "Versions you have not confirmed",
           },
-        ].map((item) => (
-          <div key={item.label} className="bg-card px-5 py-5">
-            <p className="eyebrow text-muted-foreground">{item.label}</p>
-            <p className="mt-2 font-display text-[1.9rem] leading-none font-semibold text-deep-navy">
-              {item.value}
-            </p>
-            <p className="mt-2 text-[0.66rem] text-muted-foreground">{item.note}</p>
-          </div>
+        ].map((item, index) => (
+          <BlurFade key={item.label} delay={0.04 + index * 0.06}>
+            <Stat label={item.label} value={item.value} hint={item.note} />
+          </BlurFade>
         ))}
       </div>
 
@@ -142,13 +139,17 @@ export default function PoliciesPage() {
             />
           ) : (
             <ol className="border-t border-border">
-              {grouped.shown.map((policy) => {
+              {grouped.shown.map((policy, index) => {
                 const isOutstanding =
                   policy.requiresAck &&
                   policy.status === "published" &&
                   !acknowledgedIds.has(policy._id);
                 return (
-                  <li key={policy._id}>
+                  <li
+                    key={policy._id}
+                    style={{ animationDelay: `${Math.min(index, 14) * 0.03}s` }}
+                    className="hub-row-in"
+                  >
                     <Link
                       to={`/documents/${policy._id}`}
                       className="group flex flex-col gap-3 border-b border-border py-5 transition-colors hover:bg-card/60 sm:flex-row sm:items-start sm:justify-between"

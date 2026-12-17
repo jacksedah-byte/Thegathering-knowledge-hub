@@ -1,9 +1,13 @@
 {
+  "id": "/",
   "name": "The Gathering & Co. — Knowledge Hub",
   "short_name": "Gathering Hub",
   "description": "Institutional document management, records governance and knowledge platform for The Gathering & Co.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "any",
+  "lang": "en",
   "background_color": "#FAF5F0",
   "theme_color": "#112236",
   "icons": [
@@ -12,6 +16,31 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/apple-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "My workspace",
+      "short_name": "Workspace",
+      "url": "/workspace",
+      "icons": [{ "src": "/icon.png", "sizes": "512x512", "type": "image/png" }]
+    },
+    {
+      "name": "Documents",
+      "short_name": "Documents",
+      "url": "/documents",
+      "icons": [{ "src": "/icon.png", "sizes": "512x512", "type": "image/png" }]
+    },
+    {
+      "name": "Calendar",
+      "short_name": "Calendar",
+      "url": "/calendar",
+      "icons": [{ "src": "/icon.png", "sizes": "512x512", "type": "image/png" }]
     }
   ]
 }

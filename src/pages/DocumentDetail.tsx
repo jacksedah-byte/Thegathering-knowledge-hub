@@ -1,6 +1,6 @@
 import { EMPTY_SHARE, SHARE_ROLES, SharePicker, isoDay, shareCount, type ShareValue } from "@/components/share-picker";
-import { useEffect, useRef, useState, lazy, Suspense } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { useEffect, useRef, useState, lazy, Suspense, type CSSProperties } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
 import type { Id } from "@/convex/_generated/dataModel";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -9,6 +9,7 @@ import { AppShell } from "@/components/app-shell";
 import { DocumentWatermark, FooterBand, LetterheadHeader } from "@/components/brand";
 import { DemoBadge, StatusBadge } from "@/components/institutional";
 import { DocMarkdown } from "@/lib/doc-markdown";
+import { ReaderBar, ReaderProgress } from "@/components/reader";
 import { LiveDocMarkdown } from "@/components/live-doc";
 import { DocumentSignatures, SendForSignatureDialog } from "@/components/signatures";
 import { DownloadWordButton, EditorsPanel, ShareByEmailDialog } from "@/components/doc-tools";
@@ -44,7 +45,10 @@ import {
   ArrowLeft,
   Archive,
   BellRing,
+  BookmarkCheck,
+  BookmarkPlus,
   CheckCircle2,
+  WifiOff,
   Download,
   Eye,
   FileClock,
@@ -75,6 +79,7 @@ import {
 } from "@/lib/taxonomy";
 import type { DocumentDetail } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { getSavedDoc, removeDoc, saveDoc } from "@/lib/offline";
 
 const CLASSIFICATION_NOTE = {
   internal: "Internal — for authorised personnel with a current engagement.",
@@ -94,12 +99,32 @@ export default function DocumentDetailPage() {
   const recordAccess = useMutation(api.documents.recordAccessAttempt);
   const recordDownload = useMutation(api.documents.recordDownload);
   const recordView = useMutation(api.personal.recordView);
+  const pack = useQuery(api.onboarding.pack);
+  const setPackDone = useMutation(api.onboarding.setDone);
+  const acknowledgeDoc = useMutation(api.documents.acknowledge);
+  const [packBusy, setPackBusy] = useState(false);
+  const [online, setOnline] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine));
+  const [saved, setSaved] = useState(() => getSavedDoc(typeof id === "string" ? id : ""));
 
   const [tab, setTab] = useState("document");
   const [revisionOpen, setRevisionOpen] = useState(false);
   const [decisionOpen, setDecisionOpen] = useState(false);
   const [accessOpen, setAccessOpen] = useState(false);
   const [preview, setPreview] = useState<PreviewFile | null>(null);
+  const [readerSize, setReaderSize] = useState(1);
+  const [focusMode, setFocusMode] = useState(false);
+  const readingPrefs = useQuery(api.profile.me);
+  const prefsApplied = useRef(false);
+  const articleRef = useRef<HTMLElement | null>(null);
+
+  // Start with the reading choices saved on the person's profile, once.
+  useEffect(() => {
+    if (!readingPrefs || prefsApplied.current) return;
+    prefsApplied.current = true;
+    const sizes: Record<string, number> = { normal: 1, large: 1.12, xlarge: 1.25 };
+    setReaderSize(sizes[readingPrefs.prefs.readerSize ?? "normal"] ?? 1);
+    if (readingPrefs.prefs.focus) setFocusMode(true);
+  }, [readingPrefs]);
   const accessLogged = useRef(false);
 
   useEffect(() => {
@@ -109,7 +134,50 @@ export default function DocumentDetailPage() {
     void recordView({ documentId }).catch(() => undefined);
   }, [documentId, recordAccess, recordView]);
 
+  useEffect(() => {
+    setSaved(getSavedDoc(documentId));
+  }, [documentId]);
+
+  useEffect(() => {
+    const up = () => setOnline(true);
+    const down = () => setOnline(false);
+    window.addEventListener("online", up);
+    window.addEventListener("offline", down);
+    return () => {
+      window.removeEventListener("online", up);
+      window.removeEventListener("offline", down);
+    };
+  }, []);
+
   if (data === undefined) {
+    if (saved && !online) {
+      return (
+        <AppShell>
+          <div className="mx-auto max-w-3xl">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <Link to="/offline" className="inline-flex items-center gap-1.5 font-display text-[0.68rem] font-medium text-navy hover:text-green">
+                <ArrowLeft className="size-3.5" /> Offline reading
+              </Link>
+              <span className="inline-flex items-center gap-1.5 border border-chart-3/50 bg-chart-3/10 px-2 py-1 font-display text-[0.58rem] font-semibold uppercase tracking-[0.1em] text-ink">
+                <WifiOff className="size-3" /> Offline copy
+              </span>
+            </div>
+            <article className="mt-5 border border-border bg-card p-6 sm:p-9">
+              <p className="eyebrow text-navy/55">
+                {saved.classification} · {saved.ref} · v{saved.version}
+              </p>
+              <h1 className="mt-2 text-2xl font-semibold text-deep-navy sm:text-3xl">{saved.title}</h1>
+              <p className="mt-2 text-[0.66rem] leading-5 text-muted-foreground">
+                Saved on this device {formatDateTime(saved.savedAt)}. You are offline. This is the saved copy. Open the Hub again to see the live record.
+              </p>
+              <div className="mt-6">
+                <DocMarkdown content={saved.content} />
+              </div>
+            </article>
+          </div>
+        </AppShell>
+      );
+    }
     return (
       <AppShell>
         <div className="flex min-h-[50vh] items-center justify-center">
@@ -177,6 +245,15 @@ export default function DocumentDetailPage() {
   const permissions = data.permissions;
   const isReadOnlyPrint = doc.status === "published" || doc.status === "approved";
 
+  // Guided reading through the onboarding pack, when this record is part of it.
+  const packItems = pack?.folders.flatMap((f) => f.items) ?? [];
+  const packIndex = packItems.findIndex((i) => i._id === documentId);
+  const inPack = packIndex >= 0;
+  const packItem = inPack ? packItems[packIndex] : null;
+  const packNext = inPack && packIndex < packItems.length - 1 ? packItems[packIndex + 1] : null;
+  const packPrev = inPack && packIndex > 0 ? packItems[packIndex - 1] : null;
+  const packDone = packItem ? (packItem.requiresAck ? Boolean(packItem.acknowledged) : Boolean(packItem.done)) : false;
+
   function handlePrint() {
     window.print();
   }
@@ -224,6 +301,35 @@ export default function DocumentDetailPage() {
             <ArrowLeft className="size-3.5" /> Institutional library
           </Link>
           <div className="flex flex-wrap items-center gap-2">
+            {doc.content && (
+              <Button
+                variant="outline"
+                className="rounded-none border-border"
+                onClick={() => {
+                  if (saved) {
+                    removeDoc(documentId);
+                    setSaved(null);
+                    toast.success("Offline copy removed from this device.");
+                  } else {
+                    const next = {
+                      id: documentId,
+                      ref: doc.ref,
+                      title: doc.title,
+                      version: doc.version,
+                      classification: doc.classification,
+                      content: doc.content ?? "",
+                      savedAt: Date.now(),
+                    };
+                    saveDoc(next);
+                    setSaved(next);
+                    toast.success("Saved on this device for offline reading.");
+                  }
+                }}
+              >
+                {saved ? <BookmarkCheck className="mr-2 size-4" /> : <BookmarkPlus className="mr-2 size-4" />}
+                {saved ? "Saved offline" : "Save offline"}
+              </Button>
+            )}
             <Button
               variant="outline"
               className="rounded-none border-border"
@@ -304,6 +410,60 @@ export default function DocumentDetailPage() {
           </div>
         </header>
 
+        {inPack && packItem && (
+          <div className="no-print mt-6 flex flex-col gap-3 border border-border bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <p className="font-mono text-[0.62rem] text-muted-foreground">
+                Onboarding pack · {packIndex + 1} of {packItems.length}
+                {pack?.percent !== undefined && ` · ${pack.percent}% complete`}
+              </p>
+              <p className="mt-0.5 font-display text-xs font-semibold text-deep-navy">{packItem.title}</p>
+              <p className="mt-0.5 text-[0.66rem] text-muted-foreground">
+                {packDone ? "You have read and understood this document." : "Read this document, then confirm you have understood it."}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {!packDone && (
+                <Button
+                  size="sm"
+                  disabled={packBusy}
+                  className="rounded-none bg-deep-navy font-display text-[0.68rem] font-semibold text-paper hover:bg-navy"
+                  onClick={async () => {
+                    setPackBusy(true);
+                    try {
+                      if (packItem.requiresAck) {
+                        await acknowledgeDoc({ documentId });
+                      } else {
+                        await setPackDone({ ref: packItem.ref, done: true });
+                      }
+                      toast.success("Marked as read and understood.");
+                    } catch (error) {
+                      toast.error(error instanceof Error ? error.message : "Could not save.");
+                    } finally {
+                      setPackBusy(false);
+                    }
+                  }}
+                >
+                  I have read and understood
+                </Button>
+              )}
+              {packPrev && (
+                <Button asChild size="sm" variant="outline" className="rounded-none">
+                  <Link to={`/documents/${packPrev._id}`}>← Previous</Link>
+                </Button>
+              )}
+              {packDone && packNext && (
+                <Button asChild size="sm" className="rounded-none bg-green font-display text-[0.68rem] font-semibold text-deep-navy hover:bg-green/90">
+                  <Link to={`/documents/${packNext._id}`}>Next document →</Link>
+                </Button>
+              )}
+              <Button asChild size="sm" variant="ghost" className="rounded-none">
+                <Link to="/onboarding">Back to pack</Link>
+              </Button>
+            </div>
+          </div>
+        )}
+
         {doc.requiresAck && doc.status === "published" && (
             <AckBanner
               documentId={documentId}
@@ -314,7 +474,8 @@ export default function DocumentDetailPage() {
           )}
       </div>
 
-      <div className="mt-7 grid gap-9 xl:grid-cols-[1fr_320px]">
+      <ReaderProgress target={articleRef} />
+      <div className={cn("mt-7 grid gap-9", focusMode ? "xl:grid-cols-1" : "xl:grid-cols-[1fr_320px]")}>
         <div className="min-w-0">
           <Tabs value={tab} onValueChange={setTab}>
             <TabsList className="no-print h-auto justify-start gap-1 rounded-none border-b border-border bg-transparent p-0">
@@ -407,7 +568,19 @@ export default function DocumentDetailPage() {
                 </div>
               )}
 
-              <article className="print-sheet relative overflow-hidden border border-border bg-white">
+              <ReaderBar
+                content={doc.content}
+                size={readerSize}
+                onSize={setReaderSize}
+                focus={focusMode}
+                onFocus={() => setFocusMode((on) => !on)}
+                onPrint={handlePrint}
+              />
+              <article
+                ref={articleRef}
+                className="reader-body print-sheet doc-surface relative overflow-hidden border border-border bg-white"
+                style={{ "--reader-scale": readerSize } as CSSProperties}
+              >
                 <DocumentWatermark className="left-1/2 top-[260px] w-[min(78%,560px)] -translate-x-1/2 opacity-[0.55] print:fixed print:top-1/2 print:-translate-y-1/2" />
                 <LetterheadHeader
                   meta={
@@ -490,6 +663,7 @@ export default function DocumentDetailPage() {
             </TabsContent>
 
             <TabsContent value="approvals" className="mt-6">
+              <ApprovalChainPanel documentId={documentId} canReview={data.permissions.canReview} />
               {data.approvals.length === 0 ? (
                 <div className="border border-border bg-card px-6 py-10 text-center">
                   <CheckCircle2 className="mx-auto size-5 text-navy/40" />
@@ -551,7 +725,7 @@ export default function DocumentDetailPage() {
           </Tabs>
         </div>
 
-        <aside className="no-print space-y-8">
+        <aside className={cn("no-print space-y-8", focusMode && "hidden")}>
           <ContentsPanel content={doc.content} />
           <AckPanel data={data} documentId={documentId} />
 
@@ -710,6 +884,11 @@ function ActionBar({
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [signing, setSigning] = useState(() => new URLSearchParams(window.location.search).get("sign") === "1");
+  const location = useLocation();
+  /** Details typed in the "Fill in" dialog, carried into the signature dialog. */
+  const [signaturePrefill] = useState<{ label: string; value: string }[] | undefined>(
+    () => (location.state as { signaturePrefill?: { label: string; value: string }[] } | null)?.signaturePrefill,
+  );
   const [sharing, setSharing] = useState(false);
   const [deleteText, setDeleteText] = useState("");
   const doc = data.doc;
@@ -837,6 +1016,7 @@ function ActionBar({
           documentId={documentId}
           title={doc.title}
           version={doc.version}
+          prefill={signaturePrefill}
           onClose={() => setSigning(false)}
         />
       )}
@@ -1539,6 +1719,118 @@ function RevisionDialog({
   );
 }
 
+/** Ordered approval steps: shows who must approve and in what order. Reviewers can change the list. */
+function ApprovalChainPanel({ documentId, canReview }: { documentId: Id<"documents">; canReview: boolean }) {
+  const chain = useQuery(api.approvals.chain, { documentId });
+  const people = useQuery(api.approvals.reviewers);
+  const setChain = useMutation(api.approvals.setChain);
+  const [editing, setEditing] = useState(false);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+
+  if (!chain) return null;
+  const rows = chain;
+
+  async function save() {
+    setBusy(true);
+    try {
+      await setChain({ documentId, userIds: picked as never });
+      toast.success(picked.length ? "Approval steps saved." : "Approval steps cleared.");
+      setEditing(false);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not save the approval steps.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="mb-6 border border-border bg-card p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 className="font-display text-xs font-semibold uppercase tracking-[0.08em] text-deep-navy">Approval steps</h3>
+          <p className="mt-1 text-[0.64rem] leading-5 text-muted-foreground">
+            {rows.length === 0
+              ? "No steps set: any reviewer can approve in one step."
+              : "Each person approves in order. The record is approved only when the last step approves."}
+          </p>
+        </div>
+        {canReview && !editing && (
+          <Button
+            size="sm"
+            variant="outline"
+            className="rounded-none text-[0.64rem]"
+            onClick={() => {
+              setPicked(rows.map((r) => r.userId));
+              setEditing(true);
+            }}
+          >
+            {rows.length ? "Change steps" : "Set steps"}
+          </Button>
+        )}
+      </div>
+
+      {rows.length > 0 && !editing && (
+        <ol className="mt-3 space-y-1.5">
+          {rows.map((r, i) => (
+            <li key={r.userId} className="flex flex-wrap items-center gap-2 text-[0.7rem]">
+              <span className="font-mono text-[0.6rem] text-muted-foreground">{i + 1}.</span>
+              <span className="font-medium text-navy">{r.name}{r.mine ? " (you)" : ""}</span>
+              <span
+                className={cn(
+                  "border px-1.5 py-0.5 font-display text-[0.56rem] font-semibold uppercase tracking-[0.06em]",
+                  r.status === "approved"
+                    ? "border-green/50 bg-green/10 text-navy"
+                    : r.status === "changes_requested"
+                      ? "border-destructive/30 bg-destructive/10 text-destructive"
+                      : "border-border bg-paper text-muted-foreground",
+                )}
+              >
+                {r.status === "approved" ? "Approved" : r.status === "changes_requested" ? "Changes asked" : "Waiting"}
+              </span>
+              {r.at && <span className="text-[0.58rem] text-muted-foreground">{formatDateTime(r.at)}</span>}
+            </li>
+          ))}
+        </ol>
+      )}
+
+      {editing && (
+        <div className="mt-3 border-t border-border pt-3">
+          <p className="text-[0.62rem] text-muted-foreground">Tick people in the order they should approve. Untick all to clear the steps.</p>
+          <div className="mt-2 grid gap-1 sm:grid-cols-2">
+            {(people ?? []).map((p) => {
+              const idx = picked.indexOf(p._id as string);
+              return (
+                <label key={p._id} className="flex cursor-pointer items-center gap-2 text-[0.68rem] text-navy">
+                  <input
+                    type="checkbox"
+                    checked={idx >= 0}
+                    onChange={(e) => {
+                      if (e.target.checked) setPicked([...picked, p._id as string]);
+                      else setPicked(picked.filter((x) => x !== p._id));
+                    }}
+                    className="size-3.5 accent-[#33cc7a]"
+                  />
+                  {p.name}
+                  {idx >= 0 && <span className="font-mono text-[0.58rem] text-muted-foreground">step {idx + 1}</span>}
+                </label>
+              );
+            })}
+          </div>
+          <div className="mt-3 flex gap-2">
+            <Button size="sm" disabled={busy} className="rounded-none bg-deep-navy text-paper hover:bg-navy" onClick={() => void save()}>
+              Save steps
+            </Button>
+            <Button size="sm" variant="outline" className="rounded-none" onClick={() => setEditing(false)}>
+              Cancel
+            </Button>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
 function DecisionDialog({
   open,
   onOpenChange,
@@ -1620,13 +1912,15 @@ function DecisionDialog({
             onClick={async () => {
               setBusy(true);
               try {
-                await decide({ documentId, decision, comments });
+                const res = await decide({ documentId, decision, comments });
                 toast.success(
-                  decision === "approved"
-                    ? "Document approved."
-                    : decision === "rejected"
-                      ? "Submission rejected and returned to draft."
-                      : "Revision requested.",
+                  decision === "approved" && res?.waitingOn
+                    ? `Step recorded. Waiting for ${res.waitingOn} to approve next.`
+                    : decision === "approved"
+                      ? "Document approved."
+                      : decision === "rejected"
+                        ? "Submission rejected and returned to draft."
+                        : "Revision requested.",
                 );
                 setComments("");
                 onOpenChange(false);

@@ -67,8 +67,8 @@ async function sendCode(
       from,
       to: [email],
       subject: `${token} is your Knowledge Hub sign-in code`,
-      html: otpHtml(token, site),
-      text: otpText(token, site),
+      html: otpHtml(token, site, email),
+      text: otpText(token, site, email),
     }),
   });
   if (!response.ok) {
@@ -86,21 +86,27 @@ async function sendCode(
   }
 }
 
-function otpText(token: string, site: string) {
+function codeLink(site: string, email: string) {
+  return `${site}/auth?step=code&email=${encodeURIComponent(email)}`;
+}
+
+function otpText(token: string, site: string, email: string) {
   return [
     "The Gathering & Co. Knowledge Hub",
     "",
     `Your sign-in code is ${token}`,
     "",
-    "Enter it on the sign-in page. It expires in 15 minutes and can be used once.",
+    site
+      ? `Enter it here, on the code page: ${codeLink(site, email)}`
+      : "Enter it on the sign-in page.",
+    "It expires in 15 minutes and can be used once.",
     "If you did not ask to sign in, you can ignore this email.",
-    site ? `\n${site}` : "",
     "",
     "Good things happen when people come together.",
   ].join("\n");
 }
 
-function otpHtml(token: string, site: string) {
+function otpHtml(token: string, site: string, email: string) {
   const logo = site ? `${site}/brand/logo-horizontal-white-green.png` : "";
   const digits = token
     .split("")
@@ -124,7 +130,7 @@ ${logo ? `<img src="${logo}" alt="The Gathering &amp; Co." height="40" style="di
 <table role="presentation" cellpadding="0" cellspacing="0"><tr>${digits}</tr></table>
 <p style="margin:22px 0 0;font:400 12px/20px Montserrat,Arial,sans-serif;color:#5B5550">The code expires in 15 minutes and can be used once. If you did not ask to sign in, you can ignore this email.</p>
 </td></tr>
-<tr><td style="padding:24px 28px 28px">${site ? `<a href="${site}/auth" style="font:600 13px Montserrat,Arial,sans-serif;color:#1A8F52">${site.replace(/^https?:\/\//, "")}</a>` : ""}</td></tr>
+<tr><td style="padding:24px 28px 28px">${site ? `<a href="${codeLink(site, email)}" style="display:inline-block;padding:12px 20px;background:#1F3954;font:700 13px Montserrat,Arial,sans-serif;color:#FFFFFF;text-decoration:none">Enter my code</a><p style="margin:12px 0 0;font:400 12px/19px Montserrat,Arial,sans-serif;color:#5B5550">Opens the code page for ${email.replace(/[&<>"']/g, "")}.</p>` : ""}</td></tr>
 <tr><td style="background:#1F3954;border-top:3px solid #33CC7A;padding:14px 28px;font:400 11px Montserrat,Arial,sans-serif;color:#FAF6F0">Good things happen when <span style="color:#33CC7A">people come together.</span></td></tr>
 </table>
 </td></tr></table>

@@ -87,22 +87,30 @@ function FillDialog({ doc, fields, onClose }: { doc: FillDoc; fields: { key: str
   const [busy, setBusy] = useState(false);
   const filled = fields.filter((f) => values[f.key]?.trim()).length;
   const build = () => doc.content.replace(PLACEHOLDER, (all, k: string) => (values[k.trim()]?.trim() ? values[k.trim()].trim() : all));
+  /** What was typed here, carried into the signature dialog so nobody types it twice. */
+  const prefill = fields
+    .filter((f) => values[f.key]?.trim())
+    .map((f) => ({ label: f.key, value: values[f.key].trim() }));
   const go = async (sign: boolean) => {
     setBusy(true);
     try {
       const created = await create({
         title: title.trim() || `${doc.title} (completed)`,
         category: doc.category,
-        description: `Completed from ${doc.ref} (${doc.title}).`,
-        content: build(),
+        description: sign
+          ? `From ${doc.ref} (${doc.title}), to send for signature. The blanks are filled in the signature dialog.`
+          : `Completed from ${doc.ref} (${doc.title}).`,
+        // Sending for signature keeps the blanks: each signer's details must come from the dialog,
+        // never from a person written into an earlier copy.
+        content: sign ? doc.content : build(),
         classification: (doc.classification === "internal" ? "confidential" : doc.classification) as "internal" | "confidential" | "restricted",
         requiresAck: false,
-        tags: ["completed", doc.ref],
+        tags: [sign ? "for signature" : "completed", doc.ref],
       });
       const docId = created.documentId;
-      toast.success("Document created as a draft.");
+      toast.success(sign ? "Draft created. Add who is signing." : "Document created as a draft.");
       onClose();
-      navigate(`/documents/${docId}${sign ? "?sign=1" : ""}`);
+      navigate(`/documents/${docId}${sign ? "?sign=1" : ""}`, sign ? { state: { signaturePrefill: prefill } } : undefined);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not create the document.");
     } finally {
@@ -116,7 +124,7 @@ function FillDialog({ doc, fields, onClose }: { doc: FillDoc; fields: { key: str
           <p className="eyebrow text-navy/55">Fill in · {doc.ref}</p>
           <DialogTitle className="mt-1 text-lg font-semibold text-deep-navy">{doc.title}</DialogTitle>
           <DialogDescription className="mt-1 text-xs text-muted-foreground">
-            Complete the blanks below. A new draft is created with your answers (the original stays as it is). Anything you leave empty stays as a [placeholder] to finish later. Then send it for signature.
+            Complete the blanks below. A new draft is created with your answers (the original stays as it is). Anything you leave empty stays as a [placeholder] to finish later. To send it for signature instead, the new draft keeps its blanks, so each signer's name and details come from the signature dialog.
           </DialogDescription>
         </div>
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-6 py-5">
