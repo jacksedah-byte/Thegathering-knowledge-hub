@@ -23,6 +23,10 @@ export const SYSTEM_LABEL: Record<string, string> = {
   hub: "Knowledge Hub",
   os: "GatherOS",
   website: "Website",
+  people: "People & Organisation",
+  growth: "GATHER GROWTH",
+  social: "Social Studio",
+  vault: "IP & Systems Vault",
   brand: "Brand & Marketing OS",
   finance: "Finance & Accounting",
   crm: "Partnerships & CRM",
@@ -367,7 +371,8 @@ export const connect = action({
     const userId = await getAuthUserId(ctx);
     if (!userId || !(await ctx.runQuery(internal.tgc.adminCheck, { userId: userId as Id<"users"> }))) throw new Error("Only administrators can manage connections.");
     const url = a.url.trim().replace(/\/+$/, "").replace(/\.convex\.cloud$/, ".convex.site");
-    if (!/^https:\/\/[a-z0-9-]+\.convex\.site$/.test(url)) throw new Error("Use the connection address shown in the other system's settings, like https://name-123.convex.site");
+    // Any system on the network can be connected by its https address (Convex, Cloudflare, or any host).
+    if (!/^https:\/\/[a-z0-9.-]+(:\d+)?(\/[a-z0-9._~\/-]*)?$/i.test(url)) throw new Error("Use the connection address shown in the other system's settings, starting with https://");
     if (a.key) {
       if (!/^tgc_[a-f0-9]{64}$/.test(a.key.trim())) throw new Error("That doesn't look like a connection key.");
       await ctx.runMutation(internal.tgc.setKey, { secret: a.key.trim() });
