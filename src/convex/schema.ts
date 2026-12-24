@@ -262,6 +262,8 @@ const schema = defineSchema(
       lastError: v.optional(v.string()),
       lastErrorAt: v.optional(v.number()),
       changes: v.array(v.object({ at: v.number(), summary: v.string() })),
+      /** When a website change last asked for a fresh reading (so several saves make one reading). */
+      queuedAt: v.optional(v.number()),
     }).index("by_key", ["key"]),
 
     /** A member's own signature, saved once and used whenever they sign. Stored as clean ink on a transparent background. */

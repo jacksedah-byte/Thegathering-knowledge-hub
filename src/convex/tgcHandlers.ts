@@ -4,6 +4,7 @@
  */
 import { v } from "convex/values";
 import { internalMutation, internalQuery } from "./_generated/server";
+import { internal } from "./_generated/api";
 import type { MutationCtx } from "./_generated/server";
 import { logAudit } from "./access";
 import { allHubItems, calViewerOf } from "./calendar";
@@ -28,6 +29,15 @@ export const handle = internalMutation({
     const p = (payload ?? {}) as Record<string, unknown>;
     const now = Date.now();
     switch (type) {
+      /** The website saved a change to its team, services, platforms, figures or contact details: read it shortly. */
+      case "org.updated": {
+        const row = await ctx.db.query("orgFacts").withIndex("by_key", (q) => q.eq("key", "current")).first();
+        if (row?.queuedAt && now - row.queuedAt < 60_000) return; // one reading for a burst of saves
+        if (row) await ctx.db.patch(row._id, { queuedAt: now });
+        // A short wait lets the website's own page cache refresh first.
+        await ctx.scheduler.runAfter(45_000, internal.orgSync.pull, {});
+        return;
+      }
       /** GatherOS owns people, roles and departments. */
       case "person.upserted": {
         const email = emailOf(p.email);
@@ -60,6 +70,11 @@ export const handle = internalMutation({
         for (const s of pending.filter((x) => x.status === "pending")) {
           const req = await ctx.db.get(s.requestId);
           if (req?.status === "pending") await ctx.db.patch(req._id, { status: "cancelled", completedAt: now, closedReason: `${name} has left (GatherOS)` });
+        }
+        const site = await ctx.db.query("orgFacts").withIndex("by_key", (q) => q.eq("key", "current")).first();
+        const listed = ((site?.facts as { team?: { name: string; role: string }[] } | undefined)?.team ?? []).find((t) => t.name.trim().toLowerCase() === name.trim().toLowerCase());
+        if (listed) {
+          await task(ctx, { title: `Take ${listed.name} off the website's team page`, notes: `${listed.name} (${listed.role || "no role"}) has left in GatherOS but is still on the website's team page. Remove or update them in the website CMS (Team). Documents in the Hub follow the website a minute after you save.`, due: now + DAY, department: "Communications", kind: "Website", link: "/admin?tab=website" });
         }
         await task(ctx, { title: `Offboard ${name}: end-of-appointment letter and reference`, notes: `${name} has left in GatherOS. Hub access closed and ${links} shared link(s) withdrawn. Send the End of Appointment Letter and Handover Checklist (TGC-PPL-015) and the Letter of Service and Reference (TGC-PPL-016) from the library.`, due: now + DAY, department: str(p.department) || "People", kind: "Offboarding", link: "/library" });
         await logAudit(ctx, { actor: "GatherOS", action: "person.left", targetType: "person", targetId: email, detail: `Access closed; ${links} link(s) withdrawn` });
