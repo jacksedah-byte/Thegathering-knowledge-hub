@@ -1,5 +1,6 @@
 import { MyActions, Shelves, SignedReturned } from "@/components/work-queue";
 import { FirstLoginDialog } from "@/components/role-home";
+import { WaitingForMePanel } from "@/components/my-signing";
 import { Link, Navigate } from "react-router";
 import { motion } from "motion/react";
 import { AppShell } from "@/components/app-shell";
@@ -78,6 +79,9 @@ export default function Dashboard() {
         <CalendarWidget />
         <MyActions />
       </motion.div>
+
+      {/* Documents waiting for your signature (shows only when there are some). */}
+      <WaitingForMePanel />
 
       {/* Department progress, and your standing duties */}
       <motion.div

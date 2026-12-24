@@ -29,6 +29,7 @@ const ProjectDetail = lazy(() => import("./pages/ProjectDetail.tsx"));
 const Templates = lazy(() => import("./pages/Templates.tsx"));
 const Archives = lazy(() => import("./pages/Archives.tsx"));
 const Workspace = lazy(() => import("./pages/Workspace.tsx"));
+const MyDocuments = lazy(() => import("./pages/MyDocuments.tsx"));
 const Guide = lazy(() => import("./pages/Guide.tsx"));
 const GetApp = lazy(() => import("./pages/GetApp.tsx").then((m) => ({ default: m.GetAppPage })));
 const Offline = lazy(() => import("./pages/Offline.tsx"));
@@ -333,6 +334,14 @@ createRoot(document.getElementById("root")!).render(
                     description="Archived institutional records remain discoverable to authorised members."
                   >
                     <Archives />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/my-documents"
+                element={
+                  <RequireAuth title="Sign in to see your documents" description="The documents for your role: what to sign, what to read, and what you have signed.">
+                    <MyDocuments />
                   </RequireAuth>
                 }
               />

@@ -147,6 +147,9 @@ export const send = mutation({
       name: signed.name || name,
       email,
       title: signed.title || pack.label,
+      // Start dates and reference codes on their documents follow from their NDA.
+      ndaSignedAt: signed.ndaSignedAt,
+      code: signed.code,
     };
     const sender = { name: viewer.name, title: viewer.title || "" };
     for (const id of ids) {
@@ -156,7 +159,7 @@ export const send = mutation({
         const fields = findFields(original);
         // A person's own name, email and role always come from the person, not typed text.
         const values = {
-          ...autoValues(fields, { signers: [{ name: who.name, email: who.email, title: who.title }], sender }),
+          ...autoValues(fields, { signers: [who], sender }),
           ...identityValues(fields, { signers: [{ name: who.name, email: who.email, title: who.title }], sender }),
         };
         const labels = new Map(fields.map((f) => [f.key, f.label]));

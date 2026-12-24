@@ -113,7 +113,7 @@ async function deliverPack(
   // The details the person gave when they signed (their signed name, role and
   // date), or the name typed here when they have not signed yet.
   const signed = await signedPerson(ctx, a.email);
-  const who = { name: signed.name || a.name, email: a.email, title: signed.title };
+  const who = { name: signed.name || a.name, email: a.email, title: signed.title, ndaSignedAt: signed.ndaSignedAt, code: signed.code };
   const sender = viewer.name;
   for (const id of [...new Set(a.documentIds)]) {
     const doc = await ctx.db.get(id);
@@ -297,8 +297,8 @@ export const previewPack = query({
     const typed = a.recipientName.trim();
     const signed = email
       ? await signedPerson(ctx, email)
-      : { name: "", email, title: "", signedAt: null, signed: false, signedDates: {} };
-    const who = { name: signed.name || typed, email, title: signed.title };
+      : { name: "", email, title: "", signedAt: null, signed: false, signedDates: {} as Record<string, number>, ndaSignedAt: null, roleKey: null, code: "" };
+    const who = { name: signed.name || typed, email, title: signed.title, ndaSignedAt: signed.ndaSignedAt, code: signed.code };
     const facts = await currentFacts(ctx);
     const docs = [];
     for (const id of a.documentIds.slice(0, 30)) {

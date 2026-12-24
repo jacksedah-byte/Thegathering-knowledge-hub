@@ -151,7 +151,7 @@ export function SignatureMark({
   signedName: string | null;
 }) {
   if (signatureType === "drawn" && signatureData) {
-    return <img src={signatureData} alt={`Signature of ${signedName ?? "signer"}`} className="h-16 max-w-[240px] object-contain object-left" />;
+    return <img src={signatureData} alt={`Signature of ${signedName ?? "signer"}`} className="mix-blend-multiply h-16 max-w-[240px] object-contain object-left" />;
   }
   if (signedName) {
     return <span style={{ fontFamily: "\"Caveat\", cursive" }} className="block font-semibold text-[2rem] leading-none text-deep-navy">{signedName}</span>;
@@ -213,14 +213,19 @@ export function SendForSignatureDialog({
     }
     if (Object.keys(next).length) setTyped((t) => ({ ...next, ...t }));
   }, [prepared, fields, prefill]);
+  // When each signer signed their NDA and their reference code, for start dates and codes.
+  const ndaFacts = useQuery(api.signatures.personFacts, { emails: signers.map((s) => s.email).filter((e) => /@/.test(e)) }) ?? {};
   // Worked out afresh on every keystroke: today's date, each signer's name, email and role, and the sender's details.
   const auto = useMemo(
     () =>
       autoValues(fields, {
-        signers: signers.map((s) => ({ name: s.name, email: s.email, title: s.capacity })),
+        signers: signers.map((s) => {
+          const f = (ndaFacts as Record<string, { ndaSignedAt: number | null; code: string }>)[s.email.trim().toLowerCase()];
+          return { name: s.name, email: s.email, title: s.capacity, ndaSignedAt: f?.ndaSignedAt ?? null, code: f?.code ?? "" };
+        }),
         sender: { name: prepared?.senderName, title: prepared?.senderTitle },
       }),
-    [fields, signers, prepared?.senderName, prepared?.senderTitle],
+    [fields, signers, prepared?.senderName, prepared?.senderTitle, ndaFacts],
   );
   // A person's own name, email and role come from the people in step 1, never
   // from typed text, so a signer's block can only show that signer's name.

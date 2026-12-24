@@ -5,6 +5,7 @@ import { useMutation, useQuery } from "convex/react";
 import { toast } from "sonner";
 import { api } from "@/convex/_generated/api";
 import { AppShell } from "@/components/app-shell";
+import { SavedSignatureCard } from "@/components/saved-signature-card";
 import { PageHeader, SectionLabel } from "@/components/institutional";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -368,6 +369,8 @@ export default function ProfilePage() {
           </section>
         </div>
       </div>
+
+      <SavedSignatureCard name={me.name} />
 
       {/* Duties */}
       <section className="mt-5 border border-border bg-card">
