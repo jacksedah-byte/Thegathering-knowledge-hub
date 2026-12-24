@@ -1,12 +1,16 @@
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { internalAction, internalMutation, mutation, query } from "./_generated/server";
+import type { MutationCtx } from "./_generated/server";
 import { getViewer, logAudit } from "./access";
 import { applyOrgFacts, type OrgFacts } from "../lib/org-facts";
+import { roleForTitle } from "../lib/job-descriptions";
+import { findPosition } from "../lib/positions";
 
 /**
  * Reads the website's public organisation facts (thegatheringandco.online/api/organisation)
- * so that documents in the Hub always match it. Runs every 15 minutes and on demand.
+ * so that documents in the Hub always match it. Runs a minute after the website says it changed
+ * (an "org.updated" message), every 15 minutes as a backstop, and on demand.
  */
 
 const WEBSITE = () => (process.env.WEBSITE_URL || "https://thegatheringandco.online").replace(/\/+$/, "");
@@ -88,21 +92,87 @@ export const pull = internalAction({
   },
 });
 
+const nameKey = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+/** Everyone listed before, with their role at the time, so documents can follow a role to its new holder. */
+function mergeHistory(before: OrgFacts, after: OrgFacts) {
+  const seen = new Set<string>();
+  const out: { name: string; role: string }[] = [];
+  for (const p of [...before.team, ...(before.history ?? [])]) {
+    const k = `${nameKey(p.name)}|${nameKey(p.role)}`;
+    if (!p.name || !p.role || seen.has(k)) continue;
+    seen.add(k);
+    out.push({ name: p.name, role: p.role });
+  }
+  // Someone listed today in the same role is not history.
+  const today = new Set(after.team.map((p) => `${nameKey(p.name)}|${nameKey(p.role)}`));
+  return out.filter((p) => !today.has(`${nameKey(p.name)}|${nameKey(p.role)}`)).slice(0, 300);
+}
+
+/**
+ * People and roles that changed on the website, carried into the Hub: a member's title follows
+ * their role on the website, a new role is announced with the job description it will use, and
+ * someone taken off the website is flagged for an access check. Nobody's access changes here.
+ */
+async function followTeamChanges(ctx: MutationCtx, before: OrgFacts, after: OrgFacts, now: number) {
+  const notes: string[] = [];
+  const key = (p: { name: string; role: string }) => `${nameKey(p.name)}|${nameKey(p.role)}`;
+  const was = new Set(before.team.map(key));
+  const users = (await ctx.db.query("users").take(2000)).filter((u) => u.name && !u.accessRevoked);
+  const matchUser = (name: string) => {
+    const found = users.filter((u) => nameKey(String(u.name)) === nameKey(name));
+    return found.length === 1 ? found[0] : null;
+  };
+  for (const p of after.team) {
+    if (was.has(key(p)) || !p.role) continue;
+    const user = matchUser(p.name);
+    if (user && (user.title ?? "") !== p.role) {
+      await ctx.db.patch(user._id, { title: p.role });
+      notes.push(`Hub profile: ${p.name} is now ${p.role}`);
+      await logAudit(ctx, { actor: "Website sync", action: "profile.title_synced", targetType: "user", targetId: String(user.email ?? user._id), detail: `${user.title ?? "—"} → ${p.role}` });
+    }
+    const jd = roleForTitle(p.role);
+    if (!jd.exact && !findPosition(p.role) && !before.team.some((q) => nameKey(q.role) === nameKey(p.role))) {
+      notes.push(`New role: ${p.role} (job description starts from ${jd.role.title}; review it)`);
+      await ctx.db.insert("notifications", {
+        title: `New role on the website: ${p.role}`,
+        body: `${p.name} is listed as ${p.role}. The Hub has no job description written for this title yet, so it uses the ${jd.role.title} one, retitled. Open Job descriptions to review it.`,
+        kind: "reminder", link: "/library", audienceRole: "admin", readBy: [], createdAt: now,
+      });
+    }
+  }
+  const stillListed = new Set(after.team.map((p) => nameKey(p.name)));
+  for (const p of before.team) {
+    if (stillListed.has(nameKey(p.name))) continue;
+    const user = matchUser(p.name);
+    if (!user) continue;
+    notes.push(`${p.name} is no longer on the website`);
+    await ctx.db.insert("notifications", {
+      title: `${p.name} was taken off the website`,
+      body: `${p.name} (${p.role || "no role"}) no longer appears on the website's team page but still has Hub access. If they have left, end their access in People; if not, nothing to do.`,
+      kind: "reminder", link: "/people", audienceRole: "admin", readBy: [], createdAt: now,
+    });
+  }
+  return notes;
+}
+
 export const store = internalMutation({
   args: { facts: v.any() },
-  handler: async (ctx, { facts }) => {
+  handler: async (ctx, { facts: incoming }) => {
     const now = Date.now();
-    const hash = fnv(JSON.stringify(facts));
+    const hash = fnv(JSON.stringify(incoming));
     const row = await ctx.db.query("orgFacts").withIndex("by_key", (q) => q.eq("key", "current")).first();
     if (!row) {
-      await ctx.db.insert("orgFacts", { key: "current", facts, hash, syncedAt: now, changedAt: now, changes: [{ at: now, summary: "First reading from the website." }] });
+      await ctx.db.insert("orgFacts", { key: "current", facts: { ...incoming, history: [] }, hash, syncedAt: now, changedAt: now, changes: [{ at: now, summary: "First reading from the website." }] });
       return;
     }
     if (row.hash === hash) {
-      await ctx.db.patch(row._id, { syncedAt: now, lastError: undefined });
+      await ctx.db.patch(row._id, { syncedAt: now, lastError: undefined, queuedAt: undefined });
       return;
     }
-    const summary = describe(row.facts as OrgFacts, facts as OrgFacts);
+    const facts: OrgFacts = { ...(incoming as OrgFacts), history: mergeHistory(row.facts as OrgFacts, incoming as OrgFacts) };
+    const summary = describe(row.facts as OrgFacts, facts);
+    summary.push(...(await followTeamChanges(ctx, row.facts as OrgFacts, facts, now)));
     // Refresh the branded Word file of every document whose wording just changed.
     const docs = await ctx.db.query("documents").take(3000);
     let refreshed = 0;
@@ -113,7 +183,7 @@ export const store = internalMutation({
       refreshed++;
     }
     if (refreshed) summary.push(`${refreshed} Word ${refreshed === 1 ? "file" : "files"} refreshed`);
-    await ctx.db.patch(row._id, { facts, hash, syncedAt: now, changedAt: now, lastError: undefined, changes: [...summary.map((s) => ({ at: now, summary: s })), ...row.changes].slice(0, 100) });
+    await ctx.db.patch(row._id, { facts, hash, syncedAt: now, changedAt: now, lastError: undefined, queuedAt: undefined, changes: [...summary.map((s) => ({ at: now, summary: s })), ...row.changes].slice(0, 100) });
     await logAudit(ctx, { actor: "Website sync", action: "org.synced", targetType: "organisation", targetId: "website", detail: summary.join("; ").slice(0, 500) });
     await ctx.db.insert("notifications", {
       title: "Documents updated from the website",

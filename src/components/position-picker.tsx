@@ -24,9 +24,11 @@ export function PositionPicker({
   const chart = useQuery(api.knowledge.positions);
   const departments = useQuery(api.departments.list);
   const known = new Set(POSITION_GROUPS.flatMap((g) => g.positions.map((p) => p.title.toLowerCase())));
-  const chartExtras = (chart ?? [])
-    .map((p: { title: string }) => p.title)
-    .filter((t: string) => t && !known.has(t.toLowerCase()));
+  const site = useQuery(api.orgSync.facts);
+  const chartExtras = [...new Set<string>([
+    ...(chart ?? []).map((p: { title: string }) => p.title),
+    ...(site?.team ?? []).map((p) => p.role),
+  ])].filter((t: string) => t && !known.has(t.toLowerCase()));
   const inList = !value || known.has(value.trim().toLowerCase()) || chartExtras.some((t: string) => t.toLowerCase() === value.trim().toLowerCase());
   const [custom, setCustom] = useState(!inList);
 
@@ -64,7 +66,7 @@ export function PositionPicker({
           </optgroup>
         ))}
         {chartExtras.length > 0 && (
-          <optgroup label="From your organisation chart">
+          <optgroup label="From your organisation chart and website">
             {chartExtras.map((t: string) => <option key={t} value={t}>{t}</option>)}
           </optgroup>
         )}

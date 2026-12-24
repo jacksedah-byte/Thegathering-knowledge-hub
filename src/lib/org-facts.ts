@@ -38,6 +38,8 @@ export type OrgFacts = {
   platforms: { title: string; summary: string; state?: string }[];
   experiences: { title: string; date?: string }[];
   figures: { value: string; label: string }[];
+  /** Everyone the website has listed before, with the role they held then. Kept by the Hub, not sent by the website. */
+  history?: { name: string; role: string }[];
 };
 
 /** What the library documents were written with. When the website differs, the website wins. */
@@ -170,6 +172,15 @@ export function applyOrgFacts(content: string, ref: string | undefined, facts: O
   for (const b of BASELINE.team) {
     const now = holder(facts, b.role);
     if (now && now.name !== b.name) out = out.split(b.name).join(now.name);
+  }
+  // Anyone the website listed before who is no longer on it: where their role now has a new holder,
+  // the new holder's name replaces theirs. Someone still listed (even in another role) keeps their name.
+  const onSite = new Set(facts.team.map((p) => norm(p.name)));
+  const baseline = new Set(BASELINE.team.map((b) => norm(b.name)));
+  for (const past of facts.history ?? []) {
+    if (!past.name || !past.role || past.name.length < 4 || onSite.has(norm(past.name)) || baseline.has(norm(past.name))) continue;
+    const now = holder(facts, past.role);
+    if (now && norm(now.name) !== norm(past.name)) out = out.split(past.name).join(now.name);
   }
   if (o.email && o.email !== BASELINE.email) out = out.split(BASELINE.email).join(o.email);
   if (o.partnershipsEmail && o.partnershipsEmail !== BASELINE.partnershipsEmail) out = out.split(BASELINE.partnershipsEmail).join(o.partnershipsEmail);
