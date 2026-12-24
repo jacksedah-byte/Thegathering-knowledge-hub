@@ -13,10 +13,11 @@ import {
 } from "./_generated/server";
 import { canEditDocument, canReadDocument, getViewer, logAudit, type Viewer } from "./access";
 import { brandedEmail, sendEmail, siteUrl } from "./emails";
-import { fillFields, findFields, identityValues } from "../lib/merge-fields";
+import { autoValues, fillFields, findFields, identityValues } from "../lib/merge-fields";
 import { packForCapacity, ROLE_PACK_BY_KEY } from "../lib/role-packs";
 import { applyOrgFacts } from "../lib/org-facts";
 import { currentFacts } from "./orgSync";
+import { signedPerson } from "./signerFacts";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -65,6 +66,26 @@ function signerShape(s: Doc<"signatureSigners">, withSignature: boolean) {
 /* ------------------------------------------------------------------ */
 /* Sending                                                             */
 /* ------------------------------------------------------------------ */
+
+/**
+ * For the Send for signature dialog: when each person signed their NDA and their
+ * reference code, so start dates and codes in the document fill themselves in.
+ */
+export const personFacts = query({
+  args: { emails: v.array(v.string()) },
+  handler: async (ctx, { emails }) => {
+    const viewer = await getViewer(ctx);
+    if (!viewer) return {};
+    const out: Record<string, { ndaSignedAt: number | null; code: string }> = {};
+    for (const raw of emails.slice(0, 20)) {
+      const email = raw.trim().toLowerCase();
+      if (!EMAIL_RE.test(email)) continue;
+      const facts = await signedPerson(ctx, email);
+      out[email] = { ndaSignedAt: facts.ndaSignedAt, code: facts.code };
+    }
+    return out;
+  },
+});
 
 export const create = mutation({
   args: {
@@ -116,6 +137,12 @@ export const create = mutation({
       signers: signers.map((s) => ({ name: s.name, email: s.email, title: s.capacity ?? "" })),
     });
     for (const [key, value] of Object.entries(identity)) values[key] = value;
+    // Start dates and reference codes that follow from each signer's NDA, where the sender left them blank.
+    const known = await Promise.all(signers.map(async (s) => ({ name: s.name, email: s.email, title: s.capacity ?? "", ...(await signedPerson(ctx, s.email)) })));
+    const fromNda = autoValues(fields.filter((f) => f.role === "ndaDate" || f.role === "reference"), {
+      signers: known.map((k) => ({ name: k.name, email: k.email, title: k.title, ndaSignedAt: k.ndaSignedAt, code: k.code })),
+    });
+    for (const [key, value] of Object.entries(fromNda)) if (!(values[key] ?? "").trim()) values[key] = value;
 
     const labels = new Map(fields.map((f) => [f.key, f.label]));
     const filled = Object.entries(values)

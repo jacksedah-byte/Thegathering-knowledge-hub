@@ -264,6 +264,19 @@ const schema = defineSchema(
       changes: v.array(v.object({ at: v.number(), summary: v.string() })),
     }).index("by_key", ["key"]),
 
+    /** A member's own signature, saved once and used whenever they sign. Stored as clean ink on a transparent background. */
+    savedSignatures: defineTable({
+      userId: v.id("users"),
+      email: v.string(),
+      /** PNG data URL: the ink only, background removed, cropped tight. */
+      image: v.string(),
+      width: v.number(),
+      height: v.number(),
+      updatedAt: v.number(),
+    })
+      .index("by_user", ["userId"])
+      .index("by_email", ["email"]),
+
     /** The documents sent to someone after they signed the NDA, as one pack for their role. */
     starterPacks: defineTable({
       email: v.string(),

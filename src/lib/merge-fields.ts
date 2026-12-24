@@ -14,7 +14,7 @@
  * (to freeze the filled text everyone signs).
  */
 
-export type FieldRole = "name" | "firstName" | "nameTitle" | "email" | "title" | "date" | "signingDate" | "year";
+export type FieldRole = "name" | "firstName" | "nameTitle" | "email" | "title" | "date" | "signingDate" | "year" | "ndaDate" | "reference";
 export type FieldParty = { who: "sender" } | { who: "signer"; index: number };
 
 export type MergeField = {
@@ -106,6 +106,10 @@ const TITLE = /^(title|job title|role title|position|designation|role|capacity|r
 const EMAIL = /^(email|e-mail|email address|e-mail address)$/;
 const DOC_DATE = /^(date|today'?s date|effective date|date of this (agreement|letter|form))$/;
 const SIGNING_DATE = /^(date signed|date of signing|signature date|signed on|day signed)$/;
+/** Dates that follow from the day the person signed their non-disclosure agreement. */
+const NDA_DATE = /^(start date|commencement date|date of commencement|engagement start date|engagement date|date of engagement|date of appointment|appointment date|onboarding date|nda date|nda signed|date nda signed|date of (the )?(nda|non-disclosure agreement|confidentiality agreement)( signed)?|date the (nda|non-disclosure agreement|confidentiality agreement) was signed)$/;
+/** A person's own reference code on their documents. */
+const REFERENCE = /^(reference|ref|ref\.? no\.?|reference (number|no\.?|code)|member (id|number|no\.?|code)|staff (id|number|no\.?|code)|personnel (number|code)|engagement (code|reference|number)|appointment (reference|number|code)|letter reference|your reference)$/;
 
 function roleOf(base: string): FieldRole | undefined {
   if (NAME.test(base)) return "name";
@@ -114,6 +118,8 @@ function roleOf(base: string): FieldRole | undefined {
   if (EMAIL.test(base)) return "email";
   if (TITLE.test(base)) return "title";
   if (SIGNING_DATE.test(base)) return "signingDate";
+  if (NDA_DATE.test(base)) return "ndaDate";
+  if (REFERENCE.test(base)) return "reference";
   if (DOC_DATE.test(base)) return "date";
   if (base === "year") return "year";
   return undefined;
@@ -338,7 +344,7 @@ function scan(raw: string): Scan {
   // Ungrouped blanks: the first name, email and title blanks are the first signer's.
   for (const f of ordered) {
     if (f.party || f.kind !== "blank") continue;
-    if ((f.role === "name" || f.role === "email" || f.role === "title" || f.role === "nameTitle" || f.role === "firstName") && /#0$/.test(f.key)) f.party = { who: "signer", index: 0 };
+    if ((f.role === "name" || f.role === "email" || f.role === "title" || f.role === "nameTitle" || f.role === "firstName" || f.role === "ndaDate" || f.role === "reference") && /#0$/.test(f.key)) f.party = { who: "signer", index: 0 };
   }
   // A date in a signer's column or block is the date they sign; a date "Signature: [ ]" is followed by is too.
   for (const f of ordered) {
@@ -387,7 +393,15 @@ export function todayLong(now: number = Date.now()) {
   return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Nairobi" }).format(new Date(now));
 }
 
-export type KnownPerson = { name?: string; email?: string; title?: string };
+export type KnownPerson = {
+  name?: string;
+  email?: string;
+  title?: string;
+  /** When this person signed their non-disclosure and confidentiality agreement, if they have. */
+  ndaSignedAt?: number | null;
+  /** This person's reference code on their documents (see lib/person-code). */
+  code?: string;
+};
 
 /** The person a blank belongs to, if any. */
 function personFor(f: MergeField, signers: KnownPerson[], sender: KnownPerson) {
@@ -424,6 +438,9 @@ export function autoValues(
       case "nameTitle": value = [name, title].filter(Boolean).join(", "); break;
       case "email": value = person?.email?.trim() ?? ""; break;
       case "title": value = title; break;
+      // Only filled when it is known: a start date is never guessed as today.
+      case "ndaDate": value = person?.ndaSignedAt ? todayLong(person.ndaSignedAt) : ""; break;
+      case "reference": value = person?.code ?? ""; break;
     }
     if (value) out[f.key] = value;
   }

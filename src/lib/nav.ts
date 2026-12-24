@@ -1,6 +1,6 @@
 /** The sidebar map of the Hub. Each role sees only the areas that concern it. */
 import type { LucideIcon } from "lucide-react";
-import {
+import { FileSignature,
   BookOpen,
   CalendarDays,
   ClipboardList,
@@ -65,6 +65,7 @@ const ALL_GROUPS: NavGroup[] = [
   {
     title: "Documents & records",
     items: [
+      { href: "/my-documents", label: "My documents", icon: FileSignature, hint: "To sign and read for your role" },
       { href: "/documents", label: "Documents", icon: FileStack, hint: "Every record" },
       { href: "/library", label: "Library & packs", icon: Library, hint: "Send a pack" },
       { href: "/signatures", label: "Signatures", icon: PenLine, hint: "Sign and send" },

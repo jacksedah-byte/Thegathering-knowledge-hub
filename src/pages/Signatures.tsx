@@ -8,6 +8,7 @@ import { AppShell } from "@/components/app-shell";
 import { OpenChip, PageHeader } from "@/components/institutional";
 import { RequestStatus, SignedCopy, SignerStatus } from "@/components/signatures";
 import { SentEmailsPanel, StartersPanel } from "@/components/starters";
+import { CompanySignaturesPanel, WaitingForMePanel } from "@/components/my-signing";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -52,6 +53,9 @@ export default function SignaturesPage() {
         title="Signatures"
         description="Every document sent for signature, the people who have signed the NDA and are ready for their role's documents, and a record of every email sent. To send a document, open it in the library and choose Send for signature."
       />
+
+      <WaitingForMePanel />
+      <CompanySignaturesPanel />
 
       <div className="mt-7 flex flex-col gap-3 border-b border-border sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-wrap gap-1">

@@ -19,6 +19,8 @@ export function fillForPerson(raw: string, person: PersonDetails, sender?: Known
     name: (person.name ?? "").trim(),
     email: person.email?.trim() ?? "",
     title: (person.title ?? "").trim(),
+    ndaSignedAt: person.ndaSignedAt ?? null,
+    code: person.code ?? "",
   };
   const fields = findFields(raw);
   const values = {

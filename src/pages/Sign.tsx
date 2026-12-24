@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import { api } from "@/convex/_generated/api";
 import { LogoHorizontal } from "@/components/brand";
 import { SignaturePad, SignedCopy } from "@/components/signatures";
+import { SignatureUpload } from "@/components/signature-upload";
+import type { InkResult } from "@/lib/signature-ink";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,8 +23,16 @@ export default function SignPage() {
   const sign = useMutation(api.signing.sign);
   const decline = useMutation(api.signing.decline);
 
-  const [mode, setMode] = useState<"draw" | "type">("draw");
+  const [mode, setMode] = useState<"draw" | "type" | "upload" | "saved">("draw");
   const [drawn, setDrawn] = useState("");
+  const [uploaded, setUploaded] = useState<InkResult | null>(null);
+  // A member signed in to the Hub with a saved signature can use it in one click.
+  const saved = useQuery(api.savedSignatures.mine);
+  const savedFits = !!saved && !!data && saved.email === data.me.email.trim().toLowerCase();
+  useEffect(() => {
+    if (savedFits) setMode((m) => (m === "draw" ? "saved" : m));
+  }, [savedFits]);
+  const image = mode === "draw" ? drawn : mode === "upload" ? uploaded?.image ?? "" : mode === "saved" ? saved?.image ?? "" : "";
   const [nameDraft, setName] = useState<string | null>(null);
   const name = nameDraft ?? data?.me.name ?? "";
   const [agree, setAgree] = useState(false);
@@ -77,10 +87,10 @@ export default function SignPage() {
           <div className="border-t-[3px] border-green bg-card p-6 shadow-sm sm:p-8">
             <p className="eyebrow text-[#1A8F52]">Your signature</p>
             <h2 className="mt-1 text-xl font-bold text-navy">Sign this document</h2>
-            <p className="mt-2 text-[0.8rem] leading-6 text-muted-foreground">Read the whole document above first. Then draw your signature or type your name.</p>
+            <p className="mt-2 text-[0.8rem] leading-6 text-muted-foreground">Read the whole document above first. Then draw your signature, upload a photo of it, or type your name.</p>
 
             <div className="mt-5 inline-flex border border-border" role="tablist" aria-label="How to sign">
-              {(["draw", "type"] as const).map((m) => (
+              {([...(savedFits ? ["saved"] : []), "draw", "upload", "type"] as const as ("draw" | "type" | "upload" | "saved")[]).map((m) => (
                 <button
                   key={m}
                   type="button"
@@ -89,7 +99,7 @@ export default function SignPage() {
                   onClick={() => setMode(m)}
                   className={cn("cursor-pointer px-4 py-2 font-display text-[0.72rem] font-semibold", mode === m ? "bg-navy text-paper" : "bg-card text-navy hover:bg-muted")}
                 >
-                  {m === "draw" ? "Draw my signature" : "Type my name"}
+                  {m === "saved" ? "Use my saved signature" : m === "draw" ? "Draw" : m === "upload" ? "Upload a photo" : "Type my name"}
                 </button>
               ))}
             </div>
@@ -98,6 +108,13 @@ export default function SignPage() {
               <div>
                 {mode === "draw" ? (
                   <SignaturePad onChange={setDrawn} />
+                ) : mode === "upload" ? (
+                  <SignatureUpload value={uploaded} onChange={setUploaded} name={name} />
+                ) : mode === "saved" && saved ? (
+                  <div className="doc-surface flex h-40 flex-col justify-end border border-navy/30 bg-white px-5 pb-3">
+                    <div className="flex h-[92px] items-end"><img src={saved.image} alt="Your saved signature" className="max-h-[84px] max-w-full object-contain mix-blend-multiply" style={{ marginBottom: -10 }} /></div>
+                    <div className="border-t border-navy/70 pt-1 text-[0.66rem] text-muted-foreground">{name} · saved signature</div>
+                  </div>
                 ) : (
                   <div className="doc-surface flex h-40 items-center border border-navy/30 bg-white px-5">
                     <span style={{ fontFamily: "\"Caveat\", cursive" }} className="truncate font-semibold text-[2.6rem] text-deep-navy">{name || "Your name"}</span>
@@ -114,7 +131,7 @@ export default function SignPage() {
                   I have read this document, and I agree to sign it electronically. My electronic signature has the same intent as my handwritten one.
                 </label>
                 <Button
-                  disabled={busy || !agree || name.trim().length < 2 || (mode === "draw" && !drawn)}
+                  disabled={busy || !agree || name.trim().length < 2 || (mode !== "type" && !image)}
                   className="h-11 w-full cursor-pointer rounded-none bg-navy font-display text-[0.8rem] font-semibold text-paper hover:bg-deep-navy"
                   onClick={async () => {
                     setBusy(true);
@@ -122,8 +139,9 @@ export default function SignPage() {
                       const res = await sign({
                         token,
                         signedName: name,
-                        signatureType: mode === "draw" ? "drawn" : "typed",
-                        signatureData: mode === "draw" ? drawn : undefined,
+                        // A drawn, uploaded or saved signature is stored the same way: ink on a transparent background.
+                        signatureType: mode === "type" ? "typed" : "drawn",
+                        signatureData: mode === "type" ? undefined : image,
                         agree,
                         userAgent: navigator.userAgent,
                       });
