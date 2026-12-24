@@ -138,7 +138,10 @@ export const create = mutation({
     });
     for (const [key, value] of Object.entries(identity)) values[key] = value;
     // Start dates and reference codes that follow from each signer's NDA, where the sender left them blank.
-    const known = await Promise.all(signers.map(async (s) => ({ name: s.name, email: s.email, title: s.capacity ?? "", ...(await signedPerson(ctx, s.email)) })));
+    const known = await Promise.all(signers.map(async (s) => {
+      const facts = await signedPerson(ctx, s.email);
+      return { name: s.name, email: s.email, title: s.capacity ?? "", ndaSignedAt: facts.ndaSignedAt, code: facts.code };
+    }));
     const fromNda = autoValues(fields.filter((f) => f.role === "ndaDate" || f.role === "reference"), {
       signers: known.map((k) => ({ name: k.name, email: k.email, title: k.title, ndaSignedAt: k.ndaSignedAt, code: k.code })),
     });
