@@ -144,6 +144,10 @@ export const invite = mutation({
     if (args.sendEmail !== false) {
       await ctx.scheduler.runAfter(0, internal.invitations.sendEmail, { id });
     }
+    // A company address gets its role's documents to read and sign straight away, with a deadline.
+    if (!external) {
+      await ctx.scheduler.runAfter(5_000, internal.joining.autoPack, { email, name: args.name?.trim() || undefined, title: args.title?.trim() || undefined, inviterId: admin.userId });
+    }
     return { id };
   },
 });

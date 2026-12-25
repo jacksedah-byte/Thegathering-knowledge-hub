@@ -9,6 +9,7 @@ import { OpenChip, PageHeader } from "@/components/institutional";
 import { RequestStatus, SignedCopy, SignerStatus } from "@/components/signatures";
 import { SentEmailsPanel, StartersPanel } from "@/components/starters";
 import { CompanySignaturesPanel, WaitingForMePanel } from "@/components/my-signing";
+import { JoiningDeadlinesPanel } from "@/components/joining-panel";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -55,6 +56,7 @@ export default function SignaturesPage() {
       />
 
       <WaitingForMePanel />
+      <JoiningDeadlinesPanel />
       <CompanySignaturesPanel />
 
       <div className="mt-7 flex flex-col gap-3 border-b border-border sm:flex-row sm:items-end sm:justify-between">

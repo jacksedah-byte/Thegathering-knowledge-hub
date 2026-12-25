@@ -266,6 +266,9 @@ const schema = defineSchema(
       queuedAt: v.optional(v.number()),
     }).index("by_key", ["key"]),
 
+    /** Hub-wide settings kept as simple key/value pairs (e.g. days new members have to sign). */
+    hubSettings: defineTable({ key: v.string(), value: v.any(), updatedAt: v.number(), updatedBy: v.optional(v.string()) }).index("by_key", ["key"]),
+
     /** A member's own signature, saved once and used whenever they sign. Stored as clean ink on a transparent background. */
     savedSignatures: defineTable({
       userId: v.id("users"),
@@ -287,6 +290,18 @@ const schema = defineSchema(
       sentAt: v.number(),
       sentBy: v.string(),
       documents: v.array(v.object({ ref: v.string(), title: v.string(), action: v.union(v.literal("sign"), v.literal("read")) })),
+      /** Everything to sign must be signed by this time, or the person's Hub access is paused. */
+      dueAt: v.optional(v.number()),
+      /** Sent by the Hub itself when the person's company address joined. */
+      auto: v.optional(v.boolean()),
+      /** When the last document to sign came back signed. */
+      completedAt: v.optional(v.number()),
+      /** When access was paused for missing the deadline. */
+      onHoldAt: v.optional(v.number()),
+      /** Reminders already sent, as days before the deadline (3, 1, 0). */
+      reminders: v.optional(v.array(v.number())),
+      /** Who last gave more time. */
+      extendedBy: v.optional(v.string()),
     }).index("by_email", ["email"]),
 
     /** Access levels: what each role may read, edit and delete at each classification. */

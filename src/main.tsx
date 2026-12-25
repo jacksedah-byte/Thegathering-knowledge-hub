@@ -30,6 +30,7 @@ const Templates = lazy(() => import("./pages/Templates.tsx"));
 const Archives = lazy(() => import("./pages/Archives.tsx"));
 const Workspace = lazy(() => import("./pages/Workspace.tsx"));
 const MyDocuments = lazy(() => import("./pages/MyDocuments.tsx"));
+const Welcome = lazy(() => import("./pages/Welcome.tsx"));
 const Guide = lazy(() => import("./pages/Guide.tsx"));
 const GetApp = lazy(() => import("./pages/GetApp.tsx").then((m) => ({ default: m.GetAppPage })));
 const Offline = lazy(() => import("./pages/Offline.tsx"));
@@ -334,6 +335,14 @@ createRoot(document.getElementById("root")!).render(
                     description="Archived institutional records remain discoverable to authorised members."
                   >
                     <Archives />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/welcome"
+                element={
+                  <RequireAuth title="Sign in to see your welcome guide" description="What to read and sign before you start, and why it matters.">
+                    <Welcome />
                   </RequireAuth>
                 }
               />

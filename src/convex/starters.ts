@@ -1,6 +1,9 @@
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { internalAction, mutation, query } from "./_generated/server";
+import type { MutationCtx } from "./_generated/server";
+import { isOrgEmail, ORG_DOMAIN } from "./orgDomain";
+import { joiningDays } from "./joining";
 import type { Doc, Id } from "./_generated/dataModel";
 import { getViewer, logAudit } from "./access";
 import { brandedEmail, sendEmail, siteUrl } from "./emails";
@@ -114,6 +117,114 @@ export const itemsForRole = query({
 });
 
 /** Sends one email with everything chosen: signing links for documents to sign, reading links for the rest. */
+/** Who a pack comes from: a team member, or the Hub itself when it is sent automatically. */
+export type PackSender = { name: string; title: string; userId: Id<"users"> };
+
+/**
+ * Builds a starter pack for one person: a signing request for each document to sign (filled in with
+ * their details) and a personal reading link for the rest, then emails it. Used by Send pack and by
+ * the automatic pack a new company address receives (joining.ts).
+ */
+export async function createStarterPack(
+  ctx: MutationCtx,
+  a: { name: string; email: string; pack: RolePack; documentIds: Id<"documents">[]; message?: string; days: number; sender: PackSender; dueAt?: number; auto?: boolean; skipAccessCheck?: boolean },
+) {
+  const { pack, sender: from } = a;
+  const name = a.name.trim();
+  const email = a.email.trim().toLowerCase();
+  const ids = [...new Set(a.documentIds)];
+  const days = Math.min(Math.max(Math.round(a.days), 1), 90);
+  const now = Date.now();
+  const toSign: { title: string; ref: string; url: string; signerId: Id<"signatureSigners"> }[] = [];
+  const toRead: { title: string; ref: string; url: string }[] = [];
+  const site = siteUrl();
+  const facts = await currentFacts(ctx);
+  // The details this person gave when they signed (their signed name, role and
+  // signing date) are used in every document in the pack.
+  const signed = await signedPerson(ctx, email);
+  const who = {
+    name: signed.name || name,
+    email,
+    title: signed.title || pack.label,
+    // Start dates and reference codes on their documents follow from their NDA.
+    ndaSignedAt: signed.ndaSignedAt,
+    code: signed.code,
+  };
+  const sender = { name: from.name, title: from.title || "" };
+  const fromEmail = (await ctx.db.get(from.userId))?.email ?? undefined;
+  for (const id of ids) {
+    const doc = a.skipAccessCheck ? await ctx.db.get(id) : (await canShare(ctx, id)).doc;
+    if (!doc) continue;
+    if (needsSignature(doc) && (doc.content ?? "").trim()) {
+      const original = applyOrgFacts((doc.content ?? "").trim(), doc.ref, facts);
+      const fields = findFields(original);
+      // A person's own name, email and role always come from the person, not typed text.
+      const values = {
+        ...autoValues(fields, { signers: [who], sender }),
+        ...identityValues(fields, { signers: [{ name: who.name, email: who.email, title: who.title }], sender }),
+      };
+      const labels = new Map(fields.map((f) => [f.key, f.label]));
+      const content = fillFields(original, values);
+      const requestId = await ctx.db.insert("signatureRequests", {
+        documentId: doc._id,
+        documentRef: doc.ref,
+        documentTitle: doc.title,
+        version: doc.version,
+        contentSnapshot: content,
+        contentHash: hashContent(content),
+        message: a.message?.trim() || undefined,
+        createdBy: from.name,
+        createdById: from.userId,
+        createdByEmail: fromEmail,
+        createdAt: now,
+        status: "pending",
+        fields: Object.entries(values).filter(([k]) => labels.has(k)).map(([k, value]) => ({ label: labels.get(k)!, value })),
+      });
+      const t = newToken();
+      const signerId = await ctx.db.insert("signatureSigners", { requestId, name, email, capacity: pack.label, roleKey: pack.key, order: 1, token: t, status: "pending" });
+      toSign.push({ title: doc.title, ref: doc.ref, url: `${site}/sign/${t}`, signerId });
+    } else {
+      const t = token();
+      const base = applyOrgFacts((doc.content ?? "").trim(), doc.ref, facts);
+      const filledContent = base
+        ? fillForPerson(base, { ...who, signedAt: signed.signedDates[doc.ref] ?? null }, sender)
+        : undefined;
+      await ctx.db.insert("shareLinks", {
+        documentId: doc._id,
+        token: t,
+        label: `${pack.label} starter pack for ${name}`,
+        recipientEmail: email,
+        expiresAt: now + days * 86_400_000,
+        revoked: false,
+        createdBy: from.name,
+        createdById: from.userId,
+        createdAt: now,
+        views: 0,
+        ...(filledContent ? { filledContent, filledFor: email, filledAt: now } : {}),
+      });
+      await event(ctx, doc._id, "email", `Sent to ${name} (${email}) in the ${pack.label} starter pack; link expires in ${days} days`, from.name);
+      toRead.push({ title: doc.title, ref: doc.ref, url: `${site}/s/${t}` });
+    }
+  }
+  const documents = [...toSign.map((d) => ({ ref: d.ref, title: d.title, action: "sign" as const })), ...toRead.map((d) => ({ ref: d.ref, title: d.title, action: "read" as const }))];
+  await ctx.db.insert("starterPacks", { email, name, roleKey: pack.key, sentAt: now, sentBy: from.name, documents, dueAt: a.dueAt, auto: a.auto || undefined });
+  await logAudit(ctx, { actor: from.name, actorId: from.userId, action: a.auto ? "starter.pack_auto" : "starter.pack_sent", targetType: "person", targetId: email, detail: `${pack.label}: ${toSign.length} to sign, ${toRead.length} to read${a.dueAt ? `; sign by ${new Date(a.dueAt).toISOString().slice(0, 10)}` : ""}` });
+  await ctx.scheduler.runAfter(0, internal.starters.email, {
+    name,
+    email,
+    role: pack.label,
+    sender: from.name,
+    senderId: from.userId,
+    message: a.message?.trim().slice(0, 1500) || undefined,
+    days,
+    dueAt: a.dueAt,
+    auto: a.auto || undefined,
+    toSign: toSign.map(({ title, ref, url, signerId }) => ({ title, ref, url, signerId })),
+    toRead,
+  });
+  return { toSign: toSign.length, toRead: toRead.length };
+}
+
 export const send = mutation({
   args: {
     name: v.string(),
@@ -131,95 +242,19 @@ export const send = mutation({
     const name = a.name.trim();
     const email = a.email.trim().toLowerCase();
     if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Check the person's name and email.");
+    // Documents to sign go to the person's company address only, never a personal one.
+    if (!isOrgEmail(email)) {
+      throw new Error(`Starter packs go to the person's company address (@${ORG_DOMAIN}). Invite them to the Hub with that address and their pack is sent to it automatically.`);
+    }
     const ids = [...new Set(a.documentIds)];
     if (ids.length === 0) throw new Error("Choose at least one document.");
     if (ids.length > 40) throw new Error("Send up to 40 documents at a time.");
-    const days = Math.min(Math.max(Math.round(a.days), 1), 90);
-    const now = Date.now();
-    const toSign: { title: string; ref: string; url: string; signerId: Id<"signatureSigners"> }[] = [];
-    const toRead: { title: string; ref: string; url: string }[] = [];
-    const site = siteUrl();
-    const facts = await currentFacts(ctx);
-    // The details this person gave when they signed (their signed name, role and
-    // signing date) are used in every document in the pack.
-    const signed = await signedPerson(ctx, email);
-    const who = {
-      name: signed.name || name,
-      email,
-      title: signed.title || pack.label,
-      // Start dates and reference codes on their documents follow from their NDA.
-      ndaSignedAt: signed.ndaSignedAt,
-      code: signed.code,
-    };
-    const sender = { name: viewer.name, title: viewer.title || "" };
-    for (const id of ids) {
-      const { doc } = await canShare(ctx, id);
-      if (needsSignature(doc) && (doc.content ?? "").trim()) {
-        const original = applyOrgFacts((doc.content ?? "").trim(), doc.ref, facts);
-        const fields = findFields(original);
-        // A person's own name, email and role always come from the person, not typed text.
-        const values = {
-          ...autoValues(fields, { signers: [who], sender }),
-          ...identityValues(fields, { signers: [{ name: who.name, email: who.email, title: who.title }], sender }),
-        };
-        const labels = new Map(fields.map((f) => [f.key, f.label]));
-        const content = fillFields(original, values);
-        const requestId = await ctx.db.insert("signatureRequests", {
-          documentId: doc._id,
-          documentRef: doc.ref,
-          documentTitle: doc.title,
-          version: doc.version,
-          contentSnapshot: content,
-          contentHash: hashContent(content),
-          message: a.message?.trim() || undefined,
-          createdBy: viewer.name,
-          createdById: viewer.userId,
-          createdByEmail: (await ctx.db.get(viewer.userId))?.email ?? undefined,
-          createdAt: now,
-          status: "pending",
-          fields: Object.entries(values).filter(([k]) => labels.has(k)).map(([k, value]) => ({ label: labels.get(k)!, value })),
-        });
-        const t = newToken();
-        const signerId = await ctx.db.insert("signatureSigners", { requestId, name, email, capacity: pack.label, roleKey: pack.key, order: 1, token: t, status: "pending" });
-        toSign.push({ title: doc.title, ref: doc.ref, url: `${site}/sign/${t}`, signerId });
-      } else {
-        const t = token();
-        const base = applyOrgFacts((doc.content ?? "").trim(), doc.ref, facts);
-        const filledContent = base
-          ? fillForPerson(base, { ...who, signedAt: signed.signedDates[doc.ref] ?? null }, sender)
-          : undefined;
-        await ctx.db.insert("shareLinks", {
-          documentId: doc._id,
-          token: t,
-          label: `${pack.label} starter pack for ${name}`,
-          recipientEmail: email,
-          expiresAt: now + days * 86_400_000,
-          revoked: false,
-          createdBy: viewer.name,
-          createdById: viewer.userId,
-          createdAt: now,
-          views: 0,
-          ...(filledContent ? { filledContent, filledFor: email, filledAt: now } : {}),
-        });
-        await event(ctx, doc._id, "email", `Sent to ${name} (${email}) in the ${pack.label} starter pack; link expires in ${days} days`, viewer.name);
-        toRead.push({ title: doc.title, ref: doc.ref, url: `${site}/s/${t}` });
-      }
-    }
-    const documents = [...toSign.map((d) => ({ ref: d.ref, title: d.title, action: "sign" as const })), ...toRead.map((d) => ({ ref: d.ref, title: d.title, action: "read" as const }))];
-    await ctx.db.insert("starterPacks", { email, name, roleKey: pack.key, sentAt: now, sentBy: viewer.name, documents });
-    await logAudit(ctx, { actor: viewer.name, actorId: viewer.userId, action: "starter.pack_sent", targetType: "person", targetId: email, detail: `${pack.label}: ${toSign.length} to sign, ${toRead.length} to read` });
-    await ctx.scheduler.runAfter(0, internal.starters.email, {
-      name,
-      email,
-      role: pack.label,
-      sender: viewer.name,
-      senderId: viewer.userId,
-      message: a.message?.trim().slice(0, 1500) || undefined,
-      days,
-      toSign: toSign.map(({ title, ref, url, signerId }) => ({ title, ref, url, signerId })),
-      toRead,
+    const signingDays = await joiningDays(ctx);
+    return await createStarterPack(ctx, {
+      name, email, pack, documentIds: ids, message: a.message, days: a.days,
+      sender: { name: viewer.name, title: viewer.title, userId: viewer.userId },
+      dueAt: Date.now() + signingDays * 86_400_000,
     });
-    return { toSign: toSign.length, toRead: toRead.length };
   },
 });
 
@@ -234,19 +269,25 @@ export const email = internalAction({
     senderId: v.id("users"),
     message: v.optional(v.string()),
     days: v.number(),
+    dueAt: v.optional(v.number()),
+    auto: v.optional(v.boolean()),
     toSign: v.array(v.object({ title: v.string(), ref: v.string(), url: v.string(), signerId: v.id("signatureSigners") })),
     toRead: v.array(link),
   },
   handler: async (ctx, a) => {
     const subject = `Your ${a.role} documents from The Gathering & Co.`;
+    const due = a.dueAt ? new Date(a.dueAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Nairobi" }) : null;
     const paragraphs = [
       `Hello ${a.name},`,
-      `Thank you for signing the NDA. ${a.sender} has put together everything you need for your role as ${a.role}, all in one place.`,
+      a.auto
+        ? `Welcome to The Gathering & Co. Now that your company email is set up, here is everything you need for your role as ${a.role}, all in one place.`
+        : `${a.sender} has put together everything you need for your role as ${a.role}, all in one place.`,
       ...(a.message ? [a.message] : []),
-      "Please sign the documents in the first section, then read the rest. No account or password is needed.",
+      "Please sign the documents in the first section, then read the rest. When you sign in to the Knowledge Hub, the first thing you will see is a short guide to each document and why it matters.",
+      ...(due && a.toSign.length ? [`Please sign everything by ${due}. If anything is still unsigned then, your access to the Hub is paused and we cannot continue with your appointment until it is signed.`] : []),
     ];
     const sections = [
-      { title: `To sign (${a.toSign.length})`, intro: "Open each one, read it and sign it online.", links: a.toSign.map((d) => ({ label: d.title, note: d.ref, url: d.url })) },
+      { title: `To sign (${a.toSign.length})`, intro: due ? `Open each one, read it and sign it online by ${due}.` : "Open each one, read it and sign it online.", links: a.toSign.map((d) => ({ label: d.title, note: d.ref, url: d.url })) },
       { title: `To read (${a.toRead.length})`, intro: `Read these before you start. The links expire in ${a.days} days.`, links: a.toRead.map((d) => ({ label: d.title, note: d.ref, url: d.url })) },
     ];
     const error = await sendEmail({

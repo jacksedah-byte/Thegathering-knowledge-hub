@@ -3,6 +3,7 @@ import { internal } from "./_generated/api";
 import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { logAudit } from "./access";
 import { afterSigning } from "./tgcEvents";
+import { afterJoiningSignature } from "./joining";
 
 /**
  * Public signing, reached through each signer's private link (/sign/<token>).
@@ -146,6 +147,7 @@ export const sign = mutation({
       createdAt: now,
     });
     await afterSigning(ctx, req, signer, done);
+    await afterJoiningSignature(ctx, signer.email);
     if (done) {
       await ctx.db.patch(req._id, { status: "completed", completedAt: now });
       await logAudit(ctx, {

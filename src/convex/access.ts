@@ -3,6 +3,7 @@ import type { MutationCtx, QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { cellFor, loadPolicy, type Policy } from "./policy";
 import { addressMayEnter } from "./orgDomain";
+import { signingHoldFor } from "./joining";
 
 export type Viewer = {
   userId: Id<"users">;
@@ -18,6 +19,10 @@ export type Viewer = {
   onboardingApprovedBy?: string;
   /** The access policy in force, loaded once per request. */
   policy: Policy;
+  /** Paused for a missed signing deadline: only their own documents and signing pages work. */
+  signingHold?: boolean;
+  /** When their documents must be signed by, while any are outstanding. */
+  signingDueAt?: number;
 };
 
 /** Roles that must finish the information pack before the wider library opens. */
@@ -42,7 +47,10 @@ export async function getViewer(
   if (!(await addressMayEnter(ctx, user))) return null;
   const raw = user.role as string;
   const role = raw === "user" || raw === "member" ? "collaborator" : raw;
+  const hold = await signingHoldFor(ctx, user, role);
   return {
+    signingHold: hold.hold || undefined,
+    signingDueAt: hold.dueAt,
     userId,
     name: user.name ?? user.email ?? "Institutional member",
     email: user.email ?? "",
@@ -82,7 +90,7 @@ export function isPrivileged(role: string) {
  * follows the access policy set in Administration > Access levels.
  */
 /** Who is asking: a role on its own, or a signed-in person (role, account and department). */
-export type Who = string | { role: string; userId?: Id<"users">; department?: string };
+export type Who = string | { role: string; userId?: Id<"users">; department?: string; signingHold?: boolean };
 
 function whoOf(who: Who) {
   return typeof who === "string" ? { role: who, userId: undefined, department: "" } : { role: who.role, userId: who.userId, department: who.department ?? "" };
@@ -113,6 +121,8 @@ export function canReadDocument(
   policy?: Policy,
 ): boolean {
   const { role, userId, department } = whoOf(who);
+  // Past the signing deadline with documents unsigned: the library stays closed until they are signed.
+  if (typeof who !== "string" && who.signingHold) return false;
   if (role === "admin") return true;
   // The person who added a record can always open it.
   if (userId && doc.createdBy === userId) return true;

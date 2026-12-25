@@ -1,5 +1,6 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { mutation, query } from "./_generated/server";
+import { internal } from "./_generated/api";
 import { v } from "convex/values";
 import { logAudit } from "./access";
 import { roleValidator } from "./schema";
@@ -38,7 +39,14 @@ export const ensureProfile = mutation({
       await logAudit(ctx, { actor: user.email ?? "Owner", actorId: userId, action: "account.created.admin", targetType: "user", targetId: userId, detail: "Owner address: Super Administrator" });
       return { role: "admin" };
     }
-    if (user.role) return { role: user.role };
+    if (user.role) {
+      // Members who joined before packs were automatic get theirs the next time they sign in.
+      if (isOrgEmail(user.email) && !user.accessRevoked && !isOwnerEmail(user.email)) {
+        const pack = await ctx.db.query("starterPacks").withIndex("by_email", (q) => q.eq("email", (user.email ?? "").toLowerCase())).first();
+        if (!pack) await ctx.scheduler.runAfter(0, internal.joining.autoPack, { email: user.email!, name: user.name, title: user.title });
+      }
+      return { role: user.role };
+    }
 
     const members = await ctx.db.query("users").take(200);
     const hasAdmin = members.some((m) => m.role === "admin");
@@ -67,6 +75,7 @@ export const ensureProfile = mutation({
         }),
       );
       await ctx.db.patch(invite._id, { acceptedAt: Date.now(), acceptedUserId: userId });
+      if (!external) await ctx.scheduler.runAfter(0, internal.joining.autoPack, { email, name: user.name || invite.name, title: invite.title });
       await logAudit(ctx, {
         actor: invite.name ?? email,
         actorId: userId,

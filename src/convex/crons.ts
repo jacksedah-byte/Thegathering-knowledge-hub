@@ -18,4 +18,6 @@ crons.daily("morning digest", { hourUTC: 3, minuteUTC: 30 }, internal.digest.sen
 crons.interval("apply one-time updates", { minutes: 10 }, internal.hubUpdates.apply, {});
 // Push alerts to installed devices: every minute, for notices created since the last run.
 crons.interval("push alerts", { minutes: 1 }, internal.push.sendPending, {});
+crons.daily("joining deadlines", { hourUTC: 5, minuteUTC: 0 }, internal.joining.remind, {});
+
 export default crons;

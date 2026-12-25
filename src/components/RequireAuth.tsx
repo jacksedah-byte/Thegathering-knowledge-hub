@@ -11,6 +11,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { Loader2, Lock } from "lucide-react";
 import type { ReactNode } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router";
+import { JoiningGate } from "@/components/joining-gate";
 
 /**
  * Wraps a route that requires a signed-in user.
@@ -87,5 +88,5 @@ export function RequireAuth({
     );
   }
 
-  return children;
+  return <JoiningGate>{children}</JoiningGate>;
 }
