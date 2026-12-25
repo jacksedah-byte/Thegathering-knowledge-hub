@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { holidayLogo } from "@/lib/holiday";
 
 /**
  * The Gathering & Co. brand marks.
@@ -11,11 +12,11 @@ import { cn } from "@/lib/utils";
  */
 
 const ASSET = {
-  horizontalNavy: "/brand/logo-horizontal-navy.svg",
-  horizontalLight: "/brand/logo-horizontal-white-green.svg",
-  circleNavy: "/brand/logo-circle-navy.svg",
-  circleLight: "/brand/logo-circle-white-green.svg",
-} as const;
+  horizontalNavy: holidayLogo("/brand/logo-horizontal-navy.svg"),
+  horizontalLight: holidayLogo("/brand/logo-horizontal-white-green.svg"),
+  circleNavy: holidayLogo("/brand/logo-circle-navy.svg"),
+  circleLight: holidayLogo("/brand/logo-circle-white-green.svg"),
+};
 
 /**
  * The circular logo. `tone="paper"` forces the white-and-green version for navy

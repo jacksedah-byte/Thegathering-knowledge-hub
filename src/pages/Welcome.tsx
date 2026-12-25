@@ -5,6 +5,7 @@ import type { FunctionReturnType } from "convex/server";
 import { AnimatePresence, motion } from "motion/react";
 import { api } from "@/convex/_generated/api";
 import { cn } from "@/lib/utils";
+import { holidayLogo } from "@/lib/holiday";
 import { ArrowLeft, ArrowRight, CalendarClock, CheckCircle2, Loader2, Lock, PenLine, ScrollText, ShieldCheck, X } from "lucide-react";
 
 /**
@@ -62,7 +63,7 @@ export default function Welcome() {
       <div aria-hidden className="pointer-events-none absolute -bottom-48 -left-40 size-[30rem] rounded-full bg-navy blur-3xl" />
 
       <header className="relative z-10 flex items-center justify-between px-6 py-5 sm:px-10">
-        <img src="/brand/logo-horizontal-white-green.svg" alt="The Gathering & Co." className="h-8 w-auto" />
+        <img src={holidayLogo("/brand/logo-horizontal-white-green.svg")} alt="The Gathering & Co." className="h-8 w-auto" />
         <div className="flex items-center gap-3">
           {deck.dueAt && !deck.complete && (
             <span className={cn("hidden items-center gap-1.5 border px-2.5 py-1 font-display text-[0.62rem] font-semibold uppercase tracking-[0.08em] sm:inline-flex", deck.onHold ? "border-red-300/50 bg-red-500/15 text-red-100" : "border-green/40 bg-green/10 text-green")}>

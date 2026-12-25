@@ -1,3 +1,4 @@
+import { holidayLogo } from "../lib/holiday";
 /** Branded transactional email, sent through Resend from the organisation's domain. */
 
 export function esc(text: string) {
@@ -20,7 +21,7 @@ export function brandedEmail(p: {
   footnote?: string;
 }) {
   const site = siteUrl();
-  const logo = site ? `${site}/brand/logo-horizontal-white-green.png` : "";
+  const logo = site ? `${site}${holidayLogo("/brand/logo-horizontal-white-green.png")}` : "";
   const body = p.paragraphs
     .map((t) => `<p style="margin:12px 0 0;font:400 14px/22px Montserrat,Arial,sans-serif;color:#1B1411">${esc(t)}</p>`)
     .join("");
