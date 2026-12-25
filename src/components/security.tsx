@@ -9,12 +9,16 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { KeyRound, ShieldCheck } from "lucide-react";
 
-const IDLE_MS = 30 * 60 * 1000;
+const MEMBER_IDLE_MS = 30 * 60 * 1000;
+/** The owner accounts do long working sessions in the Hub: an hour before they are signed out. */
+const OWNER_IDLE_MS = 60 * 60 * 1000;
+const OWNER_EMAILS = ["admin@thegatheringandco.online", "jack@thegatheringandco.online"];
 const WARN_MS = 2 * 60 * 1000;
 
-/** Signs people out after 30 minutes without activity, with a two-minute warning. */
+/** Signs people out after a period without activity (30 minutes; an hour for the owner accounts), with a two-minute warning. */
 export function IdleTimeout() {
-  const { isAuthenticated, signOut } = useAuth();
+  const { isAuthenticated, signOut, user } = useAuth();
+  const IDLE_MS = OWNER_EMAILS.includes(String(user?.email ?? "").toLowerCase()) ? OWNER_IDLE_MS : MEMBER_IDLE_MS;
   const [warning, setWarning] = useState(false);
   const last = useRef(0);
   useEffect(() => {
@@ -24,22 +28,27 @@ export function IdleTimeout() {
       last.current = Date.now();
       try { localStorage.setItem("tgc-last-active", String(last.current)); } catch { /* ignore */ }
     };
-    const events = ["mousedown", "keydown", "touchstart", "scroll"];
+    // Moving the mouse counts as activity too (at most every 20 seconds), so reading a long document keeps you signed in.
+    let lastMove = 0;
+    const move = () => { if (Date.now() - lastMove > 20_000) { lastMove = Date.now(); bump(); } };
+    const events = ["mousedown", "keydown", "touchstart", "scroll", "wheel"];
     events.forEach((e) => window.addEventListener(e, bump, { passive: true }));
+    window.addEventListener("mousemove", move, { passive: true });
     const timer = window.setInterval(() => {
       let shared = last.current;
       try { shared = Math.max(shared, Number(localStorage.getItem("tgc-last-active") ?? 0)); } catch { /* ignore */ }
       const idle = Date.now() - shared;
       if (idle >= IDLE_MS) {
         window.clearInterval(timer);
-        void signOut().then(() => toast.message("You were signed out after 30 minutes without activity."));
+        void signOut().then(() => toast.message(`You were signed out after ${Math.round(IDLE_MS / 60_000)} minutes without activity.`));
       } else setWarning(idle >= IDLE_MS - WARN_MS);
     }, 15_000);
     return () => {
       events.forEach((e) => window.removeEventListener(e, bump));
+      window.removeEventListener("mousemove", move);
       window.clearInterval(timer);
     };
-  }, [isAuthenticated, signOut]);
+  }, [isAuthenticated, signOut, IDLE_MS]);
   if (!warning) return null;
   return (
     <div role="alertdialog" aria-live="assertive" className="fixed bottom-4 left-1/2 z-[60] w-[min(92vw,440px)] -translate-x-1/2 border-t-[3px] border-green bg-navy px-5 py-4 text-paper shadow-xl">
