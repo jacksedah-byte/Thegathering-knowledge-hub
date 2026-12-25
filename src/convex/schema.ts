@@ -332,6 +332,21 @@ const schema = defineSchema(
       extendedBy: v.optional(v.string()),
     }).index("by_email", ["email"]),
 
+    /** A document reviewed and edited for one person before their pack goes out. Used in place of the standard text when sent. */
+    starterPackDrafts: defineTable({
+      email: v.string(),
+      documentId: v.id("documents"),
+      ref: v.string(),
+      /** The full text this person will receive, with their details filled in. */
+      content: v.string(),
+      /** The version of the document the edit was made on. */
+      version: v.optional(v.string()),
+      updatedBy: v.string(),
+      updatedAt: v.number(),
+    })
+      .index("by_email", ["email"])
+      .index("by_email_document", ["email", "documentId"]),
+
     /** Access levels: what each role may read, edit and delete at each classification. */
     accessPolicy: defineTable({
       role: v.string(),

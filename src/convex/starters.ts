@@ -1,7 +1,7 @@
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { internalAction, mutation, query } from "./_generated/server";
-import type { MutationCtx } from "./_generated/server";
+import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { isOrgEmail, ORG_DOMAIN } from "./orgDomain";
 import { joiningDays } from "./joining";
 import type { Doc, Id } from "./_generated/dataModel";
@@ -116,7 +116,48 @@ export const itemsForRole = query({
   },
 });
 
-/** Sends one email with everything chosen: signing links for documents to sign, reading links for the rest. */
+/** The person's details used to fill their documents, from what they gave when they signed. */
+export async function packPerson(ctx: QueryCtx, email: string, name: string, pack: RolePack) {
+  const signed = await signedPerson(ctx, email);
+  return {
+    signed,
+    who: {
+      name: signed.name || name,
+      email,
+      title: signed.title || pack.label,
+      // Start dates and reference codes on their documents follow from their NDA.
+      ndaSignedAt: signed.ndaSignedAt,
+      code: signed.code,
+    },
+  };
+}
+
+type PackWho = Awaited<ReturnType<typeof packPerson>>;
+type PackFacts = Awaited<ReturnType<typeof currentFacts>>;
+
+/** The standard text of one document for one person: their details filled in, as it would be sent. */
+export function standardPackText(doc: Doc<"documents">, facts: PackFacts, person: PackWho, sender: { name: string; title: string }) {
+  const { who, signed } = person;
+  if (needsSignature(doc) && (doc.content ?? "").trim()) {
+    const original = applyOrgFacts((doc.content ?? "").trim(), doc.ref, facts);
+    const fields = findFields(original);
+    // A person's own name, email and role always come from the person, not typed text.
+    const values = {
+      ...autoValues(fields, { signers: [who], sender }),
+      ...identityValues(fields, { signers: [{ name: who.name, email: who.email, title: who.title }], sender }),
+    };
+    const labels = new Map(fields.map((f) => [f.key, f.label]));
+    return { action: "sign" as const, content: fillFields(original, values), fields: Object.entries(values).filter(([k]) => labels.has(k)).map(([k, value]) => ({ label: labels.get(k)!, value })) };
+  }
+  const base = applyOrgFacts((doc.content ?? "").trim(), doc.ref, facts);
+  return { action: "read" as const, content: base ? fillForPerson(base, { ...who, signedAt: signed.signedDates[doc.ref] ?? null }, sender) : "", fields: [] };
+}
+
+/** A reviewed version saved for this person, if any. */
+export async function packDraft(ctx: QueryCtx, email: string, documentId: Id<"documents">) {
+  return await ctx.db.query("starterPackDrafts").withIndex("by_email_document", (q) => q.eq("email", email).eq("documentId", documentId)).first();
+}
+
 /** Who a pack comes from: a team member, or the Hub itself when it is sent automatically. */
 export type PackSender = { name: string; title: string; userId: Id<"users"> };
 
@@ -141,30 +182,18 @@ export async function createStarterPack(
   const facts = await currentFacts(ctx);
   // The details this person gave when they signed (their signed name, role and
   // signing date) are used in every document in the pack.
-  const signed = await signedPerson(ctx, email);
-  const who = {
-    name: signed.name || name,
-    email,
-    title: signed.title || pack.label,
-    // Start dates and reference codes on their documents follow from their NDA.
-    ndaSignedAt: signed.ndaSignedAt,
-    code: signed.code,
-  };
+  const person = await packPerson(ctx, email, name, pack);
   const sender = { name: from.name, title: from.title || "" };
   const fromEmail = (await ctx.db.get(from.userId))?.email ?? undefined;
   for (const id of ids) {
     const doc = a.skipAccessCheck ? await ctx.db.get(id) : (await canShare(ctx, id)).doc;
     if (!doc) continue;
-    if (needsSignature(doc) && (doc.content ?? "").trim()) {
-      const original = applyOrgFacts((doc.content ?? "").trim(), doc.ref, facts);
-      const fields = findFields(original);
-      // A person's own name, email and role always come from the person, not typed text.
-      const values = {
-        ...autoValues(fields, { signers: [who], sender }),
-        ...identityValues(fields, { signers: [{ name: who.name, email: who.email, title: who.title }], sender }),
-      };
-      const labels = new Map(fields.map((f) => [f.key, f.label]));
-      const content = fillFields(original, values);
+    const standard = standardPackText(doc, facts, person, sender);
+    // A version reviewed for this person replaces the standard text; it is used once.
+    const draft = await packDraft(ctx, email, doc._id);
+    const content = draft?.content.trim() || standard.content;
+    if (draft) await ctx.db.delete(draft._id);
+    if (standard.action === "sign") {
       const requestId = await ctx.db.insert("signatureRequests", {
         documentId: doc._id,
         documentRef: doc.ref,
@@ -178,17 +207,13 @@ export async function createStarterPack(
         createdByEmail: fromEmail,
         createdAt: now,
         status: "pending",
-        fields: Object.entries(values).filter(([k]) => labels.has(k)).map(([k, value]) => ({ label: labels.get(k)!, value })),
+        fields: standard.fields,
       });
       const t = newToken();
       const signerId = await ctx.db.insert("signatureSigners", { requestId, name, email, capacity: pack.label, roleKey: pack.key, order: 1, token: t, status: "pending" });
       toSign.push({ title: doc.title, ref: doc.ref, url: `${site}/sign/${t}`, signerId });
     } else {
       const t = token();
-      const base = applyOrgFacts((doc.content ?? "").trim(), doc.ref, facts);
-      const filledContent = base
-        ? fillForPerson(base, { ...who, signedAt: signed.signedDates[doc.ref] ?? null }, sender)
-        : undefined;
       await ctx.db.insert("shareLinks", {
         documentId: doc._id,
         token: t,
@@ -200,9 +225,9 @@ export async function createStarterPack(
         createdById: from.userId,
         createdAt: now,
         views: 0,
-        ...(filledContent ? { filledContent, filledFor: email, filledAt: now } : {}),
+        ...(content ? { filledContent: content, filledFor: email, filledAt: now } : {}),
       });
-      await event(ctx, doc._id, "email", `Sent to ${name} (${email}) in the ${pack.label} starter pack; link expires in ${days} days`, from.name);
+      await event(ctx, doc._id, "email", `Sent to ${name} (${email}) in the ${pack.label} starter pack; link expires in ${days} days${draft ? " (reviewed and edited for them)" : ""}`, from.name);
       toRead.push({ title: doc.title, ref: doc.ref, url: `${site}/s/${t}` });
     }
   }

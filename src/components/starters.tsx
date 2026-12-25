@@ -11,7 +11,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { formatDate, formatDateTime } from "@/lib/taxonomy";
 import { cn } from "@/lib/utils";
-import { BookOpen, CheckCircle2, ChevronDown, FolderOpen, Forward, Loader2, Mail, PenLine, Send, UserCheck, XCircle } from "lucide-react";
+import { BookOpen, CheckCircle2, ChevronDown, FilePenLine, FolderOpen, Forward, Loader2, Mail, PenLine, Send, UserCheck, XCircle } from "lucide-react";
+import { PackReviewDialog, type PackReviewTarget } from "./pack-review";
 
 type Item = { id: Id<"documents">; ref: string; title: string; description: string; action: "sign" | "read"; state: string; approved: boolean };
 
@@ -54,6 +55,9 @@ function StarterCard({ person, roles }: { person: { name: string; email: string;
   const [days, setDays] = useState(30);
   const [busy, setBusy] = useState(false);
   const send = useMutation(api.starters.send);
+  const drafts = useQuery(api.packReview.drafts, open ? { email: person.email } : "skip");
+  const edited = useMemo(() => new Set(drafts ?? []), [drafts]);
+  const [review, setReview] = useState<PackReviewTarget | null>(null);
 
   const chosen = items.filter((i) => !skipped.has(i.ref) && i.state !== "signed" && i.state !== "awaiting");
   const toSign = items.filter((i) => i.action === "sign");
@@ -91,6 +95,10 @@ function StarterCard({ person, roles }: { person: { name: string; email: string;
           <p className="text-[0.76rem] font-semibold text-deep-navy">{i.title}</p>
           <p className="font-mono text-[0.58rem] text-muted-foreground">{i.ref}{!i.approved && " · still waiting for approval"}</p>
         </div>
+        {edited.has(String(i.id)) && i.state === "new" && <span className="shrink-0 bg-[#F2C46D]/25 px-2 py-0.5 text-[0.56rem] font-semibold uppercase tracking-[0.08em] text-[#8E6A2E]">Edited</span>}
+        <button type="button" onClick={() => setReview({ email: person.email, name: person.name, roleKey, documentId: i.id })} className="inline-flex shrink-0 cursor-pointer items-center gap-1 border border-navy px-2 py-0.5 text-[0.6rem] font-semibold text-navy hover:bg-navy hover:text-paper" aria-label={`Review and edit ${i.title} for ${person.name}`}>
+          <FilePenLine className="size-3" /> {i.state === "signed" ? "View" : "Review"}
+        </button>
         <span className={cn("shrink-0 px-2 py-0.5 text-[0.56rem] font-semibold uppercase tracking-[0.08em]", i.state === "signed" ? "bg-[#33CC7A]/15 text-[#1A8F52]" : i.state === "awaiting" ? "bg-amber-100 text-amber-800" : i.state === "sent" ? "bg-navy/10 text-navy" : "bg-muted text-muted-foreground")}>
           {STATE_LABEL[i.state] ?? i.state}
         </span>
@@ -144,6 +152,7 @@ function StarterCard({ person, roles }: { person: { name: string; email: string;
               </div>
             </div>
           )}
+          <p className="mt-3 text-[0.66rem] text-muted-foreground">Press <b>Review</b> on any document to see it exactly as {person.name.split(" ")[0]} will, fill in their details and change the wording for them. Edits are saved and go out with the pack.</p>
           <Textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Add a personal note to the email (optional)" className="mt-4 min-h-16 rounded-none bg-paper text-[0.74rem]" />
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
             <p className="text-[0.66rem] text-muted-foreground">One email, two sections: signing links for the {chosen.filter((i) => i.action === "sign").length} to sign, and reading links for the {chosen.filter((i) => i.action === "read").length} to read.</p>
@@ -153,6 +162,7 @@ function StarterCard({ person, roles }: { person: { name: string; email: string;
           </div>
         </div>
       )}
+      {review && <PackReviewDialog target={review} onClose={() => setReview(null)} />}
     </section>
   );
 }
