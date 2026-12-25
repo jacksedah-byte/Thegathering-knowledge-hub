@@ -1,5 +1,5 @@
 /**
- * The festive logo: the brand logo wearing a holiday hat, shown until the end of 1 January 2027
+ * The festive logos (circular and horizontal holiday artwork), shown until the end of 1 January 2027
  * (Nairobi). After that the normal logo comes back by itself; nothing needs to be changed.
  */
 export const HOLIDAY_LOGO_UNTIL = Date.parse("2027-01-02T00:00:00+03:00");

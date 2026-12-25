@@ -11,11 +11,12 @@ import { holidayLogo } from "@/lib/holiday";
  * versions sit on navy.
  */
 
+/** Worked out each time a logo is drawn, so the holiday version ends on time even in a tab left open. */
 const ASSET = {
-  horizontalNavy: holidayLogo("/brand/logo-horizontal-navy.svg"),
-  horizontalLight: holidayLogo("/brand/logo-horizontal-white-green.svg"),
-  circleNavy: holidayLogo("/brand/logo-circle-navy.svg"),
-  circleLight: holidayLogo("/brand/logo-circle-white-green.svg"),
+  get horizontalNavy() { return holidayLogo("/brand/logo-horizontal-navy.svg"); },
+  get horizontalLight() { return holidayLogo("/brand/logo-horizontal-white-green.svg"); },
+  get circleNavy() { return holidayLogo("/brand/logo-circle-navy.svg"); },
+  get circleLight() { return holidayLogo("/brand/logo-circle-white-green.svg"); },
 };
 
 /**
