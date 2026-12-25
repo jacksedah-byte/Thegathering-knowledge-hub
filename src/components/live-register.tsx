@@ -1,4 +1,5 @@
 /** A live register: a sortable, filterable table with add/edit forms, links to projects, GatherOS and documents. */
+import { DownloadGate, useRecordDownload } from "@/components/download-access";
 import { useState } from "react";
 import { Link } from "react-router";
 import { useMutation, useQuery } from "convex/react";
@@ -55,6 +56,7 @@ export function LiveRegister({ registerKey }: { registerKey: string }) {
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("");
   const [sortKey, setSortKey] = useState<string>(registerKey === "risks" ? "__score" : "");
+  const recordFile = useRecordDownload();
   const statusField = def.statusKey ? def.fields.find((f) => f.key === def.statusKey) : undefined;
   const rows = (() => {
     let list = data?.rows ?? [];
@@ -80,14 +82,15 @@ export function LiveRegister({ registerKey }: { registerKey: string }) {
           {def.description} Governed by <Link to={`/ref/${def.sourceDoc}`} className="font-semibold text-navy underline">{def.sourceDoc}</Link>.
         </p>
         <div className="flex shrink-0 gap-2">
-          <Button size="sm" variant="outline" className="cursor-pointer rounded-none" onClick={() => {
+          <DownloadGate label="Request export"><Button size="sm" variant="outline" className="cursor-pointer rounded-none" onClick={async () => {
+            if (!(await recordFile(`${def.label} register (CSV)`))) return;
             const blob = new Blob([toCsv(def, rows)], { type: "text/csv" });
             const a = document.createElement("a");
             a.href = URL.createObjectURL(blob);
             a.download = `${def.label}.csv`;
             a.click();
             URL.revokeObjectURL(a.href);
-          }}><Download className="mr-1.5 size-3.5" /> CSV</Button>
+          }}><Download className="mr-1.5 size-3.5" /> CSV</Button></DownloadGate>
           {data.canEdit && <Button size="sm" className="cursor-pointer rounded-none bg-navy text-paper hover:bg-deep-navy" onClick={() => setEditing("new")}><Plus className="mr-1.5 size-3.5" /> Add entry</Button>}
         </div>
       </div>

@@ -48,7 +48,7 @@ const FIRST_STEPS = [
   },
   {
     title: "Read the onboarding pack",
-    body: "Open Onboarding. Work down the folders in order: Read first, Policies, Sign and return, Templates. Press a document title to read it, or a format button to download the original file.",
+    body: "Open Onboarding. Work down the folders in order: Read first, Policies, Sign and return, Templates. Press a document title to read it, or the eye button to view the original file. Downloading needs permission: use Request download.",
     to: "/onboarding",
     link: "Onboarding pack",
     marker: "The green bar at the top shows how many documents are complete. Tick the circle beside an item when you finish it.",
@@ -103,7 +103,7 @@ const AREAS: Area[] = [
     href: "/onboarding",
     name: "Onboarding",
     holds: "The full joining pack in four folders, with the original files to download, your progress bar and, for leads, a table of each new person's progress.",
-    doThis: "Read in order. Tick as you go. Acknowledge the policies. Download and return anything in Sign and return.",
+    doThis: "Read in order. Tick as you go. Acknowledge the policies. Sign anything in Sign and return.",
     who: "Everyone. The team table appears for leads and above.",
   },
   {
@@ -222,7 +222,7 @@ const AREAS: Area[] = [
     href: "/portal",
     name: "Partner portal",
     holds: "Only the documents we have shared with your organisation, through private links.",
-    doThis: "Open the shared link we sent you. Read or download what is there. Ask your contact for a new link if it has expired.",
+    doThis: "Open the shared link we sent you and read what is there. Ask your contact for a new link if it has expired.",
     who: "External partners.",
   },
 ];

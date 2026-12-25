@@ -822,3 +822,12 @@
     --reader-scale: 1 !important;
   }
 }
+
+/* Printing and Save as PDF need download access (see download-access.tsx). */
+@media print {
+  html[data-print-locked="1"] body * { display: none !important; }
+  html[data-print-locked="1"] body::before {
+    content: "Printing is switched off for this account. Ask the Super Administrator for download access in the Hub.";
+    display: block; padding: 48px; font: 600 16px/1.5 Montserrat, sans-serif; color: #1F3954;
+  }
+}

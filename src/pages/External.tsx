@@ -8,6 +8,7 @@ import { LiveDocMarkdown } from "@/components/live-doc";
 import { LogoHorizontal } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { AppShell } from "@/components/app-shell";
+import { RequestDownloadButton, useDownloadAccess } from "@/components/download-access";
 import { Download, FileText, Phone, ShieldAlert, Wifi, WifiOff } from "lucide-react";
 
 type SharedDoc = {
@@ -15,7 +16,23 @@ type SharedDoc = {
   files: { label: string; url: string; format: string }[]; lastModifiedAt: number;
 };
 
-function ReadOnlyDocument({ doc, currentFileUrl, banner }: { doc: SharedDoc; currentFileUrl: string | null; banner: string }) {
+/** Files and printing: allowed outright, or (in the portal) gated by the person's download access. */
+type FileAccess = { mode: "allowed" } | { mode: "hidden" } | { mode: "account"; documentId: Id<"documents"> };
+
+function useFileAccess(access: FileAccess) {
+  const gate = useDownloadAccess(access.mode === "account" ? access.documentId : undefined);
+  if (access.mode === "allowed") return { allowed: true, pending: false };
+  if (access.mode === "hidden") return { allowed: false, pending: false };
+  return { allowed: gate.allowed, pending: gate.pending };
+}
+
+function ReadOnlyDocument({ doc, currentFileUrl, banner, access }: { doc: SharedDoc; currentFileUrl: string | null; banner: string; access: FileAccess }) {
+  const files = useFileAccess(access);
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.printLocked = files.allowed ? "0" : "1";
+    return () => { delete root.dataset.printLocked; };
+  }, [files.allowed]);
   return (
     <article className="doc-surface mx-auto max-w-3xl bg-white shadow-sm print:shadow-none">
       <header className="flex items-center justify-between gap-4 border-b-[3px] border-green px-8 py-6">
@@ -29,7 +46,10 @@ function ReadOnlyDocument({ doc, currentFileUrl, banner }: { doc: SharedDoc; cur
         <h1 className="mt-1 font-display text-2xl font-bold text-deep-navy">{doc.title}</h1>
         <p className="mt-2 text-[0.78rem] text-muted-foreground">{doc.description}</p>
         <p className="no-print mt-3 border-l-[3px] border-green bg-paper px-3 py-2 text-[0.7rem] text-navy">{banner}</p>
-        {(currentFileUrl || doc.files.length > 0) && (
+        {!files.allowed && access.mode === "account" && (
+          <div className="no-print mt-4"><RequestDownloadButton documentId={access.documentId} title={doc.ref} pending={files.pending} /></div>
+        )}
+        {files.allowed && (currentFileUrl || doc.files.length > 0) && (
           <div className="no-print mt-4 flex flex-wrap gap-2">
             {currentFileUrl && <Button asChild size="sm" className="rounded-none bg-navy text-paper"><a href={currentFileUrl} download><Download className="mr-1.5 size-3.5" /> Word (current)</a></Button>}
             {doc.files.map((f) => <Button key={f.url} asChild size="sm" variant="outline" className="rounded-none"><a href={f.url} download><FileText className="mr-1.5 size-3.5" /> {f.format}</a></Button>)}
@@ -70,7 +90,7 @@ export function SharedLinkPage() {
           <p className="mt-2 text-[0.78rem] text-muted-foreground">Ask the person who shared it with you for a new link, or write to hello@thegatheringandco.online.</p>
         </div>
       ) : (
-        <ReadOnlyDocument doc={data.doc} currentFileUrl={data.currentFileUrl} banner={`Shared with you by The Gathering & Co. This link expires on ${new Date(data.expiresAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}. Please don't forward it.`} />
+        <ReadOnlyDocument doc={data.doc} currentFileUrl={data.currentFileUrl} access={data.allowDownload ? { mode: "allowed" } : { mode: "hidden" }} banner={`Shared with you by The Gathering & Co. This link expires on ${new Date(data.expiresAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}. Please don't forward it.`} />
       )}
     </main>
   );
@@ -92,7 +112,7 @@ export function PortalPage() {
         doc === undefined ? <p className="mt-6 text-sm text-muted-foreground">Loading…</p> : !doc ? <p className="mt-6 text-sm">This document isn't shared with you.</p> : (
           <div className="mt-6">
             <Link to="/portal" className="text-[0.72rem] font-semibold text-navy underline">← All shared documents</Link>
-            <div className="mt-4"><ReadOnlyDocument doc={doc} currentFileUrl={doc.currentFileUrl} banner="Shared with you through The Gathering & Co. partner portal." /></div>
+            <div className="mt-4"><ReadOnlyDocument doc={doc} currentFileUrl={doc.currentFileUrl} access={{ mode: "account", documentId: id as Id<"documents"> }} banner="Shared with you through The Gathering & Co. partner portal." /></div>
           </div>
         )
       ) : list === undefined ? (

@@ -163,6 +163,8 @@ export function SharingPanel({ doc }: { doc: ShareDoc }) {
   const partners = useQuery(api.sharing.partnerAccounts);
   const createLink = useMutation(api.sharing.createLink);
   const revoke = useMutation(api.sharing.revokeLink);
+  const setLinkDownload = useMutation(api.sharing.setLinkDownload);
+  const [allowDownload, setAllowDownload] = useState(false);
   const grant = useMutation(api.sharing.grantPortal);
   const ungrant = useMutation(api.sharing.revokePortal);
   const [open, setOpen] = useState(false);
@@ -173,6 +175,7 @@ export function SharingPanel({ doc }: { doc: ShareDoc }) {
   if (!history) return null;
   const active = history.links.filter((l) => l.active).length;
   const canPortal = ["admin", "ceo", "partnerships"].includes(user?.role ?? "");
+  const isSuperAdmin = user?.role === "admin";
   const copy = (t: string) => {
     const url = `${window.location.origin}/s/${t}`;
     void navigator.clipboard.writeText(url).then(() => toast.success("Link copied."), () => toast.message(url));
@@ -208,10 +211,18 @@ export function SharingPanel({ doc }: { doc: ShareDoc }) {
                     {[1, 3, 7, 14, 30, 60, 90].map((d) => <option key={d} value={d}>{d} day{d > 1 ? "s" : ""}</option>)}
                   </select>
                   <Button className="cursor-pointer rounded-none bg-navy text-paper hover:bg-deep-navy" onClick={async () => {
-                    try { const r = await createLink({ documentId: doc._id, days, label: label || undefined, recipientEmail: email || undefined }); copy(r.token); setLabel(""); setEmail(""); }
+                    try { const r = await createLink({ documentId: doc._id, days, label: label || undefined, recipientEmail: email || undefined, allowDownload: isSuperAdmin && allowDownload }); copy(r.token); setLabel(""); setEmail(""); setAllowDownload(false); }
                     catch (e) { toast.error(e instanceof Error ? e.message : "Could not create the link."); }
                   }}><Link2 className="mr-1.5 size-3.5" /> Create</Button>
                 </div>
+                {isSuperAdmin ? (
+                  <label className="mt-2 flex cursor-pointer items-center gap-2 text-[0.68rem] text-navy">
+                    <input type="checkbox" checked={allowDownload} onChange={(e) => setAllowDownload(e.target.checked)} className="size-4 accent-[#1F3954]" />
+                    Let them download and print the file (off by default: read-only)
+                  </label>
+                ) : (
+                  <p className="mt-2 text-[0.66rem] text-muted-foreground">Links are read-only. Only the Super Administrator can let a recipient download or print.</p>
+                )}
               </div>
               <div>
                 <h4 className="font-display text-[0.8rem] font-bold text-deep-navy">Links</h4>
@@ -225,6 +236,13 @@ export function SharingPanel({ doc }: { doc: ShareDoc }) {
                         <span className="text-muted-foreground">· {l.views} open{l.views === 1 ? "" : "s"}{l.lastViewedAt ? `, last ${new Date(l.lastViewedAt).toLocaleString("en-GB")}` : ""} · expires {new Date(l.expiresAt).toLocaleDateString("en-GB")}</span>
                         {l.active && (
                           <span className="ml-auto flex gap-1">
+                            {isSuperAdmin ? (
+                              <Button size="sm" variant="outline" className="h-7 cursor-pointer rounded-none px-2 text-[0.6rem]" onClick={() => void setLinkDownload({ linkId: l.id, allow: !l.allowDownload }).then(() => toast.success(l.allowDownload ? "Downloads turned off for this link." : "Downloads allowed for this link."))}>
+                                {l.allowDownload ? "Downloads on" : "Read-only"}
+                              </Button>
+                            ) : (
+                              <span className="self-center px-1 text-[0.6rem] text-muted-foreground">{l.allowDownload ? "Downloads on" : "Read-only"}</span>
+                            )}
                             <Button size="sm" variant="outline" className="h-7 cursor-pointer rounded-none px-2" onClick={() => copy(l.token)} aria-label="Copy link"><Copy className="size-3" /></Button>
                             <Button size="sm" variant="outline" className="h-7 cursor-pointer rounded-none px-2" onClick={() => void revoke({ linkId: l.id })} aria-label="Revoke link"><Trash2 className="size-3" /></Button>
                           </span>
