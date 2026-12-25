@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DownloadGate, PrintLock } from "@/components/download-access";
 import { Link, useNavigate, useParams } from "react-router";
 import { useMutation, useQuery } from "convex/react";
 import { toast } from "sonner";
@@ -181,9 +182,12 @@ export function SignatureDetailPage() {
               <Button asChild variant="outline" className="cursor-pointer rounded-none border-navy text-navy hover:bg-navy hover:text-paper">
                 <Link to={`/documents/${request.documentId}`}>Open the record</Link>
               </Button>
-              <Button className="cursor-pointer rounded-none bg-navy text-paper hover:bg-deep-navy" onClick={() => window.print()}>
-                <Printer className="mr-2 size-4" /> Print or save as PDF
-              </Button>
+              <DownloadGate documentId={request.documentId} title={request.documentRef} className="h-10 px-4">
+                <Button className="cursor-pointer rounded-none bg-navy text-paper hover:bg-deep-navy" onClick={() => window.print()}>
+                  <Printer className="mr-2 size-4" /> Print or save as PDF
+                </Button>
+              </DownloadGate>
+              <PrintLock documentId={request.documentId} />
             </div>
           }
         />

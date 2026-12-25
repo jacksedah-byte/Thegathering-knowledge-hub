@@ -1,4 +1,5 @@
 /** Sharing outside the team: expiring links with an open log, the partner portal, and each document's sharing history. */
+import { isSuper } from "./downloads";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { internalAction, internalMutation, mutation, query } from "./_generated/server";
@@ -34,16 +35,32 @@ export async function canShare(ctx: MutationCtx, documentId: Id<"documents">) {
 }
 
 export const createLink = mutation({
-  args: { documentId: v.id("documents"), days: v.number(), label: v.optional(v.string()), recipientEmail: v.optional(v.string()) },
+  args: { documentId: v.id("documents"), days: v.number(), label: v.optional(v.string()), recipientEmail: v.optional(v.string()), allowDownload: v.optional(v.boolean()) },
   handler: async (ctx, a) => {
     const { viewer, doc } = await canShare(ctx, a.documentId);
     const days = Math.min(Math.max(Math.round(a.days), 1), 90);
     const t = token();
     const now = Date.now();
-    await ctx.db.insert("shareLinks", { documentId: a.documentId, token: t, label: a.label?.trim() || undefined, recipientEmail: a.recipientEmail?.trim().toLowerCase() || undefined, expiresAt: now + days * 86_400_000, revoked: false, createdBy: viewer.name, createdById: viewer.userId, createdAt: now, views: 0 });
+    // Only the Super Administrator can let a link's recipient download the file.
+    const allowDownload = a.allowDownload === true && isSuper(viewer) ? true : undefined;
+    await ctx.db.insert("shareLinks", { documentId: a.documentId, token: t, label: a.label?.trim() || undefined, recipientEmail: a.recipientEmail?.trim().toLowerCase() || undefined, expiresAt: now + days * 86_400_000, revoked: false, createdBy: viewer.name, createdById: viewer.userId, createdAt: now, views: 0, allowDownload });
     await event(ctx, a.documentId, "link_created", `Link${a.label ? ` "${a.label.trim()}"` : ""}${a.recipientEmail ? ` for ${a.recipientEmail.trim()}` : ""}, expires in ${days} days`, viewer.name);
     await logAudit(ctx, { actor: viewer.name, actorId: viewer.userId, action: "document.link_created", targetType: "document", targetId: doc.ref, detail: `${days} days` });
     return { token: t };
+  },
+});
+
+/** Super Administrator: let a link's recipient download the file, or stop them. */
+export const setLinkDownload = mutation({
+  args: { linkId: v.id("shareLinks"), allow: v.boolean() },
+  handler: async (ctx, a) => {
+    const viewer = await getViewer(ctx);
+    if (!isSuper(viewer)) throw new Error("Only the Super Administrator can allow downloads.");
+    const link = await ctx.db.get(a.linkId);
+    if (!link) throw new Error("That link no longer exists.");
+    await ctx.db.patch(link._id, { allowDownload: a.allow || undefined });
+    await event(ctx, link.documentId, "link_created", `Downloads ${a.allow ? "allowed" : "turned off"} for ${link.recipientEmail ?? link.label ?? "a link"}`, viewer!.name);
+    return { ok: true };
   },
 });
 
@@ -410,7 +427,7 @@ export const history = query({
     const partners = await Promise.all(grants.map(async (g) => ({ id: g._id, userId: g.userId, name: (await ctx.db.get(g.userId))?.name ?? "Partner", grantedAt: g.grantedAt })));
     const now = Date.now();
     return {
-      links: links.sort((a, b) => b.createdAt - a.createdAt).map((l) => ({ id: l._id, token: l.token, label: l.label ?? null, recipientEmail: l.recipientEmail ?? null, expiresAt: l.expiresAt, active: !l.revoked && l.expiresAt > now, revoked: l.revoked, views: l.views, lastViewedAt: l.lastViewedAt ?? null, createdBy: l.createdBy })),
+      links: links.sort((a, b) => b.createdAt - a.createdAt).map((l) => ({ id: l._id, token: l.token, label: l.label ?? null, recipientEmail: l.recipientEmail ?? null, expiresAt: l.expiresAt, active: !l.revoked && l.expiresAt > now, revoked: l.revoked, allowDownload: l.allowDownload === true, views: l.views, lastViewedAt: l.lastViewedAt ?? null, createdBy: l.createdBy })),
       events: events.map((e) => ({ id: e._id, kind: e.kind, detail: e.detail, by: e.by ?? null, at: e.at })),
       partners,
     };
@@ -431,8 +448,10 @@ export const openLink = query({
     return {
       state: "ok" as const,
       expiresAt: link.expiresAt,
-      doc: { title: doc.title, ref: doc.ref, version: doc.version, status: doc.status, classification: doc.classification, owner: doc.owner, department: doc.department, category: doc.category, description: doc.description, content: link.filledContent ?? doc.content ?? "", files: doc.files ?? [], lastModifiedAt: doc.lastModifiedAt },
-      currentFileUrl: doc.currentFile ? await ctx.storage.getUrl(doc.currentFile.storageId) : null,
+      // Files are only handed out when the Super Administrator allowed downloads for this link.
+      allowDownload: link.allowDownload === true,
+      doc: { title: doc.title, ref: doc.ref, version: doc.version, status: doc.status, classification: doc.classification, owner: doc.owner, department: doc.department, category: doc.category, description: doc.description, content: link.filledContent ?? doc.content ?? "", files: link.allowDownload ? (doc.files ?? []) : [], lastModifiedAt: doc.lastModifiedAt },
+      currentFileUrl: link.allowDownload && doc.currentFile ? await ctx.storage.getUrl(doc.currentFile.storageId) : null,
     };
   },
 });

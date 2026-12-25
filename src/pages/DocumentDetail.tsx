@@ -14,6 +14,7 @@ import { LiveDocMarkdown } from "@/components/live-doc";
 import { SignOffBlock } from "@/components/sign-off";
 import { DocumentSignatures, SendForSignatureDialog } from "@/components/signatures";
 import { DownloadWordButton, EditorsPanel, ShareByEmailDialog } from "@/components/doc-tools";
+import { DownloadGate, PrintLock, RequestDownloadButton, useDownloadAccess, useRecordDownload } from "@/components/download-access";
 const RichEditor = lazy(() => import("@/components/rich-editor").then((m) => ({ default: m.RichEditor })));
 const docxToMarkdown = (f: File) => import("@/components/rich-editor").then((m) => m.docxToMarkdown(f));
 import { FilePreviewDialog, extractFileText, type PreviewFile } from "@/components/file-preview";
@@ -100,6 +101,8 @@ export default function DocumentDetailPage() {
   const fileUrl = useQuery(api.documents.fileUrl, { documentId });
   const recordAccess = useMutation(api.documents.recordAccessAttempt);
   const recordDownload = useMutation(api.documents.recordDownload);
+  const downloads = useDownloadAccess(documentId);
+  const recordFile = useRecordDownload();
   const recordView = useMutation(api.personal.recordView);
   const pack = useQuery(api.onboarding.pack);
   const setPackDone = useMutation(api.onboarding.setDone);
@@ -257,6 +260,10 @@ export default function DocumentDetailPage() {
   const packDone = packItem ? (packItem.requiresAck ? Boolean(packItem.acknowledged) : Boolean(packItem.done)) : false;
 
   function handlePrint() {
+    if (!downloads.allowed) {
+      toast.error("Printing and Save as PDF need download access. Use Request download to ask the Super Administrator.");
+      return;
+    }
     window.print();
   }
 
@@ -294,6 +301,7 @@ export default function DocumentDetailPage() {
 
   return (
     <AppShell>
+      <PrintLock documentId={documentId} />
       <div className="no-print">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
@@ -339,20 +347,22 @@ export default function DocumentDetailPage() {
             >
               Ask about this record
             </Button>
-            <Button
-              variant="outline"
-              className="rounded-none border-border"
-              onClick={() => void handleDownload()}
-            >
-              <Download className="mr-2 size-4" /> Download record
-            </Button>
-            <Button
-              variant="outline"
-              className="rounded-none border-border"
-              onClick={() => void handlePrint()}
-            >
-              <Printer className="mr-2 size-4" /> Print / Save PDF
-            </Button>
+            <DownloadGate documentId={documentId} title={doc.ref} className="h-10 px-4 text-[0.74rem]">
+              <Button
+                variant="outline"
+                className="rounded-none border-border"
+                onClick={() => void handleDownload()}
+              >
+                <Download className="mr-2 size-4" /> Download record
+              </Button>
+              <Button
+                variant="outline"
+                className="rounded-none border-border"
+                onClick={() => void handlePrint()}
+              >
+                <Printer className="mr-2 size-4" /> Print / Save PDF
+              </Button>
+            </DownloadGate>
           </div>
         </div>
 
@@ -515,11 +525,15 @@ export default function DocumentDetailPage() {
                     <Button size="sm" variant="outline" className="rounded-none border-paper/30 bg-transparent text-paper hover:bg-paper/10 hover:text-paper" onClick={() => setPreview({ url: doc.currentFile!.url!, format: "DOCX", label: `${doc.title} v${doc.currentFile!.version}` })}>
                       <Eye className="mr-1.5 size-3.5" /> Preview
                     </Button>
-                    <Button asChild size="sm" variant="outline" className="rounded-none border-paper/30 bg-transparent text-paper hover:bg-paper/10 hover:text-paper">
-                      <a href={doc.currentFile.url} download={`${doc.ref} ${doc.title} v${doc.currentFile.version}.docx`}>
-                        <Download className="mr-1.5 size-3.5" /> DOCX
-                      </a>
-                    </Button>
+                    {downloads.allowed ? (
+                      <Button asChild size="sm" variant="outline" className="rounded-none border-paper/30 bg-transparent text-paper hover:bg-paper/10 hover:text-paper">
+                        <a href={doc.currentFile.url} download={`${doc.ref} ${doc.title} v${doc.currentFile.version}.docx`} onClick={() => void recordFile("Current Word file", documentId)}>
+                          <Download className="mr-1.5 size-3.5" /> DOCX
+                        </a>
+                      </Button>
+                    ) : (
+                      <RequestDownloadButton documentId={documentId} title={doc.ref} pending={downloads.pending} tone="dark" />
+                    )}
                   </span>
                 </div>
               )}
@@ -540,17 +554,24 @@ export default function DocumentDetailPage() {
                             <Eye className="size-3.5" />
                           </Button>
                         )}
-                        <Button asChild size="sm" variant="outline" className="rounded-none border-paper/30 bg-transparent text-paper hover:bg-paper/10 hover:text-paper">
-                          <a href={f.url} download>
-                            <Download className="mr-1.5 size-3.5" /> {f.format}
-                          </a>
-                        </Button>
+                        {downloads.allowed ? (
+                          <Button asChild size="sm" variant="outline" className="rounded-none border-paper/30 bg-transparent text-paper hover:bg-paper/10 hover:text-paper">
+                            <a href={f.url} download onClick={() => void recordFile(`${f.format} file`, documentId)}>
+                              <Download className="mr-1.5 size-3.5" /> {f.format}
+                            </a>
+                          </Button>
+                        ) : (
+                          <Button size="sm" variant="outline" className="rounded-none border-paper/30 bg-transparent text-paper hover:bg-paper/10 hover:text-paper" onClick={() => setPreview({ url: f.url, format: f.format, label: f.label, siblings: doc.files })} disabled={!["PDF", "DOCX", "XLSX", "PPTX"].includes(f.format)}>
+                            {f.format}
+                          </Button>
+                        )}
                       </span>
                     ))}
+                    {!downloads.allowed && <RequestDownloadButton documentId={documentId} title={doc.ref} pending={downloads.pending} tone="dark" />}
                   </span>
                 </div>
               )}
-              {preview && <FilePreviewDialog file={preview} onClose={() => setPreview(null)} />}
+              {preview && <FilePreviewDialog file={preview} documentId={documentId} onClose={() => setPreview(null)} />}
 
               {doc.hasFile && fileUrl && (
                 <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-3 border border-border bg-card px-4 py-3">
@@ -558,15 +579,20 @@ export default function DocumentDetailPage() {
                     <FileText className="size-4" />
                     {doc.fileName ?? "Attached file"} · {doc.fileFormat}
                   </span>
-                  <Button asChild size="sm" variant="outline" className="rounded-none">
-                    <a
-                      href={fileUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <Download className="mr-1.5 size-3.5" /> Open attachment
-                    </a>
-                  </Button>
+                  <span className="flex flex-wrap gap-2">
+                    {["PDF", "DOCX", "XLSX", "PPTX"].includes((doc.fileFormat ?? "").toUpperCase()) && (
+                      <Button size="sm" variant="outline" className="rounded-none" onClick={() => setPreview({ url: fileUrl, format: (doc.fileFormat ?? "").toUpperCase(), label: doc.fileName ?? "Attached file" })}>
+                        <Eye className="mr-1.5 size-3.5" /> View
+                      </Button>
+                    )}
+                    <DownloadGate documentId={documentId} title={doc.ref}>
+                      <Button asChild size="sm" variant="outline" className="rounded-none">
+                        <a href={fileUrl} target="_blank" rel="noreferrer" onClick={() => void recordFile("Attached file", documentId)}>
+                          <Download className="mr-1.5 size-3.5" /> Open attachment
+                        </a>
+                      </Button>
+                    </DownloadGate>
+                  </span>
                 </div>
               )}
 
@@ -999,7 +1025,9 @@ function ActionBar({
         </AlertDialog>
       )}
 
-      <DownloadWordButton doc={doc} signOff={signOffForWord} />
+      <DownloadGate documentId={doc._id} title={doc.ref} className="h-9 px-3 font-display text-[0.72rem]" label="Request Word download">
+        <DownloadWordButton doc={doc} signOff={signOffForWord} />
+      </DownloadGate>
       <FillTemplateButton doc={doc} />
       <Button
         variant="outline"

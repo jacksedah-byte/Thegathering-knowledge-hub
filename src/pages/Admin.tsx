@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { DownloadsPanel } from "@/components/downloads-panel";
 import {
   Dialog,
   DialogContent,
@@ -243,6 +244,7 @@ export default function AdminPage() {
             ["members", "Members & roles"],
             ["departments", "Departments"],
             ["access", "Access levels"],
+            ["downloads", "Downloads"],
             ["requests", `Access requests${requests?.filter((r) => r.status === "pending").length ? ` (${requests.filter((r) => r.status === "pending").length})` : ""}`],
             ["sent", "Documents sent out"],
             ["audit", "Audit trail"],
@@ -264,6 +266,10 @@ export default function AdminPage() {
             </TabsTrigger>
           ))}
         </TabsList>
+
+        <TabsContent value="downloads" className="mt-6">
+          <DownloadsPanel />
+        </TabsContent>
 
         <TabsContent value="connections" className="mt-6">
           <ConnectionsPanel />

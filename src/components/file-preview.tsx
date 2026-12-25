@@ -1,5 +1,7 @@
 /** View PDF, Word, Excel and PowerPoint files in the browser without downloading them. */
 import { useEffect, useState } from "react";
+import type { Id } from "@/convex/_generated/dataModel";
+import { DownloadGate, useDownloadAccess, useRecordDownload } from "@/components/download-access";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Download, Loader2 } from "lucide-react";
@@ -31,7 +33,7 @@ function WordPreview({ url }: { url: string }) {
   }, [buf]);
   if (error) return <p className="p-6 text-sm text-destructive">{error}</p>;
   if (html === null) return <Loading />;
-  return <div className="document-prose rich-editor-area mx-auto max-w-3xl bg-white px-8 py-8" dangerouslySetInnerHTML={{ __html: html }} />;
+  return <div className="document-prose rich-editor-area mx-auto my-6 max-w-4xl bg-white px-10 py-10 shadow-sm" dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 function SheetPreview({ url }: { url: string }) {
@@ -68,14 +70,18 @@ const Loading = () => (
   </div>
 );
 
-export function FilePreviewDialog({ file, onClose }: { file: PreviewFile; onClose: () => void }) {
+export function FilePreviewDialog({ file, onClose, documentId }: { file: PreviewFile; onClose: () => void; documentId?: Id<"documents"> }) {
   // Decks are shown through their PDF copy when one is attached.
   const pdfTwin = file.format === "PPTX" ? file.siblings?.find((s) => s.format === "PDF") : undefined;
   const format = pdfTwin ? "PDF" : file.format;
   const url = pdfTwin ? pdfTwin.url : file.url;
+  const { allowed } = useDownloadAccess(documentId);
+  const record = useRecordDownload();
+  // Without download access the PDF viewer's own download and print buttons are hidden.
+  const pdfUrl = allowed ? url : `${url}#toolbar=0&navpanes=0`;
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="flex h-[90vh] max-w-6xl flex-col gap-0 border-border bg-card p-0">
+      <DialogContent className="flex h-[96dvh] w-[98vw] max-w-none flex-col gap-0 rounded-none border-border bg-card p-0">
         <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3">
           <div className="min-w-0">
             <DialogTitle className="truncate text-sm font-semibold text-deep-navy">{file.label}</DialogTitle>
@@ -83,17 +89,19 @@ export function FilePreviewDialog({ file, onClose }: { file: PreviewFile; onClos
               {pdfTwin ? "Slides shown from the PDF copy of this deck" : `${format} preview`}
             </DialogDescription>
           </div>
-          <Button asChild size="sm" variant="outline" className="mr-8 rounded-none">
-            <a href={file.url} download>
-              <Download className="mr-1.5 size-3.5" /> Download {file.format}
-            </a>
-          </Button>
+          <DownloadGate documentId={documentId} title={file.label} className="mr-8">
+            <Button asChild size="sm" variant="outline" className="mr-8 rounded-none">
+              <a href={file.url} download onClick={() => void record(`${file.format} file`, documentId)}>
+                <Download className="mr-1.5 size-3.5" /> Download {file.format}
+              </a>
+            </Button>
+          </DownloadGate>
         </div>
         <div className="min-h-0 flex-1 overflow-auto bg-sand/40">
-          {format === "PDF" && <iframe title={file.label} src={url} className="h-full w-full border-0 bg-white" />}
+          {format === "PDF" && <iframe key={pdfUrl} title={file.label} src={pdfUrl} className="h-full w-full border-0 bg-white" />}
           {format === "DOCX" && <WordPreview url={url} />}
           {format === "XLSX" && <SheetPreview url={url} />}
-          {format === "PPTX" && <p className="p-6 text-sm text-navy">This deck has no PDF copy to preview. Download it to view the slides.</p>}
+          {format === "PPTX" && <p className="p-6 text-sm text-navy">This deck has no PDF copy to preview yet.</p>}
           {!["PDF", "DOCX", "XLSX", "PPTX"].includes(format) && <p className="p-6 text-sm text-navy">Preview isn't available for this file type.</p>}
         </div>
       </DialogContent>

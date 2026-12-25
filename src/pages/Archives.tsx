@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { DownloadGate, useRecordDownload } from "@/components/download-access";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { toast } from "sonner";
@@ -22,6 +23,7 @@ import { categoryLabel, formatDate } from "@/lib/taxonomy";
 import { useAuth } from "@/hooks/use-auth";
 
 export default function ArchivesPage() {
+  const recordFile = useRecordDownload();
   const { user } = useAuth();
   const archived = useQuery(api.documents.list, {
     view: "archived",
@@ -70,13 +72,15 @@ export default function ArchivesPage() {
         description="Completed and historical records remain searchable to authorised users with their metadata, versions and provenance intact. Retention periods are minimums, not automatic disposal dates."
         actions={
           canExport ? (
-            <Button
-              variant="outline"
-              className="rounded-none border-border"
-              onClick={exportCsv}
-            >
-              <Download className="mr-2 size-4" /> Export register (CSV)
-            </Button>
+            <DownloadGate label="Request export" className="h-10 px-4">
+              <Button
+                variant="outline"
+                className="rounded-none border-border"
+                onClick={async () => { if (await recordFile("Document register (CSV)")) exportCsv(); }}
+              >
+                <Download className="mr-2 size-4" /> Export register (CSV)
+              </Button>
+            </DownloadGate>
           ) : undefined
         }
       />

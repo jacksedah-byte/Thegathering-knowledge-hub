@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { DownloadGate, useRecordDownload } from "@/components/download-access";
 import { useNavigate } from "react-router";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -212,6 +213,7 @@ function TemplatePreview({
   const generate = useMutation(api.documents.createFromTemplate);
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
+  const recordFile = useRecordDownload();
 
   function download() {
     const body = `# ${template.title}\n\n${detail?.body ?? template.description}`;
@@ -252,9 +254,11 @@ function TemplatePreview({
           )}
         </div>
         <div className="sticky bottom-0 flex flex-col gap-2 border-t border-border bg-card px-6 py-4 sm:flex-row sm:justify-end">
-          <Button variant="outline" className="rounded-none" onClick={download}>
-            <Download className="mr-2 size-3.5" /> Download text
-          </Button>
+          <DownloadGate title={template.title} className="h-9 px-3">
+            <Button variant="outline" className="rounded-none" onClick={async () => { if (await recordFile(`Template: ${template.title}`)) download(); }}>
+              <Download className="mr-2 size-3.5" /> Download text
+            </Button>
+          </DownloadGate>
           <Button
             disabled={busy}
             className="rounded-none bg-deep-navy font-display text-[0.72rem] font-semibold text-paper hover:bg-navy"

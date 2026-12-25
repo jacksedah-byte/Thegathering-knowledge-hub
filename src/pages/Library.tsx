@@ -1,4 +1,5 @@
 /** The library by file type and by purpose, with packs that can be sent to one person. */
+import { useDownloadChecker, useRecordDownload } from "@/components/download-access";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { useMutation, useQuery } from "convex/react";
@@ -48,6 +49,8 @@ export default function LibraryPage() {
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [sending, setSending] = useState(false);
   const [organising, setOrganising] = useState<Row | null>(null);
+  const canDownload = useDownloadChecker();
+  const recordFile = useRecordDownload();
 
   const docs = useMemo(() => (data?.documents ?? []) as Row[], [data]);
   const pack = ROLE_PACK_BY_KEY[role];
@@ -206,10 +209,10 @@ export default function LibraryPage() {
                         </div>
                       </div>
                       <div className="flex shrink-0 flex-wrap items-center gap-1.5 lg:max-w-[19rem] lg:justify-end">
-                        {d.files.map((f) => {
+                        {canDownload(String(d.id)) && d.files.map((f) => {
                           const Icon = FORMAT_ICON[f.format] ?? Files;
                           return (
-                            <a key={f.url} href={f.url} download className="inline-flex h-8 items-center gap-1.5 border border-border bg-paper px-2.5 font-display text-[0.62rem] font-semibold text-navy hover:border-navy">
+                            <a key={f.url} href={f.url} download onClick={() => void recordFile(`${f.format} file`, d.id as Id<"documents">)} className="inline-flex h-8 items-center gap-1.5 border border-border bg-paper px-2.5 font-display text-[0.62rem] font-semibold text-navy hover:border-navy">
                               <Icon className="size-3.5" /> {FORMAT_LABEL[f.format] ?? f.format} <Download className="size-3 text-muted-foreground" />
                             </a>
                           );

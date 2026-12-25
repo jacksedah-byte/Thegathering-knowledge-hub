@@ -1,3 +1,4 @@
+import { mayDownload } from "./downloads";
 import { v } from "convex/values";
 import { afterPublishing } from "./tgcEvents";
 import { internal } from "./_generated/api";
@@ -1619,6 +1620,7 @@ export const recordDownload = mutation({
     if (!doc || !canReadDocument(viewer, doc, viewer.policy)) {
       throw new Error("You do not have access to this record.");
     }
+    if (!(await mayDownload(ctx, viewer, doc._id))) throw new Error("Downloads need permission from the Super Administrator. Ask for access first.");
     await logAudit(ctx, {
       actor: viewer.name,
       actorId: viewer.userId,

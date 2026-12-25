@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { DownloadGate } from "@/components/download-access";
 import { useNavigate } from "react-router";
 import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -115,9 +116,11 @@ export function JobDescriptionBuilder() {
           <Button variant="outline" className="rounded-none" onClick={reset} disabled={saving}>
             <RotateCcw className="mr-2 size-3.5" /> Reset fields
           </Button>
-          <Button variant="outline" className="rounded-none" onClick={() => window.print()} disabled={saving}>
-            <Printer className="mr-2 size-3.5" /> Print or save as PDF
-          </Button>
+          <DownloadGate label="Request print access" className="h-9 px-3">
+            <Button variant="outline" className="rounded-none" onClick={() => window.print()} disabled={saving}>
+              <Printer className="mr-2 size-3.5" /> Print or save as PDF
+            </Button>
+          </DownloadGate>
           <Button
             className="rounded-none bg-deep-navy font-display text-[0.72rem] font-semibold text-paper hover:bg-navy"
             onClick={save}

@@ -1,4 +1,6 @@
 import { Link } from "react-router";
+import type { Id } from "@/convex/_generated/dataModel";
+import { useDownloadChecker, useRecordDownload } from "@/components/download-access";
 import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { motion } from "motion/react";
@@ -79,6 +81,9 @@ export default function OnboardingPage() {
   const setDone = useMutation(api.onboarding.setDone);
   const acknowledge = useMutation(api.documents.acknowledge);
   const [preview, setPreview] = useState<PreviewFile | null>(null);
+  const [previewDoc, setPreviewDoc] = useState<Id<"documents"> | undefined>(undefined);
+  const canDownload = useDownloadChecker();
+  const recordFile = useRecordDownload();
   const [memberDetail, setMemberDetail] = useState<any>(null);
   const submit = useMutation(api.onboarding.submit);
   const approve = useMutation(api.onboarding.approve);
@@ -225,14 +230,16 @@ export default function OnboardingPage() {
                       <div className="flex flex-wrap items-center gap-2">
                         {item.files.map((f) => (
                           <span key={f.url} className="inline-flex">
-                            {["PDF", "PPTX"].includes(f.format) && (
-                              <Button size="sm" variant="outline" className="h-8 cursor-pointer rounded-none border-r-0 px-2 text-[0.66rem]" onClick={() => setPreview({ url: f.url, format: f.format, label: f.label || item.title, siblings: item.files })}>
-                                <Eye className="size-3" />
+                            {["PDF", "PPTX", "DOCX", "XLSX"].includes(f.format) && (
+                              <Button size="sm" variant="outline" className={`h-8 cursor-pointer rounded-none px-2 text-[0.66rem] ${canDownload(String(item._id)) ? "border-r-0" : ""}`} onClick={() => { setPreviewDoc(item._id as Id<"documents">); setPreview({ url: f.url, format: f.format, label: f.label || item.title, siblings: item.files }); }}>
+                                <Eye className="size-3" />{!canDownload(String(item._id)) && <span className="ml-1">{f.format}</span>}
                               </Button>
                             )}
-                            <Button asChild size="sm" variant="outline" className="h-8 cursor-pointer rounded-none px-2.5 text-[0.66rem]">
-                              <a href={f.url} download><Download className="mr-1 size-3" /> {f.format}</a>
-                            </Button>
+                            {canDownload(String(item._id)) && (
+                              <Button asChild size="sm" variant="outline" className="h-8 cursor-pointer rounded-none px-2.5 text-[0.66rem]">
+                                <a href={f.url} download onClick={() => void recordFile(`${f.format} file`, item._id as Id<"documents">)}><Download className="mr-1 size-3" /> {f.format}</a>
+                              </Button>
+                            )}
                           </span>
                         ))}
                         {item.requiresAck && !item.acknowledged && (
@@ -294,7 +301,7 @@ export default function OnboardingPage() {
         </section>
       )}
 
-      {preview && <FilePreviewDialog file={preview} onClose={() => setPreview(null)} />}
+      {preview && <FilePreviewDialog file={preview} documentId={previewDoc} onClose={() => setPreview(null)} />}
 
       {memberDetail && (
         <Dialog open onOpenChange={(open) => !open && setMemberDetail(null)}>

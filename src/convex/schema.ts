@@ -347,6 +347,40 @@ const schema = defineSchema(
       .index("by_email", ["email"])
       .index("by_email_document", ["email", "documentId"]),
 
+    /** Permission to download, print or export, given by the Super Administrator. No document means every document. */
+    downloadGrants: defineTable({
+      userId: v.id("users"),
+      email: v.string(),
+      name: v.string(),
+      documentId: v.optional(v.id("documents")),
+      ref: v.optional(v.string()),
+      expiresAt: v.optional(v.number()),
+      grantedBy: v.string(),
+      grantedAt: v.number(),
+      note: v.optional(v.string()),
+      revokedAt: v.optional(v.number()),
+      revokedBy: v.optional(v.string()),
+    })
+      .index("by_user", ["userId"]),
+
+    /** A member asking to download a document (or everything), for the Super Administrator to decide. */
+    downloadRequests: defineTable({
+      userId: v.id("users"),
+      email: v.string(),
+      name: v.string(),
+      documentId: v.optional(v.id("documents")),
+      ref: v.optional(v.string()),
+      title: v.optional(v.string()),
+      reason: v.string(),
+      status: v.union(v.literal("pending"), v.literal("approved"), v.literal("declined")),
+      createdAt: v.number(),
+      decidedBy: v.optional(v.string()),
+      decidedAt: v.optional(v.number()),
+      grantId: v.optional(v.id("downloadGrants")),
+    })
+      .index("by_status", ["status"])
+      .index("by_user", ["userId"]),
+
     /** Access levels: what each role may read, edit and delete at each classification. */
     accessPolicy: defineTable({
       role: v.string(),
@@ -397,6 +431,8 @@ const schema = defineSchema(
       token: v.string(),
       label: v.optional(v.string()),
       recipientEmail: v.optional(v.string()),
+      /** The person may download the file from this link (given by the Super Administrator). Off by default. */
+      allowDownload: v.optional(v.boolean()),
       expiresAt: v.number(),
       revoked: v.boolean(),
       createdBy: v.string(),
