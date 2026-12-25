@@ -6,7 +6,7 @@ import { AppShell } from "@/components/app-shell";
 import { PageHeader } from "@/components/institutional";
 import { formatDateTime } from "@/lib/taxonomy";
 import { cn } from "@/lib/utils";
-import { BookOpenCheck, CheckCircle2, Circle, Clock3, FileSignature, Loader2, PenLine, ScrollText, ShieldCheck } from "lucide-react";
+import { BookOpenCheck, CalendarClock, CheckCircle2, Circle, Clock3, FileSignature, Loader2, Lock, PenLine, ScrollText, ShieldCheck } from "lucide-react";
 
 type Status = "signed" | "to-sign" | "acknowledged" | "to-acknowledge" | "to-read" | "not-sent" | "closed";
 
@@ -70,6 +70,7 @@ function Row({ item, index }: { item: Item; index: number }) {
 /** Every member's own documents, by role and level: what to sign, what to read, and what they have signed. */
 export default function MyDocumentsPage() {
   const data = useQuery(api.myDocuments.mine);
+  const joining = useQuery(api.joining.status);
 
   if (data === undefined) {
     return (
@@ -91,6 +92,20 @@ export default function MyDocumentsPage() {
         title={`Documents for ${data.role.label}`}
         description={`What you need to sign and read for your role, in order. ${data.role.from === "signed" ? "Your role comes from the appointment you signed." : data.role.from === "profile" ? "Your role comes from your profile. It is confirmed when you sign your appointment." : "Your role hasn't been set yet, so you see the documents every team member needs."}`}
       />
+
+      {joining?.open ? (
+        <div className={cn("mb-4 flex flex-wrap items-center gap-3 border px-4 py-3", joining.onHold ? "border-red-200 bg-red-50" : "border-amber-200 bg-amber-50")}>
+          {joining.onHold ? <Lock className="size-4 text-red-700" /> : <CalendarClock className="size-4 text-amber-800" />}
+          <p className={cn("min-w-0 flex-1 text-[0.8rem] leading-5", joining.onHold ? "text-red-900" : "text-amber-900")}>
+            {joining.onHold
+              ? <><strong>Your Hub access is paused.</strong> {joining.left} document{joining.left === 1 ? " is" : "s are"} past the deadline. Sign them below and access comes back straight away.</>
+              : <><strong>{joining.left} of {joining.total} to sign</strong>{joining.dueAt ? <> by {new Date(joining.dueAt).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Nairobi" })}</> : null}. After that, Hub access pauses until they are signed.</>}
+          </p>
+          <Link to="/welcome" className="bg-navy px-3 py-1.5 font-display text-[0.66rem] font-semibold text-paper hover:bg-deep-navy">Why these matter</Link>
+        </div>
+      ) : (
+        <p className="mb-3 text-right text-[0.7rem]"><Link to="/welcome" className="text-navy underline underline-offset-2 hover:text-deep-navy">Open the welcome guide</Link></p>
+      )}
 
       {/* Summary */}
       <div className="grid gap-px border border-border bg-border sm:grid-cols-4">
