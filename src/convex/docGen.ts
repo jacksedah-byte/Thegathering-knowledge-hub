@@ -6,12 +6,15 @@ import { getViewer, logAudit } from "./access";
 import { categoryLabel, folderLabel, folderOf } from "../lib/taxonomy";
 import { applyOrgFacts } from "../lib/org-facts";
 import { currentFacts } from "./orgSync";
+import { currentSignOff } from "./signOff";
+import { applySignOff } from "../lib/sign-off";
 
 export const forGen = internalQuery({
   args: { documentId: v.id("documents") },
   handler: async (ctx, { documentId }) => {
     const doc = await ctx.db.get(documentId);
     if (!doc || !doc.content?.trim()) return null;
+    const so = await currentSignOff(ctx, doc);
     return {
       title: doc.title,
       ref: doc.ref,
@@ -25,7 +28,10 @@ export const forGen = internalQuery({
       approvalAuthority: doc.approvalAuthority ?? null,
       effectiveDate: doc.effectiveDate ?? null,
       reviewDate: doc.reviewDate ?? null,
-      content: applyOrgFacts(doc.content, doc.ref, await currentFacts(ctx)),
+      content: applySignOff(applyOrgFacts(doc.content, doc.ref, await currentFacts(ctx)), so),
+      signOff: so
+        ? { name: so.name, title: so.title, signature: so.signature ?? null, signedAt: so.signedAt, effectiveAt: so.effectiveAt, preparedBy: doc.owner, reviewers: (doc.approvalChain ?? []).filter((c) => c.status === "approved").map((c) => ({ name: c.name, at: c.at ?? null })) }
+        : null,
       previous: doc.currentFile?.storageId ?? null,
     };
   },
