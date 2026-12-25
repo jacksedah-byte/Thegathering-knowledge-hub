@@ -10,6 +10,7 @@ import { RequestStatus, SignedCopy, SignerStatus } from "@/components/signatures
 import { SentEmailsPanel, StartersPanel } from "@/components/starters";
 import { CompanySignaturesPanel, WaitingForMePanel } from "@/components/my-signing";
 import { JoiningDeadlinesPanel } from "@/components/joining-panel";
+import { SignOffQueuePanel } from "@/components/sign-off";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -56,6 +57,7 @@ export default function SignaturesPage() {
       />
 
       <WaitingForMePanel />
+      <SignOffQueuePanel />
       <JoiningDeadlinesPanel />
       <CompanySignaturesPanel />
 

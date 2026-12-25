@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { downloadBrandedDocx, type ExportMeta } from "@/lib/docx-export";
 import { FOLDERS, categoryLabel, folderLabel, folderOf } from "@/lib/taxonomy";
 import { FileDown, Loader2, Mail, UserCog } from "lucide-react";
+import { applySignOff } from "@/lib/sign-off";
 
 type Doc = {
   _id: Id<"documents">;
@@ -51,7 +52,7 @@ function metaOf(doc: Doc): ExportMeta {
 }
 
 /** "Download as Word": the current text, on the letterhead, with the document control table. */
-export function DownloadWordButton({ doc, className }: { doc: Doc; className?: string }) {
+export function DownloadWordButton({ doc, className, signOff }: { doc: Doc; className?: string; signOff?: ExportMeta["signOff"] }) {
   const [busy, setBusy] = useState(false);
   if (!doc.content.trim()) return null;
   return (
@@ -62,7 +63,7 @@ export function DownloadWordButton({ doc, className }: { doc: Doc; className?: s
       onClick={async () => {
         setBusy(true);
         try {
-          await downloadBrandedDocx(metaOf(doc), doc.content);
+          await downloadBrandedDocx({ ...metaOf(doc), signOff: signOff ?? null }, applySignOff(doc.content, signOff ?? null));
         } catch (e) {
           toast.error(e instanceof Error ? e.message : "Could not build the Word file.");
         } finally {

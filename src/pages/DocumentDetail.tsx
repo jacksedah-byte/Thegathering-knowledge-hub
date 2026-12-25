@@ -11,6 +11,7 @@ import { DemoBadge, StatusBadge } from "@/components/institutional";
 import { DocMarkdown } from "@/lib/doc-markdown";
 import { ReaderBar, ReaderProgress } from "@/components/reader";
 import { LiveDocMarkdown } from "@/components/live-doc";
+import { SignOffBlock } from "@/components/sign-off";
 import { DocumentSignatures, SendForSignatureDialog } from "@/components/signatures";
 import { DownloadWordButton, EditorsPanel, ShareByEmailDialog } from "@/components/doc-tools";
 const RichEditor = lazy(() => import("@/components/rich-editor").then((m) => ({ default: m.RichEditor })));
@@ -95,6 +96,7 @@ export default function DocumentDetailPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const data = useQuery(api.documents.get, { documentId });
+  const signOff = useQuery(api.signOff.forDocument, { documentId });
   const fileUrl = useQuery(api.documents.fileUrl, { documentId });
   const recordAccess = useMutation(api.documents.recordAccessAttempt);
   const recordDownload = useMutation(api.documents.recordDownload);
@@ -636,7 +638,7 @@ export default function DocumentDetailPage() {
 
                   <div className="mt-8">
                     {doc.content ? (
-                      <LiveDocMarkdown content={doc.content} docRef={doc.ref} />
+                      <LiveDocMarkdown content={doc.content} docRef={doc.ref} signOff={signOff?.signOff ?? null} />
                     ) : (
                       <p className="text-sm text-muted-foreground">
                         No text content has been entered for this record. Attach
@@ -644,6 +646,7 @@ export default function DocumentDetailPage() {
                       </p>
                     )}
                   </div>
+                  {signOff && <div id="sign-off" className="scroll-mt-24"><SignOffBlock documentId={documentId} title={doc.title} data={signOff} /></div>}
                 </div>
 
                 <FooterBand label={doc.title} right={`${doc.ref} · v${doc.version}`} />
@@ -878,6 +881,10 @@ function ActionBar({
   hasFile: boolean;
 }) {
   const submit = useMutation(api.documents.submit);
+  const signOffData = useQuery(api.signOff.forDocument, { documentId });
+  const signOffForWord = signOffData?.signOff
+    ? { ...signOffData.signOff, preparedBy: signOffData.preparedBy, reviewers: signOffData.reviewers }
+    : null;
   const publish = useMutation(api.documents.publish);
   const archive = useMutation(api.documents.archive);
   const remove = useMutation(api.admin.deleteDocument);
@@ -992,7 +999,7 @@ function ActionBar({
         </AlertDialog>
       )}
 
-      <DownloadWordButton doc={doc} />
+      <DownloadWordButton doc={doc} signOff={signOffForWord} />
       <FillTemplateButton doc={doc} />
       <Button
         variant="outline"

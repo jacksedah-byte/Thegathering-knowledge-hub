@@ -52,7 +52,63 @@ export type ExportMeta = {
   approvalAuthority?: string | null;
   effectiveDate?: string | null;
   reviewDate?: string | null;
+  /** The approver's sign-off on this version, printed as a signed block at the end. */
+  signOff?: {
+    name: string;
+    title: string;
+    signature: string | null;
+    signedAt: number;
+    effectiveAt: number;
+    preparedBy?: string;
+    reviewers?: { name: string; at: number | null }[];
+  } | null;
 };
+
+const longDay = (at: number) => new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Nairobi" });
+
+function pngBytes(dataUrl: string): Uint8Array | null {
+  const m = dataUrl.match(/^data:image\/png;base64,(.+)$/);
+  if (!m) return null;
+  const bin = atob(m[1]);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+/** The approval and sign-off block: prepared, reviewed and approved, with the signature and dates. */
+function signOffBlock(meta: ExportMeta) {
+  const s = meta.signOff;
+  if (!s) return [];
+  const half = Math.floor(CONTENT_W / 2);
+  const bytes = s.signature ? pngBytes(s.signature) : null;
+  const signatureCell = new TableCell({
+    width: { size: CONTENT_W - Math.floor(half * 0.42), type: WidthType.DXA },
+    columnSpan: 3,
+    margins: { top: 80, bottom: 60, left: 120, right: 120 },
+    children: [
+      bytes
+        ? new Paragraph({ spacing: { after: 0 }, children: [new ImageRun({ type: "png", data: bytes, transformation: { width: 170, height: 50 } })] })
+        : new Paragraph({ spacing: { after: 0 }, children: [run(s.name, { size: 32, italics: true, color: NAVY })] }),
+      new Paragraph({ border: { top: { style: BorderStyle.SINGLE, size: 6, color: NAVY, space: 2 } }, spacing: { after: 0 }, children: [run(`${s.name}${s.title ? `, ${s.title}` : ""} · signed electronically in the Knowledge Hub`, { size: 14, color: MUTED })] }),
+    ],
+  });
+  const row = (a: string, b: string, c: string, d: string) =>
+    new TableRow({ cantSplit: true, children: [cell(a, Math.floor(half * 0.42), { label: true }), cell(b, Math.floor(half * 0.58)), cell(c, Math.floor(half * 0.42), { label: Boolean(c) }), cell(d, Math.floor(half * 0.58))] });
+  const reviewed = (s.reviewers ?? []).map((r) => `${r.name}${r.at ? ` (${longDay(r.at)})` : ""}`).join("; ") || "—";
+  return [
+    new Paragraph({ spacing: { before: 360, after: 110 }, keepNext: true, border: { left: { style: BorderStyle.SINGLE, size: 24, color: GREEN, space: 8 } }, children: [run("Approval and sign-off", { size: 26, bold: true, color: NAVY })] }),
+    new Table({
+      width: { size: CONTENT_W, type: WidthType.DXA },
+      columnWidths: [Math.floor(half * 0.42), Math.floor(half * 0.58), Math.floor(half * 0.42), Math.floor(half * 0.58)],
+      rows: [
+        row("Prepared by", s.preparedBy || meta.owner, "Reviewed by", reviewed),
+        row("Approved by", `${s.name}${s.title ? `, ${s.title}` : ""}`, "Version", meta.version),
+        new TableRow({ cantSplit: true, children: [cell("Signature", Math.floor(half * 0.42), { label: true }), signatureCell] }),
+        row("Date signed", longDay(s.signedAt), "Takes effect", longDay(s.effectiveAt)),
+      ],
+    }),
+  ];
+}
 
 const run = (text: string, o: Record<string, unknown> = {}) => new TextRun({ text, font: FONT, ...o });
 
@@ -116,7 +172,7 @@ function controlTable(meta: ExportMeta) {
     ["Collection", meta.category],
     ["Owner", `${meta.owner} · ${meta.department}`],
     ["Approval authority", meta.approvalAuthority || "[Approval authority]"],
-    ["Effective date", meta.effectiveDate || "[Effective date]"],
+    ["Effective date", meta.effectiveDate ? (/^\d{4}-\d{2}-\d{2}$/.test(meta.effectiveDate) ? longDay(Date.parse(`${meta.effectiveDate}T00:00:00+03:00`)) : meta.effectiveDate) : "[Effective date]"],
     ["Review date", meta.reviewDate || "[Review date]"],
   ];
   const half = Math.floor(CONTENT_W / 2);
@@ -312,6 +368,7 @@ export async function buildBrandedDocx(meta: ExportMeta, markdown: string, opts:
           controlTable(meta),
           new Paragraph({ spacing: { after: 200 }, children: [] }),
           ...markdownToBlocks(markdown),
+          ...signOffBlock(meta),
         ],
       },
     ],

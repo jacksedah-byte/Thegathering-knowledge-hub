@@ -266,6 +266,34 @@ const schema = defineSchema(
       queuedAt: v.optional(v.number()),
     }).index("by_key", ["key"]),
 
+    /**
+     * The approver's sign-off on one version of a company document (policies, procedures, guides):
+     * who approved it, their signature, when they signed and when the document takes effect.
+     * A new version needs a new sign-off.
+     */
+    documentSignOffs: defineTable({
+      documentId: v.id("documents"),
+      ref: v.string(),
+      version: v.string(),
+      userId: v.id("users"),
+      name: v.string(),
+      title: v.string(),
+      email: v.string(),
+      /** PNG data URL of the signature (saved, drawn or from a photo); absent for a typed signature. */
+      signature: v.optional(v.string()),
+      signatureType: v.union(v.literal("image"), v.literal("typed")),
+      signedAt: v.number(),
+      /** When the document takes effect: the moment of signing, or a later date chosen when signing. */
+      effectiveAt: v.number(),
+      note: v.optional(v.string()),
+      /** SHA-256 of the text that was signed off, so later edits are visible. */
+      contentHash: v.string(),
+      revokedAt: v.optional(v.number()),
+      revokedBy: v.optional(v.string()),
+    })
+      .index("by_document", ["documentId"])
+      .index("by_ref", ["ref"]),
+
     /** Hub-wide settings kept as simple key/value pairs (e.g. days new members have to sign). */
     hubSettings: defineTable({ key: v.string(), value: v.any(), updatedAt: v.number(), updatedBy: v.optional(v.string()) }).index("by_key", ["key"]),
 
