@@ -2,6 +2,7 @@ import { Email } from "@convex-dev/auth/providers/Email";
 import { RandomReader, generateRandomString } from "@oslojs/crypto/random";
 import { internal } from "../_generated/api";
 import type { ActionCtx } from "../_generated/server";
+import { holidayLogo } from "../../lib/holiday";
 
 /**
  * Email one-time-code sign-in. Codes are sent through Resend from the
@@ -107,7 +108,7 @@ function otpText(token: string, site: string, email: string) {
 }
 
 function otpHtml(token: string, site: string, email: string) {
-  const logo = site ? `${site}/brand/logo-horizontal-white-green.png` : "";
+  const logo = site ? `${site}${holidayLogo("/brand/logo-horizontal-white-green.png")}` : "";
   const digits = token
     .split("")
     .map(

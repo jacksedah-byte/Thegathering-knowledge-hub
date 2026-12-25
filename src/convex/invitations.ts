@@ -6,6 +6,7 @@ import { getViewer, logAudit } from "./access";
 import { roleValidator } from "./schema";
 import { defined } from "./utils";
 import { ORG_DOMAIN, isOrgEmail, isOwnerEmail, ownerAccountExists } from "./orgDomain";
+import { holidayLogo } from "../lib/holiday";
 
 const ROLE_LABELS: Record<string, string> = {
   admin: "Super Administrator",
@@ -324,7 +325,7 @@ function esc(text: string) {
 }
 
 function inviteHtml(p: { name?: string; roleLabel: string; invitedBy: string; signIn: string; site: string }) {
-  const logo = p.site ? `${p.site}/brand/logo-horizontal-white-green.png` : "";
+  const logo = p.site ? `${p.site}${holidayLogo("/brand/logo-horizontal-white-green.png")}` : "";
   const button = p.signIn
     ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 4px"><tr><td style="background:#1F3954"><a href="${esc(p.signIn)}" style="display:inline-block;padding:13px 22px;font:700 13px Montserrat,Arial,sans-serif;color:#FFFFFF;text-decoration:none">Sign in to the Knowledge Hub</a></td></tr></table>`
     : "";
