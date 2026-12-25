@@ -245,7 +245,13 @@ export const openPacks = query({
     for (const p of latest.values()) {
       const left = await stillToSign(ctx, p);
       if (left.length === 0) continue;
-      out.push({ email: p.email, name: p.name, role: ROLE_PACK_BY_KEY[p.roleKey]?.label ?? p.roleKey, dueAt: p.dueAt!, onHold: p.dueAt! < Date.now(), left: left.map((d) => d.title), total: p.documents.filter((d) => d.action === "sign").length, auto: Boolean(p.auto) });
+      const leftRefs = new Set(left.map((d) => d.ref));
+      const documents = [];
+      for (const d of p.documents) {
+        const doc = await docByRef(ctx, d.ref);
+        if (doc) documents.push({ id: doc._id, ref: d.ref, title: d.title, action: d.action, signed: d.action === "sign" && !leftRefs.has(d.ref) });
+      }
+      out.push({ email: p.email, name: p.name, roleKey: p.roleKey, role: ROLE_PACK_BY_KEY[p.roleKey]?.label ?? p.roleKey, dueAt: p.dueAt!, onHold: p.dueAt! < Date.now(), left: left.map((d) => d.title), total: p.documents.filter((d) => d.action === "sign").length, auto: Boolean(p.auto), documents });
     }
     return { days: await joiningDays(ctx), people: out.sort((a, b) => a.dueAt - b.dueAt) };
   },

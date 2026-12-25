@@ -4,7 +4,8 @@ import { motion } from "motion/react";
 import { toast } from "sonner";
 import { api } from "@/convex/_generated/api";
 import { cn } from "@/lib/utils";
-import { CalendarClock, Lock } from "lucide-react";
+import { CalendarClock, ChevronDown, FilePenLine, Lock } from "lucide-react";
+import { PackReviewDialog, type PackReviewTarget } from "./pack-review";
 
 const fmt = (at: number) => new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Nairobi" });
 
@@ -14,6 +15,8 @@ export function JoiningDeadlinesPanel() {
   const extend = useMutation(api.joining.extend);
   const setDays = useMutation(api.joining.setDays);
   const [days, setDaysInput] = useState<string>("");
+  const [openRow, setOpenRow] = useState<string | null>(null);
+  const [review, setReview] = useState<PackReviewTarget | null>(null);
   if (!data) return null;
   const run = async (p: Promise<unknown>, ok: string) => {
     try { await p; toast.success(ok); } catch (e) { toast.error(e instanceof Error ? e.message : "That didn't work."); }
@@ -51,13 +54,32 @@ export function JoiningDeadlinesPanel() {
                 {p.onHold ? <Lock className="size-3" /> : <CalendarClock className="size-3" />}
                 {p.onHold ? `Paused since ${fmt(p.dueAt)}` : `Due ${fmt(p.dueAt)}`}
               </span>
+              <button type="button" onClick={() => setOpenRow((r) => (r === p.email ? null : p.email))} aria-expanded={openRow === p.email} className="inline-flex items-center gap-1 border border-border px-2.5 py-1 font-display text-[0.64rem] font-semibold text-navy hover:bg-muted">
+                <FilePenLine className="size-3" /> Review documents <ChevronDown className={cn("size-3 transition-transform", openRow === p.email && "rotate-180")} />
+              </button>
               <button type="button" onClick={() => void run(extend({ email: p.email, days: 7 }), `${p.name} has 7 more days.`)} className="border border-border px-2.5 py-1 font-display text-[0.64rem] font-semibold text-navy hover:bg-muted">
                 +7 days
               </button>
+              {openRow === p.email && (
+                <ul className="basis-full divide-y divide-border border border-border bg-paper/60">
+                  {p.documents.map((d) => (
+                    <li key={d.ref} className="flex items-center gap-3 px-3 py-2">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[0.74rem] font-semibold text-deep-navy">{d.title}</p>
+                        <p className="font-mono text-[0.58rem] text-muted-foreground">{d.ref} · {d.action === "sign" ? (d.signed ? "signed" : "to sign") : "to read"}</p>
+                      </div>
+                      <button type="button" onClick={() => setReview({ email: p.email, name: p.name, roleKey: p.roleKey, documentId: d.id })} className="inline-flex items-center gap-1 border border-navy px-2.5 py-1 font-display text-[0.62rem] font-semibold text-navy hover:bg-navy hover:text-paper">
+                        <FilePenLine className="size-3" /> {d.signed ? "View" : "Review & edit"}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </li>
           ))}
         </ul>
       )}
+      {review && <PackReviewDialog target={review} onClose={() => setReview(null)} />}
     </motion.section>
   );
 }
