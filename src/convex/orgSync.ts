@@ -48,7 +48,7 @@ function clean(raw: Record<string, unknown>): OrgFacts {
       hours: strOrNull(o.hours),
       socials: arr(o.socials).map((s) => ({ label: str(s.label), url: str(s.url) })).filter((s) => s.label && /^https?:\/\//.test(s.url)).slice(0, 20),
     },
-    team: arr(raw.team).map((p) => ({ name: str(p.name).slice(0, 120), role: str(p.role).slice(0, 160), group: str(p.group).slice(0, 60) })).filter((p) => p.name).slice(0, 300),
+    team: arr(raw.team).map((p) => ({ name: str(p.name).replace(/\*+/g, "").trim().slice(0, 120), role: str(p.role).replace(/\*+/g, "").trim().slice(0, 160), group: str(p.group).slice(0, 60) })).filter((p) => p.name).slice(0, 300),
     services: arr(raw.services).map((s) => ({ title: str(s.title).slice(0, 160), summary: str(s.summary).slice(0, 400) })).filter((s) => s.title).slice(0, 60),
     platforms: arr(raw.platforms).map((s) => ({ title: str(s.title).slice(0, 160), summary: str(s.summary).slice(0, 400), state: str(s.state) })).filter((s) => s.title).slice(0, 60),
     experiences: arr(raw.experiences).map((s) => ({ title: str(s.title).slice(0, 160), date: str(s.date) })).filter((s) => s.title).slice(0, 200),
