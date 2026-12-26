@@ -70,6 +70,8 @@ const LIVE_SECTIONS: Record<string, ("team" | "contacts" | "services" | "platfor
   "TGC-PPL-009": ["team", "contacts"], // Volunteer Induction Guide
 };
 
+import { refreshTeamBlocks } from "./team-blocks";
+
 const norm = (s: string) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, " ").trim();
 
 function holder(facts: OrgFacts, role: string) {
@@ -78,7 +80,7 @@ function holder(facts: OrgFacts, role: string) {
 }
 
 function esc(s: string) {
-  return s.replace(/[|\n]/g, " ").trim();
+  return s.replace(/\*+/g, "").replace(/[|\n]/g, " ").trim();
 }
 
 function teamTable(facts: OrgFacts, groups?: string[]) {
@@ -168,7 +170,11 @@ export function applyOrgFacts(content: string, ref: string | undefined, facts: O
   const o = facts.organisation;
   let out = content;
 
-  // 1. Library wording: names of role holders, contact addresses and figures.
+  // 1. Lists of people (leadership tables, bullet lists, "who to contact" lines, slides of faces)
+  // are rebuilt from the website's current team, so new people appear and people who left go.
+  out = refreshTeamBlocks(out, facts.team, [...BASELINE.team.map((b) => b.name), ...(facts.history ?? []).map((h) => h.name)], [...BASELINE.team.map((b) => b.role), ...(facts.history ?? []).map((h) => h.role)]);
+
+  // 2. Library wording: names of role holders, contact addresses and figures.
   for (const b of BASELINE.team) {
     const now = holder(facts, b.role);
     if (now && now.name !== b.name) out = out.split(b.name).join(now.name);
@@ -192,10 +198,10 @@ export function applyOrgFacts(content: string, ref: string | undefined, facts: O
     out = out.replace(re, now.value);
   }
 
-  // 2. Tokens.
+  // 3. Tokens.
   out = out.replace(/\{\{\s*org\.([a-zA-Z]+(?::[^}]{1,80})?)\s*\}\}/g, (whole, key: string) => orgToken(facts, key.trim()) ?? whole);
 
-  // 3. Live sections.
+  // 4. Live sections.
   const parts = ref ? LIVE_SECTIONS[ref] : undefined;
   if (parts?.length) {
     const blocks: string[] = [];
