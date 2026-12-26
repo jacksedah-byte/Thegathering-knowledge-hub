@@ -1,11 +1,12 @@
 import { useState } from "react";
+import type { Id } from "@/convex/_generated/dataModel";
 import { useMutation, useQuery } from "convex/react";
 import { motion } from "motion/react";
 import { toast } from "sonner";
 import { api } from "@/convex/_generated/api";
 import { cn } from "@/lib/utils";
 import { CalendarClock, ChevronDown, FilePenLine, Lock } from "lucide-react";
-import { PackReviewDialog, type PackReviewTarget } from "./pack-review";
+import { PackDetailsDialog, PackReviewDialog, type PackReviewTarget } from "./pack-review";
 
 const fmt = (at: number) => new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Nairobi" });
 
@@ -17,6 +18,7 @@ export function JoiningDeadlinesPanel() {
   const [days, setDaysInput] = useState<string>("");
   const [openRow, setOpenRow] = useState<string | null>(null);
   const [review, setReview] = useState<PackReviewTarget | null>(null);
+  const [details, setDetails] = useState<{ email: string; name: string; roleKey?: string; ids: Id<"documents">[] } | null>(null);
   if (!data) return null;
   const run = async (p: Promise<unknown>, ok: string) => {
     try { await p; toast.success(ok); } catch (e) { toast.error(e instanceof Error ? e.message : "That didn't work."); }
@@ -60,7 +62,12 @@ export function JoiningDeadlinesPanel() {
               <button type="button" onClick={() => void run(extend({ email: p.email, days: 7 }), `${p.name} has 7 more days.`)} className="border border-border px-2.5 py-1 font-display text-[0.64rem] font-semibold text-navy hover:bg-muted">
                 +7 days
               </button>
-              {openRow === p.email && (
+              {openRow === p.email && (<>
+                <div className="basis-full">
+                  <button type="button" onClick={() => setDetails({ email: p.email, name: p.name, roleKey: p.roleKey, ids: p.documents.map((d) => d.id) })} className="mb-1.5 inline-flex items-center gap-1 border border-navy px-2.5 py-1 font-display text-[0.62rem] font-semibold text-navy hover:bg-navy hover:text-paper">
+                    <FilePenLine className="size-3" /> Fill in their details for all documents
+                  </button>
+                </div>
                 <ul className="basis-full divide-y divide-border border border-border bg-paper/60">
                   {p.documents.map((d) => (
                     <li key={d.ref} className="flex items-center gap-3 px-3 py-2">
@@ -74,12 +81,13 @@ export function JoiningDeadlinesPanel() {
                     </li>
                   ))}
                 </ul>
-              )}
+              </>)}
             </li>
           ))}
         </ul>
       )}
       {review && <PackReviewDialog target={review} onClose={() => setReview(null)} />}
+      {details && <PackDetailsDialog person={details} documentIds={details.ids} onClose={() => setDetails(null)} />}
     </motion.section>
   );
 }
