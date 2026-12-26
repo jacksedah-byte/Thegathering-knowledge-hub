@@ -137,9 +137,14 @@ type PackFacts = Awaited<ReturnType<typeof currentFacts>>;
 
 /** The standard text of one document for one person: their details filled in, as it would be sent. */
 export function standardPackText(doc: Doc<"documents">, facts: PackFacts, person: PackWho, sender: { name: string; title: string }) {
+  return personaliseText((doc.content ?? "").trim(), doc, facts, person, sender);
+}
+
+/** Any text for one person's copy of a document (the library version, or a file uploaded for them): their details filled in. */
+export function personaliseText(text: string, doc: Doc<"documents">, facts: PackFacts, person: PackWho, sender: { name: string; title: string }) {
   const { who, signed } = person;
-  if (needsSignature(doc) && (doc.content ?? "").trim()) {
-    const original = applyOrgFacts((doc.content ?? "").trim(), doc.ref, facts);
+  if (needsSignature(doc) && text) {
+    const original = applyOrgFacts(text, doc.ref, facts);
     const fields = findFields(original);
     // A person's own name, email and role always come from the person, not typed text.
     const values = {
@@ -149,8 +154,8 @@ export function standardPackText(doc: Doc<"documents">, facts: PackFacts, person
     const labels = new Map(fields.map((f) => [f.key, f.label]));
     return { action: "sign" as const, content: fillFields(original, values), fields: Object.entries(values).filter(([k]) => labels.has(k)).map(([k, value]) => ({ label: labels.get(k)!, value })) };
   }
-  const base = applyOrgFacts((doc.content ?? "").trim(), doc.ref, facts);
-  return { action: "read" as const, content: base ? fillForPerson(base, { ...who, signedAt: signed.signedDates[doc.ref] ?? null }, sender) : "", fields: [] };
+  const base = applyOrgFacts(text, doc.ref, facts);
+  return { action: (needsSignature(doc) ? "sign" : "read") as "sign" | "read", content: base ? fillForPerson(base, { ...who, signedAt: signed.signedDates[doc.ref] ?? null }, sender) : "", fields: [] as { label: string; value: string }[] };
 }
 
 /** A reviewed version saved for this person, if any. */

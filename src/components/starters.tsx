@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { formatDate, formatDateTime } from "@/lib/taxonomy";
 import { cn } from "@/lib/utils";
 import { BookOpen, CheckCircle2, ChevronDown, FilePenLine, FolderOpen, Forward, Loader2, Mail, PenLine, Send, UserCheck, XCircle } from "lucide-react";
-import { PackReviewDialog, type PackReviewTarget } from "./pack-review";
+import { PackDetailsDialog, PackReviewDialog, type PackReviewTarget } from "./pack-review";
 
 type Item = { id: Id<"documents">; ref: string; title: string; description: string; action: "sign" | "read"; state: string; approved: boolean };
 
@@ -58,6 +58,7 @@ function StarterCard({ person, roles }: { person: { name: string; email: string;
   const drafts = useQuery(api.packReview.drafts, open ? { email: person.email } : "skip");
   const edited = useMemo(() => new Set(drafts ?? []), [drafts]);
   const [review, setReview] = useState<PackReviewTarget | null>(null);
+  const [details, setDetails] = useState(false);
 
   const chosen = items.filter((i) => !skipped.has(i.ref) && i.state !== "signed" && i.state !== "awaiting");
   const toSign = items.filter((i) => i.action === "sign");
@@ -152,7 +153,12 @@ function StarterCard({ person, roles }: { person: { name: string; email: string;
               </div>
             </div>
           )}
-          <p className="mt-3 text-[0.66rem] text-muted-foreground">Press <b>Review</b> on any document to see it exactly as {person.name.split(" ")[0]} will, fill in their details and change the wording for them. Edits are saved and go out with the pack.</p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <Button type="button" size="sm" variant="outline" onClick={() => setDetails(true)} className="h-8 cursor-pointer rounded-none border-navy text-[0.66rem] text-navy hover:bg-navy hover:text-paper">
+              <FilePenLine className="mr-1.5 size-3.5" /> Fill in their details for all documents
+            </Button>
+            <p className="text-[0.66rem] text-muted-foreground">Or press <b>Review</b> on a document to read it as {person.name.split(" ")[0]} will, edit it, upload your own file, or sign for The Gathering & Co.</p>
+          </div>
           <Textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Add a personal note to the email (optional)" className="mt-4 min-h-16 rounded-none bg-paper text-[0.74rem]" />
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
             <p className="text-[0.66rem] text-muted-foreground">One email, two sections: signing links for the {chosen.filter((i) => i.action === "sign").length} to sign, and reading links for the {chosen.filter((i) => i.action === "read").length} to read.</p>
@@ -163,6 +169,7 @@ function StarterCard({ person, roles }: { person: { name: string; email: string;
         </div>
       )}
       {review && <PackReviewDialog target={review} onClose={() => setReview(null)} />}
+      {details && <PackDetailsDialog person={{ email: person.email, name: person.name, roleKey }} documentIds={items.map((i) => i.id)} onClose={() => setDetails(false)} />}
     </section>
   );
 }

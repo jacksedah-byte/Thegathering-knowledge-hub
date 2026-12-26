@@ -6,7 +6,9 @@ import { getViewer, logAudit } from "./access";
 import { event, SHARERS } from "./sharing";
 import { hashContent } from "./signatures";
 import { currentFacts } from "./orgSync";
-import { packDraft, packPerson, standardPackText } from "./starters";
+import { packDraft, packPerson, personaliseText, standardPackText } from "./starters";
+import { fillOrgSignature } from "../lib/org-signature";
+import { fillFields } from "../lib/merge-fields";
 import { findFields } from "../lib/merge-fields";
 import { packForCapacity, ROLE_PACK_BY_KEY } from "../lib/role-packs";
 
@@ -65,7 +67,10 @@ export const get = query({
       stage.kind === "awaiting" || stage.kind === "signed" ? stage.request.contentSnapshot
       : stage.kind === "shared" ? (stage.link.filledContent ?? standard.content)
       : (stage.draft?.content ?? standard.content);
+    const saved = await ctx.db.query("savedSignatures").withIndex("by_user", (q) => q.eq("userId", viewer.userId)).first();
     return {
+      me: { name: viewer.name, title: viewer.title ?? "", savedImage: saved?.image ?? null },
+      orgSigned: /!\[Signature of [^\]]+\]\(|\(signed electronically\)/.test(content),
       title: doc.title,
       ref: doc.ref,
       action: standard.action,
@@ -144,5 +149,111 @@ export const drafts = query({
     if (!viewer || !SHARERS.includes(viewer.role)) return [];
     const rows = await ctx.db.query("starterPackDrafts").withIndex("by_email", (q) => q.eq("email", a.email.trim().toLowerCase())).collect();
     return rows.map((r) => String(r.documentId));
+  },
+});
+
+async function currentText(ctx: QueryCtx, email: string, name: string, roleKey: string | undefined, doc: Doc<"documents">, viewer: { name: string; title?: string }) {
+  const stage = await stageFor(ctx, email, doc);
+  if (stage.kind === "awaiting" || stage.kind === "signed") return { stage: stage.kind, text: stage.request.contentSnapshot };
+  if (stage.kind === "shared") return { stage: stage.kind, text: stage.link.filledContent ?? (await standardFor(ctx, doc, email, name, roleKey, viewer)).content };
+  return { stage: stage.kind, text: stage.draft?.content ?? (await standardFor(ctx, doc, email, name, roleKey, viewer)).content };
+}
+
+async function requireSharer(ctx: QueryCtx | MutationCtx) {
+  const viewer = await getViewer(ctx);
+  if (!viewer || !SHARERS.includes(viewer.role)) throw new Error("Your role can't edit documents for new starters.");
+  return viewer;
+}
+
+const longDate = (t: number) => new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Nairobi" });
+
+/** Use an uploaded file (already turned into text) as this person's copy, with their details filled in. */
+export const importText = mutation({
+  args: { email: v.string(), name: v.string(), roleKey: v.optional(v.string()), documentId: v.id("documents"), text: v.string(), fileName: v.optional(v.string()) },
+  handler: async (ctx, a) => {
+    const viewer = await requireSharer(ctx);
+    const doc = await ctx.db.get(a.documentId);
+    if (!doc) throw new Error("That document no longer exists.");
+    const raw = a.text.replace(/\r\n/g, "\n").trim();
+    if (raw.length < 20) throw new Error("That file has no readable text. Upload a Word file (.docx), Markdown or plain text.");
+    if (raw.length > 400_000) throw new Error("That file is too long.");
+    const email = a.email.trim().toLowerCase();
+    const pack = (a.roleKey && ROLE_PACK_BY_KEY[a.roleKey]) || ROLE_PACK_BY_KEY["team-member"];
+    const person = await packPerson(ctx, email, a.name, pack);
+    const filled = personaliseText(raw, doc, await currentFacts(ctx), person, { name: viewer.name, title: viewer.title ?? "" });
+    const stage = await apply(ctx, { email, documentId: doc._id }, filled.content, viewer.name, false);
+    await logAudit(ctx, { actor: viewer.name, actorId: viewer.userId, action: "starter.document_uploaded", targetType: "person", targetId: email, detail: `${doc.ref}${a.fileName ? ` from ${a.fileName.slice(0, 120)}` : ""} (${stage})` });
+    return { stage, open: findFields(filled.content).length };
+  },
+});
+
+/** Sign for The Gathering & Co. on this person's copy, before it goes to them to sign. */
+export const signForOrg = mutation({
+  args: { email: v.string(), name: v.string(), roleKey: v.optional(v.string()), documentId: v.id("documents"), signerName: v.string(), signerTitle: v.string(), storageId: v.optional(v.id("_storage")), date: v.optional(v.string()) },
+  handler: async (ctx, a) => {
+    const viewer = await getViewer(ctx);
+    if (!viewer || !["admin", "ceo"].includes(viewer.role)) throw new Error("Only the Super Administrator or CEO can sign for The Gathering & Co.");
+    const doc = await ctx.db.get(a.documentId);
+    if (!doc) throw new Error("That document no longer exists.");
+    const email = a.email.trim().toLowerCase();
+    const signerName = a.signerName.trim();
+    if (signerName.length < 2) throw new Error("Add the name of the person signing.");
+    const imageUrl = a.storageId ? await ctx.storage.getUrl(a.storageId) : null;
+    const cur = await currentText(ctx, email, a.name, a.roleKey, doc, viewer);
+    if (cur.stage === "signed") throw new Error("This document is already signed, so it can't be changed.");
+    const date = a.date?.trim() || longDate(Date.now());
+    const { text } = fillOrgSignature(cur.text, { imageUrl, name: signerName, title: a.signerTitle.trim(), date });
+    const stage = await apply(ctx, { email, documentId: doc._id }, text, viewer.name, false);
+    await logAudit(ctx, { actor: viewer.name, actorId: viewer.userId, action: "starter.org_signed", targetType: "person", targetId: email, detail: `${doc.ref} signed for The Gathering & Co. by ${signerName} (${stage})` });
+    return { stage };
+  },
+});
+
+/** Every blank still open across this person's documents, so their details can be typed once for the whole pack. */
+export const packFields = query({
+  args: { email: v.string(), name: v.string(), roleKey: v.optional(v.string()), documentIds: v.array(v.id("documents")) },
+  handler: async (ctx, a) => {
+    const viewer = await getViewer(ctx);
+    if (!viewer || !SHARERS.includes(viewer.role)) return null;
+    const email = a.email.trim().toLowerCase();
+    const byKey = new Map<string, { key: string; label: string; options: string[]; docs: string[]; context: string }>();
+    const docs: { id: string; ref: string; title: string; stage: string; open: number }[] = [];
+    for (const id of a.documentIds.slice(0, 40)) {
+      const doc = await ctx.db.get(id);
+      if (!doc) continue;
+      const cur = await currentText(ctx, email, a.name, a.roleKey, doc, viewer);
+      const fields = cur.stage === "signed" ? [] : findFields(cur.text);
+      docs.push({ id: String(doc._id), ref: doc.ref, title: doc.title, stage: cur.stage, open: fields.length });
+      for (const f of fields) {
+        const row = byKey.get(f.key) ?? { key: f.key, label: f.label, options: f.options, docs: [], context: f.context };
+        if (!row.docs.includes(doc.ref)) row.docs.push(doc.ref);
+        byKey.set(f.key, row);
+      }
+    }
+    return { fields: [...byKey.values()], docs };
+  },
+});
+
+/** Fills the typed details into every document in the pack that still has those blanks. */
+export const fillAll = mutation({
+  args: { email: v.string(), name: v.string(), roleKey: v.optional(v.string()), documentIds: v.array(v.id("documents")), values: v.record(v.string(), v.string()) },
+  handler: async (ctx, a) => {
+    const viewer = await requireSharer(ctx);
+    const email = a.email.trim().toLowerCase();
+    const values = Object.fromEntries(Object.entries(a.values).map(([k, val]) => [k, val.trim().slice(0, 500)]).filter(([, val]) => val));
+    if (!Object.keys(values).length) throw new Error("Type at least one detail.");
+    let changed = 0;
+    for (const id of a.documentIds.slice(0, 40)) {
+      const doc = await ctx.db.get(id);
+      if (!doc) continue;
+      const cur = await currentText(ctx, email, a.name, a.roleKey, doc, viewer);
+      if (cur.stage === "signed") continue;
+      const next = fillFields(cur.text, values);
+      if (next === cur.text) continue;
+      await apply(ctx, { email, documentId: doc._id }, next, viewer.name, false);
+      changed++;
+    }
+    await logAudit(ctx, { actor: viewer.name, actorId: viewer.userId, action: "starter.details_filled", targetType: "person", targetId: email, detail: `${Object.keys(values).length} details in ${changed} documents` });
+    return { changed };
   },
 });
