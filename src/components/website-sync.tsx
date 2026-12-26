@@ -10,6 +10,7 @@ import { AlertTriangle, CheckCircle2, Globe, Loader2, RefreshCw } from "lucide-r
 export function WebsiteSyncPanel() {
   const status = useQuery(api.orgSync.status);
   const syncNow = useMutation(api.orgSync.syncNow);
+  const refreshWord = useMutation(api.orgSync.refreshWordFiles);
   if (status === undefined) return <div className="flex justify-center py-12"><Loader2 className="size-5 animate-spin text-navy" /></div>;
   if (status === null) return <p className="text-[0.74rem] text-muted-foreground">Only administrators can see the website sync.</p>;
   const f = status.facts;
@@ -33,6 +34,9 @@ export function WebsiteSyncPanel() {
           </div>
           <Button type="button" variant="outline" className="cursor-pointer rounded-none border-navy text-navy hover:bg-navy hover:text-paper" onClick={() => syncNow().then(() => toast.success("Reading the website now; this takes a few seconds.")).catch((e) => toast.error(e instanceof Error ? e.message : "Couldn't start the sync."))}>
             <RefreshCw className="mr-1.5 size-3.5" /> Sync now
+          </Button>
+          <Button type="button" variant="outline" className="cursor-pointer rounded-none border-border text-navy hover:bg-muted" onClick={() => refreshWord().then((r) => toast.success(`Rebuilding ${r.queued} Word files with the current team and details. This takes a few minutes.`)).catch((e) => toast.error(e instanceof Error ? e.message : "Couldn't refresh the Word files."))}>
+            <RefreshCw className="mr-1.5 size-3.5" /> Refresh all Word files
           </Button>
         </div>
 
