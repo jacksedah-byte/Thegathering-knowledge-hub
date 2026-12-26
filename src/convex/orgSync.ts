@@ -234,6 +234,24 @@ export const syncNow = mutation({
   },
 });
 
+/** Rebuilds the branded Word file of every document from its current wording (after a change to how documents follow the website). */
+export const refreshWordFiles = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const viewer = await getViewer(ctx);
+    if (!viewer || !["admin", "ceo"].includes(viewer.role)) throw new Error("Only administrators can refresh Word files.");
+    const docs = await ctx.db.query("documents").take(3000);
+    let n = 0;
+    for (const d of docs) {
+      if (!d.currentFile || !d.content || d.status === "archived") continue;
+      await ctx.scheduler.runAfter(n * 1500, internal.docGenNode.regenerate, { documentId: d._id });
+      n++;
+    }
+    await logAudit(ctx, { actor: viewer.name, actorId: viewer.userId, action: "org.word_refreshed", targetType: "organisation", targetId: "website", detail: `${n} Word files queued` });
+    return { queued: n };
+  },
+});
+
 /** For server code that renders documents: the current facts, or null before the first sync. */
 export async function currentFacts(ctx: { db: import("./_generated/server").QueryCtx["db"] }) {
   const row = await ctx.db.query("orgFacts").withIndex("by_key", (q) => q.eq("key", "current")).first();
