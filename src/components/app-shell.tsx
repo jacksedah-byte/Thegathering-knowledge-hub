@@ -1,4 +1,5 @@
 import { IdleTimeout, TwoStepGate } from "@/components/security";
+import { IconTrigger, NAV_ANIMATED } from "@/components/animated-icon";
 import { PrintLock } from "@/components/download-access";
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
@@ -145,11 +146,16 @@ function SidebarNav({
                   </li>
                 );
               }
-              return (
-                <li key={item.href}>
+              const animated = NAV_ANIMATED[item.href];
+              const iconClass = cn(
+                "size-4 shrink-0 transition-colors duration-200",
+                active ? "text-[#33CC7A]" : "text-[#FAF5F0]/45 group-hover:text-[#33CC7A]",
+              );
+              const link = (handlers: Record<string, unknown>, animatedIcon: React.ReactNode) => (
                   <NavLink
+                    {...handlers}
                     to={item.href}
-                    onClick={onNavigate}
+                    onClick={(event) => { (handlers.onClick as ((e: React.MouseEvent) => void) | undefined)?.(event); onNavigate?.(); }}
                     title={item.hint}
                     className={cn(
                       "group relative flex items-center gap-2.5 px-2.5 py-[7px] text-[0.76rem] font-medium transition-colors duration-200 ease-[var(--ease-out)]",
@@ -165,16 +171,14 @@ function SidebarNav({
                         transition={{ type: "spring", stiffness: 420, damping: 34 }}
                       />
                     )}
-                    <item.icon
-                      aria-hidden="true"
-                      className={cn(
-                        "size-4 shrink-0 transition-colors duration-200",
-                        active ? "text-[#33CC7A]" : "text-[#FAF5F0]/45 group-hover:text-[#33CC7A]",
-                      )}
-                    />
+                    {animatedIcon ? <span className={cn(iconClass, "grid place-items-center")}>{animatedIcon}</span> : <item.icon aria-hidden="true" className={iconClass} />}
                     <span className="min-w-0 flex-1 truncate">{item.label}</span>
                     {active && <span className="size-1 rounded-full bg-[#33CC7A]" />}
                   </NavLink>
+              );
+              return (
+                <li key={item.href}>
+                  {animated ? <IconTrigger name={animated} size={16}>{(handlers, icon) => link(handlers, icon)}</IconTrigger> : link({}, null)}
                 </li>
               );
             })}
