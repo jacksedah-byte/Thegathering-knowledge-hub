@@ -10,7 +10,8 @@ export const REVISED_PREVIOUS: Record<string, string[]> = {
   "82f1a4df"
  ],
  "TGC-PACK-005": [
-  "61f41862"
+  "61f41862",
+  "33b5aac0"
  ],
  "TGC-PACK-006": [
   "08ca1ddd"
@@ -35,5 +36,35 @@ export const REVISED_PREVIOUS: Record<string, string[]> = {
  ],
  "TGC-POL-001": [
   "82f1a4df"
+ ],
+ "TGC-GOV-002": [
+  "60f52b93"
+ ],
+ "TGC-PACK-013": [
+  "8113f978"
+ ],
+ "TGC-PACK-018": [
+  "19fb7a6e"
+ ],
+ "TGC-CON-005": [
+  "296e243a"
+ ],
+ "TGC-CON-007": [
+  "044f6395"
+ ],
+ "TGC-CON-008": [
+  "03c19db3"
+ ],
+ "TGC-CON-009": [
+  "21b9fc88"
+ ],
+ "TGC-CON-010": [
+  "96a49e95"
+ ],
+ "TGC-FIN-008": [
+  "afdbea8e"
+ ],
+ "TGC-GOV-017": [
+  "5d951f70"
  ]
 };

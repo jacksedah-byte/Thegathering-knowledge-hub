@@ -13,6 +13,7 @@ import {
   LEGACY_KNOWLEDGE,
   PREVIOUS_KNOWLEDGE,
   LIBRARY_EDITION,
+  LIBRARY_CHANGE_NOTE,
   PACK_DOCUMENTS,
   ADDITIONS,
   additionRecord,
@@ -79,6 +80,12 @@ async function plan(ctx: QueryCtx | MutationCtx) {
     const ref = packRecord(p).ref;
     const doc = byRef.get(ref);
     if (doc && doc.content !== p.content && (REVISED_PREVIOUS[ref] ?? []).includes(fnv(doc.content ?? ""))) revisedPack.push({ doc, content: p.content });
+  }
+
+  // Agreements and other added documents whose wording changed in the library and that nobody has edited by hand.
+  for (const a of ADDITIONS) {
+    const doc = byRef.get(a.ref);
+    if (doc && doc.content !== a.content && (REVISED_PREVIOUS[a.ref] ?? []).includes(fnv(doc.content ?? ""))) revisedPack.push({ doc, content: a.content });
   }
 
   const missingPack = PACK_DOCUMENTS.filter((p) => !byRef.has(packRecord(p).ref));
@@ -175,7 +182,7 @@ export const apply = mutation({
       await ctx.db.insert("documentVersions", {
         documentId: doc._id,
         version,
-        notes: `Wording updated from the Knowledge Hub library (${LIBRARY_EDITION}): volunteer basis stated, and internal systems no longer named in documents shared before onboarding.`,
+        notes: `Wording updated from the Knowledge Hub library (${LIBRARY_EDITION}): ${LIBRARY_CHANGE_NOTE}`,
         content,
         changedBy: viewer.name,
         createdAt: now,

@@ -76,8 +76,15 @@ This document is the approved internal introduction. Project-specific descriptio
 
 | | |
 | --- | --- |
-| **Organisation** | The Gathering & Co. |
-| **Registered name and number** | [To be confirmed from registration records] |
+| **Brand name** | The Gathering & Co. |
+| **Registered business name** | Kusanyiko Events |
+| **Business registration number** | BN-EOSBKW8Z |
+| **Registered under** | Registration of Business Names Act (Cap. 499), Kenya |
+| **Date registered** | 28 December 2026 |
+| **Legal form** | Business name registered to the founder, Jack Sedah (sole proprietorship) |
+| **Registered address** | Dam Estate, Street 3, Lang'ata, Nairobi |
+| **Postal address** | P.O. Box 29721-00505, Ngong Road, Nairobi |
+| **KRA PIN** | [KRA PIN] |
 | **Location** | Nairobi, Kenya |
 | **Website** | thegatheringandco.online |
 | **General enquiries** | hello@thegatheringandco.online |
