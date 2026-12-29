@@ -84,7 +84,7 @@ This document is the approved internal introduction. Project-specific descriptio
 | **Legal form** | Business name registered to the founder, Jack Sedah (sole proprietorship) |
 | **Registered address** | Dam Estate, Street 3, Lang'ata, Nairobi |
 | **Postal address** | P.O. Box 29721-00505, Ngong Road, Nairobi |
-| **KRA PIN** | [KRA PIN] |
+| **KRA PIN** | A015013560F (Kusanyiko Events; certificate dated 29 December 2026; tax station West of Nairobi) |
 | **Location** | Nairobi, Kenya |
 | **Website** | thegatheringandco.online |
 | **General enquiries** | hello@thegatheringandco.online |
