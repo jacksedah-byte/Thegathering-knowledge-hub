@@ -25,10 +25,10 @@ export { PACK_DOCUMENTS, ADDITIONS };
 export type { PackDocument, PackFile, AdditionDocument };
 
 /** Bump when the library content changes, so Administration can offer the update. */
-export const LIBRARY_EDITION = "2026.12.1";
+export const LIBRARY_EDITION = "2026.12.2";
 
 /** What changed in this edition, recorded on each document version the update writes. */
-export const LIBRARY_CHANGE_NOTE = "the registered business name Kusanyiko Events (Business No. BN-EOSBKW8Z, registered 28 December 2026) and its postal address added; The Gathering & Co. stays the brand name.";
+export const LIBRARY_CHANGE_NOTE = "the registered business name Kusanyiko Events (Business No. BN-EOSBKW8Z) and its KRA PIN (A015013560F) added; The Gathering & Co. stays the brand name.";
 
 export const EXPANDED_CONTENT: Record<string, string> = {
   ...GOVERNANCE_CONTENT,

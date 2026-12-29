@@ -38,13 +38,15 @@ export const REVISED_PREVIOUS: Record<string, string[]> = {
   "82f1a4df"
  ],
  "TGC-GOV-002": [
-  "60f52b93"
+  "60f52b93",
+  "2f1ad49c"
  ],
  "TGC-PACK-013": [
   "8113f978"
  ],
  "TGC-PACK-018": [
-  "19fb7a6e"
+  "19fb7a6e",
+  "fa17abef"
  ],
  "TGC-CON-005": [
   "296e243a"
@@ -62,7 +64,8 @@ export const REVISED_PREVIOUS: Record<string, string[]> = {
   "96a49e95"
  ],
  "TGC-FIN-008": [
-  "afdbea8e"
+  "afdbea8e",
+  "fb4777a9"
  ],
  "TGC-GOV-017": [
   "5d951f70"
